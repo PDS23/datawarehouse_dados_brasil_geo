@@ -22,6 +22,17 @@ SELECT id, gid_incra, cd_sipra, nome_projeto, municipio, id_estado, area_declara
        data_criacao, forma_obtencao, data_obtencao, visto_em, geom
 FROM vetorial.incra_assentamentos WHERE geom IS NOT NULL;
 
+-- Sisema-MG: sem nome do autuado nem documento (mesma regra do IBAMA); fica o tipo de documento e o auto de infracao para voltar a fonte.
+CREATE OR REPLACE VIEW vetorial.v_sisema_mg_areas_embargadas AS
+SELECT id, num_ai, af_vincula, num_ato_fi, tipo_doc, data_fiscalizacao, municipio_local, atividade, decreto, artigo, codigo, inciso, alinea, descricao_infracao,
+       penalidade, uf, id_estado, vigente_desde, geom
+FROM vetorial.sisema_mg_areas_embargadas WHERE vigente_ate IS NULL AND geom IS NOT NULL;
+
+-- IDAF-ES: a fonte nao traz autuado nem documento (nada a esconder); so as areas com embargo.
+CREATE OR REPLACE VIEW vetorial.v_idaf_es_areas_embargadas AS
+SELECT id, processo, n_iuf_embg, n_iuf_mlt, codigo, classific, tp_infrac, item, subitem, data_vistoria, data_iuf, municipio, area_m2, uf, id_estado, vigente_desde, geom
+FROM vetorial.idaf_es_areas_embargadas WHERE vigente_ate IS NULL AND geom IS NOT NULL;
+
 CREATE OR REPLACE VIEW vetorial.v_ibge_territorios_quilombolas AS
 SELECT id, cd_recorte, cd_tq, nm_tq, status, sg_uf, id_estado, camada_origem, vigente_desde, geom
 FROM vetorial.ibge_territorios_quilombolas WHERE vigente_ate IS NULL AND geom IS NOT NULL;

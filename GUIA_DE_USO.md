@@ -133,5 +133,19 @@ Sem a chave do projeto (`ibama/embargos/segredo/`) não há como buscar CPF; CNP
 SELECT dataset, max(coletado_em) AS ultima_coleta, max(edicao) AS edicao FROM catalogo.coletas WHERE dataset NOT LIKE '%teste%' GROUP BY 1 ORDER BY 2;
 ```
 
-A atualização agendada (domingos alternados, 00:10) cobre PRODES, MapBiomas Alerta, FUNAI, DETER, IBAMA (embargos) e SICAR; SFB (CNFP) e CNUC têm uma edição por ano/semestre e se verificam com
-`--verificar` no pipeline da fonte. Log de cada atualização em `infra/logs/`.
+A atualização agendada (domingos alternados, 00:10) cobre PRODES, PRODES marco UE, MapBiomas Alerta, FUNAI, DETER, IBAMA (embargos), ICMBio, SEMA-MT, MTE, Sisema-MG, IDAF-ES, IBGE quilombolas e SICAR;
+SFB (CNFP) e CNUC têm uma edição por ano/semestre e se verificam com `--verificar` no pipeline da fonte. Log de cada atualização em `infra/logs/`. As fontes incluídas em 01/12/2026 (marco UE, Sisema-MG, IDAF-ES,
+quilombolas) **leem antes o estado da fonte e o do banco e só baixam se forem diferentes**.
+
+### Versão da fonte e versão do banco
+
+Cada fonte tem a sua versão (`catalogo.versoes_fonte`: sobe quando uma carga **muda** algo) e o banco tem a sua (`catalogo.versoes_banco`: o conjunto das versões das fontes; sobe quando alguma fonte mudou).
+Toda tentativa de atualizar, inclusive a que falha (com o motivo), fica em `catalogo.tentativas_fonte`.
+
+```sql
+SELECT * FROM catalogo.versao_banco_atual();          -- versão, data, versões das fontes, o que mudou; pendente = alguma fonte mudou depois dela
+SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versões": órgão, fonte, URL, método, coleta, edição, registros, versão, última tentativa e motivo
+SELECT * FROM catalogo.anexo_fontes(2);               -- o mesmo, como era na versão 2 do banco
+```
+
+Limite de hoje: o banco só guarda as versões fechadas por 30 dias; sem o arquivo por fonte (ROADMAP item 19, itens 5 e 6) não dá para remontar uma versão antiga do dado depois disso, só saber qual era a versão de cada fonte.

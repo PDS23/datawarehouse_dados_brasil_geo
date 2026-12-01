@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 210,
+   "linhas": 218,
    "bytes": 147456,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,8 +100,8 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 218,
-   "bytes": 172032,
+   "linhas": 228,
+   "bytes": 180224,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
     {
@@ -360,7 +360,7 @@
    "sch": "catalogo",
    "nome": "datasets",
    "view": false,
-   "linhas": 34,
+   "linhas": 36,
    "bytes": 65536,
    "coment": "Catálogo dos conjuntos de dados do banco: o que é, de onde veio e a que tabela ou arquivo corresponde.",
    "cols": [
@@ -448,8 +448,8 @@
    "sch": "catalogo",
    "nome": "mapa_colunas",
    "view": false,
-   "linhas": 672,
-   "bytes": 196608,
+   "linhas": 767,
+   "bytes": 204800,
    "coment": "Rastreabilidade: nome do campo na fonte x nome da coluna no banco.",
    "cols": [
     {
@@ -571,6 +571,80 @@
    ]
   },
   {
+   "id": "catalogo.tentativas_fonte",
+   "sch": "catalogo",
+   "nome": "tentativas_fonte",
+   "view": false,
+   "linhas": 199,
+   "bytes": 122880,
+   "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "dataset",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Dataset (schema.tabela) a que o registro se refere."
+    },
+    {
+     "n": "pipeline",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "origem",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "iniciada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "finalizada_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "status",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "motivo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_carga",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    }
+   ]
+  },
+  {
    "id": "catalogo.v_ultima_coleta",
    "sch": "catalogo",
    "nome": "v_ultima_coleta",
@@ -666,6 +740,140 @@
     {
      "n": "observacao",
      "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    }
+   ]
+  },
+  {
+   "id": "catalogo.versoes_banco",
+   "sch": "catalogo",
+   "nome": "versoes_banco",
+   "view": false,
+   "linhas": 2,
+   "bytes": 32768,
+   "coment": "Versao do banco: conjunto das versoes das fontes num momento. Nasce em catalogo.fechar_versao_banco() so quando alguma fonte mudou.",
+   "cols": [
+    {
+     "n": "versao",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "criada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "motivo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "fontes",
+     "t": "jsonb",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "mudaram",
+     "t": "text[]",
+     "nn": true,
+     "pk": false,
+     "c": null
+    }
+   ]
+  },
+  {
+   "id": "catalogo.versoes_fonte",
+   "sch": "catalogo",
+   "nome": "versoes_fonte",
+   "view": false,
+   "linhas": 143,
+   "bytes": 139264,
+   "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "dataset",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Dataset (schema.tabela) a que o registro se refere."
+    },
+    {
+     "n": "versao",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_carga",
+     "t": "bigint",
+     "nn": true,
+     "pk": false,
+     "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    },
+    {
+     "n": "criada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "edicao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Edição publicada pela fonte (vAAAAMMDD) em que esta versão entrou."
+    },
+    {
+     "n": "novos",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "versoes_novas",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "fechados",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "reabertos",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "linhas_vigentes",
+     "t": "bigint",
      "nn": false,
      "pk": false,
      "c": null
@@ -903,7 +1111,7 @@
    "sch": "dim",
    "nome": "fontes",
    "view": false,
-   "linhas": 13,
+   "linhas": 15,
    "bytes": 49152,
    "coment": "Órgãos e sistemas de onde vêm os dados. Quase toda tabela aponta para cá por id_fonte.",
    "cols": [
@@ -1571,7 +1779,7 @@
    "sch": "tabular",
    "nome": "mte_cadastro_empregadores",
    "view": false,
-   "linhas": 518,
+   "linhas": 520,
    "bytes": 458752,
    "coment": "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md.",
    "cols": [
@@ -5377,8 +5585,8 @@
    "sch": "vetorial",
    "nome": "funai_terras_indigenas",
    "view": false,
-   "linhas": 683,
-   "bytes": 32464896,
+   "linhas": 687,
+   "bytes": 32620544,
    "coment": "Terras indígenas (poligonais) da FUNAI, camada Funai:tis_poligonais do servidor de mapas da FUNAI. Espelho versionado: vigente = vigente_ate IS NULL. Ver funai/terras_indigenas/LEIAME_terras_indigenas.md.",
    "cols": [
     {
@@ -7730,6 +7938,276 @@
    ]
   },
   {
+   "id": "vetorial.idaf_es_areas_embargadas",
+   "sch": "vetorial",
+   "nome": "idaf_es_areas_embargadas",
+   "view": false,
+   "linhas": 11434,
+   "bytes": 11493376,
+   "coment": "Áreas com embargo do IDAF (Espírito Santo): polígonos da camada geonode:idaf_gelcof_fiscalizacao_area com n_iuf_embg preenchido. Camada estadual: só vale para imóveis do ES. Sem autuado, documento nem situação do embargo: serve ao cruzamento por polígono. Espelho versionado. Ver idaf_es/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "chave_linha",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Derivado: identidade do registro = processo + auto de embargo + código + impressão da geometria (mais ordinal nos idênticos)."
+    },
+    {
+     "n": "fid_camada",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número da feição na camada (campo fid); não é chave."
+    },
+    {
+     "n": "projeto",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número do projeto no IDAF."
+    },
+    {
+     "n": "codigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código da infração/área dentro do processo (ex.: A-1)."
+    },
+    {
+     "n": "area_m2",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": "Área do polígono em m² (do IDAF)."
+    },
+    {
+     "n": "num_fisc",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número da fiscalização."
+    },
+    {
+     "n": "classific",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classificação da fiscalização (ex.: Florestal)."
+    },
+    {
+     "n": "tp_infrac",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de infração (ex.: Desmatar)."
+    },
+    {
+     "n": "item",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Item da infração (ex.: Corte Raso)."
+    },
+    {
+     "n": "subitem",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Subitem da infração (ex.: vegetação nativa em estágio médio de regeneração)."
+    },
+    {
+     "n": "data_vistoria",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data da vistoria (dd/mm/aaaa na origem)."
+    },
+    {
+     "n": "municipio",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Município, como o IDAF escreve."
+    },
+    {
+     "n": "n_iuf_mlt",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de multa."
+    },
+    {
+     "n": "data_iuf",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data do auto de infração (dd/mm/aaaa na origem)."
+    },
+    {
+     "n": "n_iuf_embg",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Número do auto de embargo (sufixo -E). Filtro desta tabela: só as linhas com embargo."
+    },
+    {
+     "n": "n_iuf_opn",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de outra penalidade, quando houver."
+    },
+    {
+     "n": "n_iuf_aprs",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de apreensão, quando houver."
+    },
+    {
+     "n": "num_proj",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número do projeto relacionado."
+    },
+    {
+     "n": "num_ai",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de infração; nunca veio preenchido até 2026-12-01."
+    },
+    {
+     "n": "num_tei",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Termo de embargo/interdição; nunca veio preenchido até 2026-12-01."
+    },
+    {
+     "n": "num_tad",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Termo de apreensão e depósito; nunca veio preenchido até 2026-12-01."
+    },
+    {
+     "n": "data_conclusao",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data de conclusão do processo; nunca veio preenchida até 2026-12-01. Se o IDAF passar a preencher, é pista de situação."
+    },
+    {
+     "n": "processo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do processo administrativo."
+    },
+    {
+     "n": "sep_edocs",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do processo no sistema E-Docs."
+    },
+    {
+     "n": "classif_1",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classificação complementar do IDAF."
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "UF da camada (ES): fonte estadual, só vale para imóveis do Espírito Santo."
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "Id da UF em dim.estados."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Polígono embargado (MultiPolygon, SIRGAS 2000, EPSG:4674). NULL se a geometria era anômala."
+    },
+    {
+     "n": "geom_anomala",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "Verdadeiro se a geometria veio fora da caixa do ES ou ausente; nesse caso geom fica NULL."
+    },
+    {
+     "n": "geom_origem_texto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria original em EWKT, só quando geom_anomala."
+    },
+    {
+     "n": "id_fonte",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Fonte do dado: aponta para dim.fontes (rastreabilidade)."
+    },
+    {
+     "n": "importado_em",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que a linha foi gravada pelo pipeline."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão deixou de valer. NULL = versão vigente."
+    },
+    {
+     "n": "coletado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) da coleta em que esta versão entrou."
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que a fonte republicou a linha idêntica a esta versão e ela voltou a vigorar. NULL = nunca reaberta."
+    }
+   ]
+  },
+  {
    "id": "vetorial.incra_assentamentos",
    "sch": "vetorial",
    "nome": "incra_assentamentos",
@@ -8835,6 +9313,227 @@
    ]
   },
   {
+   "id": "vetorial.prodes_marco_ue",
+   "sch": "vetorial",
+   "nome": "prodes_marco_ue",
+   "view": false,
+   "linhas": 1874065,
+   "bytes": 3267321856,
+   "coment": "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver prodes/marco_ue/LEIAME_marco_ue.md.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "uuid",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Identificador do polígono no INPE; com bioma e camada identifica a feição."
+    },
+    {
+     "n": "bioma",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Bioma do arquivo de origem (amazonia, caatinga, cerrado, mata_atlantica, pampa, pantanal)."
+    },
+    {
+     "n": "camada_origem",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Camada do GeoPackage: marco_eu_deforestation (o marco), accumulated_deforestation_2000_marco (acumulado até 2000) ou residual_marco (resíduos)."
+    },
+    {
+     "n": "id_bioma",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Bioma: aponta para dim.biomas."
+    },
+    {
+     "n": "state",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "UF em texto, como o INPE publica."
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "UF: aponta para dim.estados (código IBGE de 2 dígitos)."
+    },
+    {
+     "n": "path_row",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Cena de satélite (órbita e ponto)."
+    },
+    {
+     "n": "main_class",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classe principal do polígono."
+    },
+    {
+     "n": "class_name",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classe do polígono (desmatamento do ano, resíduo...)."
+    },
+    {
+     "n": "def_cloud",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": "Percentual de nuvem na cena."
+    },
+    {
+     "n": "def_prodes",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Campo def_prodes do INPE, só na camada marco_eu_deforestation; NULL nas demais."
+    },
+    {
+     "n": "julian_day",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Dia juliano da imagem."
+    },
+    {
+     "n": "image_date",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data da imagem de satélite."
+    },
+    {
+     "n": "year",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Ano PRODES do desmatamento."
+    },
+    {
+     "n": "area_km",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": "Área do polígono em km² (do INPE)."
+    },
+    {
+     "n": "scene_id",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador da cena."
+    },
+    {
+     "n": "source",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Fonte da imagem."
+    },
+    {
+     "n": "satellite",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Satélite."
+    },
+    {
+     "n": "sensor",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Sensor."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria em SIRGAS 2000 (EPSG:4674)."
+    },
+    {
+     "n": "geom_anomala",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a fonte entregou a geometria fora do Brasil ou vazia; o original está em geom_origem_texto."
+    },
+    {
+     "n": "geom_origem_texto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria original da fonte em texto, guardada só quando geom_anomala é true."
+    },
+    {
+     "n": "id_fonte",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Fonte do dado: aponta para dim.fontes (rastreabilidade)."
+    },
+    {
+     "n": "importado_em",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que a linha foi gravada pelo pipeline."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão deixou de valer. NULL = versão vigente."
+    },
+    {
+     "n": "coletado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) da coleta em que esta versão entrou."
+    },
+    {
+     "n": "edicao",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Versão (vAAAAMMDD) do GeoPackage do INPE em que esta versão do polígono entrou."
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que a fonte republicou a linha idêntica a esta versão e ela voltou a vigorar. NULL = nunca reaberta."
+    }
+   ]
+  },
+  {
    "id": "vetorial.sema_mt_areas_desembargadas",
    "sch": "vetorial",
    "nome": "sema_mt_areas_desembargadas",
@@ -9687,6 +10386,276 @@
      "nn": false,
      "pk": false,
      "c": "Data em que o imovel voltou ao WFS identico a esta versao e ela foi reaberta (vigente_ate voltou a NULL). NULL = nunca reaberta."
+    }
+   ]
+  },
+  {
+   "id": "vetorial.sisema_mg_areas_embargadas",
+   "sch": "vetorial",
+   "nome": "sisema_mg_areas_embargadas",
+   "view": false,
+   "linhas": 11470,
+   "bytes": 24469504,
+   "coment": "Áreas embargadas pelo Sisema (Minas Gerais), polígonos da camada IDE:ide_2304_mg_areas_embargadas_sisema_pol da IDE-Sisema. Camada estadual: só vale para imóveis de MG. A fonte não informa situação nem desembargo (versão fechada = saiu da lista). Dado pessoal: o Sisema já publica o CPF mascarado e o nome de pessoa física só com iniciais. Espelho versionado. Ver sisema_mg/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "chave_linha",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Derivado: identidade do registro = auto de infração + enquadramento + documento + impressão da geometria (mais ordinal nos idênticos); a camada não tem id estável."
+    },
+    {
+     "n": "id_fonte_camada",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Número da feição na camada (campo id); pode mudar entre publicações, não é chave."
+    },
+    {
+     "n": "num_ai",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de infração (um auto pode ter vários polígonos)."
+    },
+    {
+     "n": "af_vincula",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Auto de fiscalização vinculado ao auto de infração."
+    },
+    {
+     "n": "num_ato_fi",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do ato de fiscalização."
+    },
+    {
+     "n": "fiscalizado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome do autuado como o Sisema publica (pessoa física só com iniciais; dado pessoal)."
+    },
+    {
+     "n": "doc_fiscal",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Documento do autuado como o Sisema publica: CNPJ completo ou CPF mascarado XXX.999.999-XX (dado pessoal)."
+    },
+    {
+     "n": "tipo_doc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: CNPJ, CPF_MASCARADO ou OUTRO."
+    },
+    {
+     "n": "cnpj",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: 14 dígitos quando o documento é CNPJ."
+    },
+    {
+     "n": "cnpj_valido",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: o dígito verificador do CNPJ confere."
+    },
+    {
+     "n": "cpf_miolo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: os 6 dígitos que o Sisema deixa visíveis no CPF mascarado (posições 4 a 9). Sozinho não identifica a pessoa."
+    },
+    {
+     "n": "data_fiscalizacao",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data da fiscalização (a fonte mistura dd/mm/aaaa e aaaa-mm-dd)."
+    },
+    {
+     "n": "municipio_local",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Município do local da fiscalização, como a fonte escreve."
+    },
+    {
+     "n": "atividade",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Atividade fiscalizada."
+    },
+    {
+     "n": "embasamento",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Embasamento da infração, quando informado."
+    },
+    {
+     "n": "decreto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Decreto estadual que tipifica a infração (ex.: 47.383/2018)."
+    },
+    {
+     "n": "artigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Artigo do decreto."
+    },
+    {
+     "n": "codigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código da infração no decreto."
+    },
+    {
+     "n": "inciso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Inciso, quando houver."
+    },
+    {
+     "n": "alinea",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Alínea, quando houver."
+    },
+    {
+     "n": "descricao_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da infração."
+    },
+    {
+     "n": "penalidade",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Penalidade aplicada (multa, embargo...)."
+    },
+    {
+     "n": "valor_multa",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Valor da multa, texto como a fonte publica."
+    },
+    {
+     "n": "valor_advertencia",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Valor/descrição da advertência, texto."
+    },
+    {
+     "n": "outras_penalidades",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Outras penalidades aplicadas."
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "UF da camada (MG): fonte estadual, só vale para imóveis de Minas Gerais."
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "Id da UF em dim.estados."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Polígono embargado (MultiPolygon, SIRGAS 2000, EPSG:4674). NULL se a geometria era anômala."
+    },
+    {
+     "n": "geom_anomala",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "Verdadeiro se a geometria veio fora da caixa de MG ou ausente; nesse caso geom fica NULL."
+    },
+    {
+     "n": "geom_origem_texto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria original em EWKT, só quando geom_anomala."
+    },
+    {
+     "n": "id_fonte",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Fonte do dado: aponta para dim.fontes (rastreabilidade)."
+    },
+    {
+     "n": "importado_em",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que a linha foi gravada pelo pipeline."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão deixou de valer. NULL = versão vigente."
+    },
+    {
+     "n": "coletado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) da coleta em que esta versão entrou."
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que a fonte republicou a linha idêntica a esta versão e ela voltou a vigorar. NULL = nunca reaberta."
     }
    ]
   },
@@ -11882,6 +12851,136 @@
    ]
   },
   {
+   "id": "vetorial.v_idaf_es_areas_embargadas",
+   "sch": "vetorial",
+   "nome": "v_idaf_es_areas_embargadas",
+   "view": true,
+   "linhas": 0,
+   "bytes": null,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "processo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "n_iuf_embg",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "n_iuf_mlt",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "codigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "classific",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tp_infrac",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "item",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "subitem",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "data_vistoria",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "data_iuf",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "municipio",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "area_m2",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "UF: aponta para dim.estados (código IBGE de 2 dígitos)."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria em SIRGAS 2000 (EPSG:4674)."
+    }
+   ]
+  },
+  {
    "id": "vetorial.v_incra_assentamentos",
    "sch": "vetorial",
    "nome": "v_incra_assentamentos",
@@ -11895,7 +12994,7 @@
      "t": "bigint",
      "nn": false,
      "pk": false,
-     "c": null
+     "c": "Identificador interno da linha (gerado pelo banco)."
     },
     {
      "n": "gid_incra",
@@ -11930,7 +13029,7 @@
      "t": "smallint",
      "nn": false,
      "pk": false,
-     "c": null
+     "c": "UF: aponta para dim.estados (código IBGE de 2 dígitos)."
     },
     {
      "n": "area_declarada_ha",
@@ -12000,7 +13099,7 @@
      "t": "geometry(MultiPolygon,4674)",
      "nn": false,
      "pk": false,
-     "c": null
+     "c": "Geometria em SIRGAS 2000 (EPSG:4674)."
     }
    ]
   },
@@ -12806,6 +13905,150 @@
      "nn": false,
      "pk": false,
      "c": "Edição publicada pela fonte (vAAAAMMDD) em que esta versão entrou."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria em SIRGAS 2000 (EPSG:4674)."
+    }
+   ]
+  },
+  {
+   "id": "vetorial.v_sisema_mg_areas_embargadas",
+   "sch": "vetorial",
+   "nome": "v_sisema_mg_areas_embargadas",
+   "view": true,
+   "linhas": 0,
+   "bytes": null,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "num_ai",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "af_vincula",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "num_ato_fi",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tipo_doc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "data_fiscalizacao",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "municipio_local",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "atividade",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "decreto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "artigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "codigo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "inciso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "alinea",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "descricao_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "penalidade",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "UF: aponta para dim.estados (código IBGE de 2 dígitos)."
     },
     {
      "n": "vigente_desde",
@@ -14591,6 +15834,48 @@
   },
   {
    "de": "vetorial.ibge_territorios_quilombolas",
+   "col": "id_fonte",
+   "para": "dim.fontes",
+   "colpara": "id_fonte"
+  },
+  {
+   "de": "catalogo.versoes_fonte",
+   "col": "id_carga",
+   "para": "catalogo.cargas",
+   "colpara": "id"
+  },
+  {
+   "de": "catalogo.tentativas_fonte",
+   "col": "id_carga",
+   "para": "catalogo.cargas",
+   "colpara": "id"
+  },
+  {
+   "de": "vetorial.sisema_mg_areas_embargadas",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "vetorial.sisema_mg_areas_embargadas",
+   "col": "id_fonte",
+   "para": "dim.fontes",
+   "colpara": "id_fonte"
+  },
+  {
+   "de": "vetorial.prodes_marco_ue",
+   "col": "id_fonte",
+   "para": "dim.fontes",
+   "colpara": "id_fonte"
+  },
+  {
+   "de": "vetorial.idaf_es_areas_embargadas",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "vetorial.idaf_es_areas_embargadas",
    "col": "id_fonte",
    "para": "dim.fontes",
    "colpara": "id_fonte"

@@ -9,7 +9,9 @@ Uso (a partir da raiz do repositorio):
   .\\infra\\scripts\\dw.ps1 etl ibge/territorios_quilombolas/scripts/territorios_quilombolas.py [opcoes]
 
   OPCOES: --verificar (so diz qual camada o IBGE publica hoje x a que o banco tem) | --simular (reconcilia e relata, nada e gravado) |
-          --sem-bruto (nao guarda o GeoJSON em bruto/) | --aceitar-queda | --destino SCHEMA.TABELA (padrao: o do config.yaml)
+          --sem-bruto (nao guarda o GeoJSON em bruto/) | --aceitar-queda | --forcar | --destino SCHEMA.TABELA (padrao: o do config.yaml)
+
+ANTES de baixar, le o estado da fonte (camada mais recente + impressao dos atributos, sem geometria) e o do banco; se forem iguais, NAO baixa nada (dwlib/impressao.py).
 """
 import argparse
 import json
@@ -22,7 +24,7 @@ from pathlib import Path
 
 import yaml
 
-from dwlib import bruto, db, espelho, http
+from dwlib import bruto, db, espelho, http, impressao
 from dwlib.catalogo import Carga, registrar_dataset
 from dwlib.sinais import tratar_sigterm
 
@@ -72,6 +74,7 @@ def main():
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--sem-bruto", action="store_true")
     ap.add_argument("--aceitar-queda", action="store_true")
+    ap.add_argument("--forcar", action="store_true", help="baixa e reconcilia mesmo que a fonte seja igual ao banco")
     ap.add_argument("--destino", default=CFG["destino_padrao"], help="schema.tabela (precisa existir)")
     args = ap.parse_args()
     if not re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*", args.destino):
@@ -89,6 +92,13 @@ def main():
             log(f"   no banco (vigentes): {cur.fetchall() or 'nada'}")
         return 0
 
+    imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], camada, DA_FONTE, "cd_recorte", pagina=CFG["count"], extra={"srsName": f"EPSG:{SRID}"})
+    imp = impressao.texto(imp_n, imp_md5, camada)
+    pular, motivo = impressao.decidir(conn, T, "todos", imp, CFG["reverificar_dias"], args.forcar)
+    log(f"== IBGE: leitura do estado da fonte ({imp_n} territorios, impressao {imp_md5[:10]}): {motivo}")
+    if pular:
+        log("nada a fazer: a fonte esta igual ao banco; nada foi baixado.")
+        return 0
     features, anunciado = baixar(sessao, camada)
     log(f"== IBGE: {len(features)} territorios baixados ({anunciado} anunciados) em {time.time() - t0:.0f} s")
     if len(features) != anunciado:
@@ -138,10 +148,10 @@ def main():
             log("SIMULACAO: nada foi gravado.")
             return 0
         cur.execute("INSERT INTO catalogo.coletas (dataset, recorte, fonte, url, metodo, total_anunciado, linhas_lidas, novos, versoes_novas, fechados, "
-                    "inalterados, id_carga, observacao, reabertos) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    "inalterados, id_carga, observacao, reabertos, edicao) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     (T, "todos", "IBGE (servidor de mapas, WFS aberto)", CFG["url_wfs"], f"camada inteira {camada} em GeoJSON", anunciado,
                      stats["lidos"], stats["novos"], stats["alterados"], stats["ausentes"], stats["inalterados"], carga.id,
-                     f"{anomalas} geometrias anomalas", stats["reabertos"]))
+                     f"{anomalas} geometrias anomalas", stats["reabertos"], imp))
         registrar_dataset(conn, "IBGE - Territorios quilombolas oficialmente delimitados", T, fonte, ano_referencia=ano, licenca=CFG["licenca"], tipo="vetor",
                           observacoes=f"Camada {camada} do servidor de mapas do IBGE (WFS aberto). Espelho versionado. Nao e a base do INCRA. "
                                       "Ver ibge/territorios_quilombolas/LEIAME_territorios_quilombolas.md.")

@@ -12,6 +12,9 @@ Um data warehouse geoespacial em **PostgreSQL 18 + PostGIS 3.6**, alimentado por
 |---|---|---|---|
 | SICAR (Cadastro Ambiental Rural) | `vetorial.sicar_imoveis` | 8,5 milhões de imóveis, 27 UFs | espelho versionado, atualizado do WFS público do CAR |
 | PRODES (INPE) | `vetorial.prodes_desmatamento` | 6,9 milhões de polígonos, 6 biomas | espelho versionado, por edição publicada no TerraBrasilis |
+| PRODES marco UE (INPE, supressão até 31/12/2020) | `vetorial.prodes_marco_ue` | 7,0 milhões de polígonos, 6 biomas | espelho versionado, por edição; só baixa se a edição mudou |
+| Sisema (Minas Gerais, áreas embargadas) | `vetorial.sisema_mg_areas_embargadas` | 11,5 mil polígonos (sem situação; CPF mascarado) | espelho versionado, WFS aberto; só baixa se a fonte mudou |
+| IDAF (Espírito Santo, áreas com embargo) | `vetorial.idaf_es_areas_embargadas` | 11,4 mil polígonos (sem autuado nem situação) | espelho versionado, WFS aberto; só baixa se a fonte mudou |
 | MapBiomas Alerta | `vetorial.mapbiomas_alerta` | 543 mil alertas de desmatamento (2018 a 2026) | espelho versionado, WFS aberto do MapBiomas |
 | DETER (INPE) | `vetorial.deter_alertas` | 600 mil alertas de desmatamento, Amazônia e Cerrado (2016 a 2026) | espelho versionado, WFS aberto do TerraBrasilis |
 | ANA (hidrografia, BHO 1:250.000, versão 02_03) | `vetorial.ana_bho_trechos_drenagem`, `ana_bho_cursos_dagua`, `ana_bho_linha_costa`, `ana_bho_bacias_otto` | 1,6 milhão de trechos, 807 mil cursos d'água, 25 trechos de costa, 23,6 mil bacias | espelho versionado, GeoPackages do catálogo da ANA, 100% automático |

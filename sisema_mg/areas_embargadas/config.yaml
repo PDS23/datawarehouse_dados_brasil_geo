@@ -1,0 +1,16 @@
+# Pipeline das areas embargadas pelo Sisema (Minas Gerais). Configuracao versionada.
+# Fonte: WFS aberto da IDE-Sisema (geoserver.meioambiente.mg.gov.br), camada IDE:ide_2304_mg_areas_embargadas_sisema_pol, sem login.
+fonte: SISEMA-MG                   # nome exato em dim.fontes
+url_wfs: "https://geoserver.meioambiente.mg.gov.br/ows"
+url_pagina: "https://idesisema.meioambiente.mg.gov.br"
+camada: "IDE:ide_2304_mg_areas_embargadas_sisema_pol"
+destino_padrao: vetorial.sisema_mg_areas_embargadas
+srid_gravado: 4674                 # srsName=EPSG:4674 (SIRGAS 2000)
+uf: MG                             # camada estadual: so vale para imoveis de Minas Gerais
+reverificar_dias: 30             # mesmo com a impressao igual, refaz a leitura inteira se a ultima coleta tem mais que isto (pega mudanca so de geometria)
+pagina: 3000                       # feicoes por pedido (sortBy=id, startIndex)
+linhas_minimas: 5000               # hoje 11.470; menos que isto = camada errada ou truncada
+max_queda: 0.10                    # mais que isso de poligonos vigentes ausentes numa coleta: nao grava (--aceitar-queda libera)
+caixa_mg: {lon_min: -51.5, lon_max: -39.5, lat_min: -23.2, lat_max: -14.0}   # Minas Gerais com folga; fora disso a geometria e anomala
+campos_esperados: [id, num_ai, af_vincula, num_ato_fi, fiscalizad, doc_fiscal, data_fisca, local_fisc, atividade_, embasament, decreto, artigo, codigo, inciso, alinea, descricao_, penalidade, valor_mult, valor_adve, outras_pen]
+licenca: "Dados abertos do Sisema (Minas Gerais); confirmar os termos de uso e a citacao exigida antes de redistribuir"

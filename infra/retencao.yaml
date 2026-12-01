@@ -34,6 +34,12 @@ tabelas:
       - {tabela: resultados.desmatamento_imovel_controle, coluna: id_imovel_sicar}   # por ultimo: referencia a mesma versao
   - tabela: vetorial.funai_terras_indigenas
     chave: [terrai_codigo]
+  - tabela: vetorial.idaf_es_areas_embargadas
+    chave: [chave_linha]
+  - tabela: vetorial.prodes_marco_ue
+    chave: [bioma, camada_origem, uuid]
+  - tabela: vetorial.sisema_mg_areas_embargadas
+    chave: [chave_linha]
   - tabela: vetorial.ibge_territorios_quilombolas
     chave: [cd_recorte]
   - tabela: vetorial.mma_unidades_conservacao

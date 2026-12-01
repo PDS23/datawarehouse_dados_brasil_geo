@@ -9,6 +9,7 @@ destino_padrao: vetorial.ibge_territorios_quilombolas
 srid_gravado: 4674                 # srsName=EPSG:4674 (SIRGAS 2000)
 count: 10000                       # a camada tem ~500 feicoes
 territorios_minimos: 400           # menos que isto = camada errada ou truncada: nada e gravado
+reverificar_dias: 30             # mesmo com a impressao igual, refaz a leitura inteira se a ultima coleta tem mais que isto
 max_queda: 0.10                    # mais que isso de territorios vigentes ausentes numa coleta: nao grava (--aceitar-queda libera)
 caixa_brasil: {lon_min: -75.0, lon_max: -25.0, lat_min: -36.0, lat_max: 7.0}
 licenca: "Dados abertos do IBGE; confirmar os termos de uso e a citacao exigida antes de redistribuir"

@@ -1,0 +1,19 @@
+# Pipeline das areas com embargo do IDAF (Espirito Santo). Configuracao versionada.
+# Fonte: WFS aberto da IDE do ES (ide.geobases.es.gov.br), camada geonode:idaf_gelcof_fiscalizacao_area ("areas fiscalizadas" pelo IDAF), sem login.
+# Entra SO o recorte de embargo: poligonos com n_iuf_embg preenchido (numero do auto de embargo, sufixo -E). Escopo decidido em 2026-12-01: cruzamento por POLIGONO apenas
+# (a camada nao traz autuado, nome ou documento, nem a situacao/vigencia do embargo).
+fonte: IDAF-ES                     # nome exato em dim.fontes
+url_wfs: "https://ide.geobases.es.gov.br/geoserver/ows"
+url_pagina: "https://ide.geobases.es.gov.br"
+camada: "geonode:idaf_gelcof_fiscalizacao_area"
+filtro: "n_iuf_embg IS NOT NULL AND n_iuf_embg <> ''"      # CQL: so as areas com embargo
+destino_padrao: vetorial.idaf_es_areas_embargadas
+srid_gravado: 4674                 # srsName=EPSG:4674 (SIRGAS 2000)
+uf: ES                             # camada estadual: so vale para imoveis do Espirito Santo
+reverificar_dias: 30               # mesmo com a impressao igual, refaz a leitura inteira se a ultima coleta tem mais que isto (pega mudanca so de geometria)
+pagina: 3000                       # feicoes por pedido (sortBy=fid, startIndex)
+linhas_minimas: 5000               # hoje ~11.400; menos que isto = camada errada ou truncada
+max_queda: 0.10                    # mais que isso de poligonos vigentes ausentes numa coleta: nao grava (--aceitar-queda libera)
+caixa_es: {lon_min: -42.0, lon_max: -39.5, lat_min: -21.5, lat_max: -17.8}   # Espirito Santo com folga; fora disso a geometria e anomala
+campos_esperados: [fid, projeto, codigo, area_m2, num_fisc, classific, tp_infrac, item, subitem, dt_vistor, municipio, n_iuf_mlt, iuf_data, n_iuf_embg, n_iuf_opn, n_iuf_aprs, num_proj, num_ai, num_tei, num_tad, dt_concl, processo, sep_edocs, classif_1]
+licenca: "Dados abertos do Governo do Espirito Santo (IDE); confirmar os termos de uso e a citacao exigida antes de redistribuir"

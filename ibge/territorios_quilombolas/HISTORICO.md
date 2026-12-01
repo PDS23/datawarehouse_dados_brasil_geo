@@ -6,3 +6,4 @@
   execução sem mudança (idempotente). A camada traz geometria com Z (guardada em 2D). O pipeline descobre a camada de maior ano e versão no `GetCapabilities`, então uma edição nova entra sozinha.
   Camada publicada no GeoServer por view sem dado pessoal (`vetorial.v_ibge_territorios_quilombolas`), estilo `territorio_quilombola`. Fora da atualização agendada (edição do IBGE, sem periodicidade); `--verificar` mostra
   se há edição nova.
+- **2026-12-01** — entra na atualização agendada, com a leitura prévia do estado da fonte (camada mais recente + impressão dos atributos): só baixa se mudou; teste: segunda execução "fonte igual ao banco", nada baixado.

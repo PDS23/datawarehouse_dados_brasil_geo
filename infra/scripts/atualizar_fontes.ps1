@@ -1,9 +1,11 @@
-﻿# Atualizacao periodica das fontes vivas do data warehouse (decidida em 2026-10-23: a cada 15 dias; ver ROADMAP, item 13).
+# Atualizacao periodica das fontes vivas do data warehouse (decidida em 2026-10-23: a cada 15 dias; ver ROADMAP, item 13).
 #
 # Roda em sequencia (decidido em 2026-10-23: backup antes e depois):
 #   0. BACKUP ANTES (backup_banco.ps1, so local), SALVO se ja existe backup completo de menos de 24 h (reaproveita, ex.: o das 00:10). Se falhar, NADA e atualizado.
 #   cada fonte roda no conteiner etl (infra/scripts/dw.ps1 etl ...):
 #   1. PRODES        (so baixa e grava o bioma cuja edicao do INPE mudou; os demais sao pulados)
+#   1b. PRODES marco UE, Sisema-MG, IDAF-ES e IBGE quilombolas (incluidos em 2026-12-01): ANTES de baixar, cada pipeline le o estado da fonte e o do banco (edicao do arquivo, ou
+#       impressao dos atributos: dwlib/impressao.py); se forem iguais, NAO baixa nada e segue para a proxima. A coleta completa e refeita se a ultima tem mais de 30 dias.
 #   2. MapBiomas Alerta
 #   2b. FUNAI (terras indigenas, ~10 s)
 #   2c. DETER (alertas do INPE, Amazonia e Cerrado, ~8 min na primeira carga; depois so as mudancas)
@@ -21,10 +23,10 @@
 # Uso:
 #   .\infra\scripts\atualizar_fontes.ps1                 # tudo, de verdade (e o que a tarefa agendada roda)
 #   .\infra\scripts\atualizar_fontes.ps1 -Simular        # pipelines com --simular e retencao so em relatorio
-#   .\infra\scripts\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, mapbiomas, funai, deter, ibama, icmbio, sema, mte, sicar, retencao)
+#   .\infra\scripts\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, icmbio, sema, mte, sisema_mg, idaf_es, quilombolas, sicar, retencao)
 # Log: infra\logs\atualizacao_AAAAMMDD-HHMMSS.log
 param(
-    [string[]]$Fontes = @("prodes", "mapbiomas", "funai", "deter", "ibama", "icmbio", "sema", "mte", "sicar", "retencao"),
+    [string[]]$Fontes = @("prodes", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "icmbio", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "sicar", "retencao"),
     [switch]$Simular,
     [switch]$SemBackup,         # para testes: nao faz os backups
     [switch]$SemDrive           # para testes: o backup de depois nao copia para o Drive
@@ -70,14 +72,34 @@ try {
     }
 
     $falhas = @()
-    function Passo([string]$nome, [string[]]$argumentos) {
+    # Registra no catalogo (catalogo.tentativas_fonte) a tentativa que NAO abriu carga: o servidor da fonte caiu antes, ou nao havia nada a fazer.
+    # Se a carga ja registrou a tentativa, a funcao nao duplica. Falha em registrar nunca derruba a atualizacao.
+    function Registrar-Tentativa([string[]]$datasets, [string]$nome, [string]$status, [string]$motivo, [datetime]$inicio) {
+        if ($Simular -or -not $datasets) { return }
+        $m = ($motivo -replace "'", "''"); if ($m.Length -gt 500) { $m = $m.Substring($m.Length - 500) }
+        $ini = $inicio.ToString("yyyy-MM-ddTHH:mm:sszzz")
+        foreach ($d in $datasets) {
+            $sql = "SELECT catalogo.registrar_tentativa('$d', '$nome', '$status', '$m', '$ini'::timestamptz);"
+            try { & $Dw psql -Papel etl -Sql $sql 2>&1 | Out-Null } catch { Escrever "AVISO: nao consegui registrar a tentativa de $d ($($_.Exception.Message))" }
+        }
+    }
+    function Passo([string]$nome, [string[]]$argumentos, [string[]]$datasets = @()) {
         Escrever "--- $nome"
         $inicio = Get-Date
-        & $Dw @argumentos 2>&1 | ForEach-Object { Escrever ("    " + $_) }
+        $saida = New-Object System.Collections.Generic.List[string]
+        & $Dw @argumentos 2>&1 | ForEach-Object { $saida.Add([string]$_); Escrever ("    " + $_) }
         $codigo = $LASTEXITCODE
         $min = [math]::Round(((Get-Date) - $inicio).TotalMinutes, 1)
-        if ($codigo -ne 0) { Escrever "FALHOU: $nome (codigo $codigo, $min min)"; $script:falhas += $nome }
-        else { Escrever "ok: $nome ($min min)" }
+        if ($codigo -ne 0) {
+            Escrever "FALHOU: $nome (codigo $codigo, $min min)"; $script:falhas += $nome
+            $erros = @($saida | Where-Object { $_ -match "Error|Exception|ERRO|Traceback|FALHOU|falhou" -and $_ -notmatch "^\s*File " })
+            $motivo = if ($erros.Count) { ($erros | Select-Object -Last 2) -join " | " } else { "codigo de saida $codigo" }
+            Registrar-Tentativa $datasets $nome "falhou" $motivo $inicio
+        }
+        else {
+            Escrever "ok: $nome ($min min)"
+            Registrar-Tentativa $datasets $nome "sem_mudanca" "terminou sem abrir carga: fonte sem edicao nova ou nada a fazer" $inicio
+        }
     }
     $sim = if ($Simular) { @("--simular") } else { @() }
     $fazerBackup = -not $Simular -and -not $SemBackup
@@ -106,18 +128,28 @@ try {
         }
     }
 
-    if ($Fontes -contains "prodes")    { Passo "PRODES"            (@("etl", "prodes/desmatamento/scripts/prodes_desmatamento.py") + $sim) }
-    if ($Fontes -contains "mapbiomas") { Passo "MapBiomas Alerta" (@("etl", "mapbiomas/alerta/scripts/mapbiomas_alerta.py") + $sim) }
-    if ($Fontes -contains "funai")     { Passo "FUNAI (terras indigenas)" (@("etl", "funai/terras_indigenas/scripts/terras_indigenas.py") + $sim) }
-    if ($Fontes -contains "deter")     { Passo "DETER (alertas)" (@("etl", "deter/alertas/scripts/deter_alertas.py", "--paralelo", "2") + $sim) }   # 2 (nao 4): o INPE devolve 429 a 4 ao mesmo tempo (09/11/2026)
-    if ($Fontes -contains "ibama")     { Passo "IBAMA (embargos)" (@("etl", "ibama/embargos/scripts/embargos.py") + $sim) }
-    if ($Fontes -contains "icmbio")    { Passo "ICMBio (areas embargadas)" (@("etl", "icmbio/areas_embargadas/scripts/areas_embargadas.py") + $sim) }
-    if ($Fontes -contains "sema")      { Passo "SEMA-MT (areas embargadas e desembargadas)" (@("etl", "sema_mt/areas_embargadas/scripts/areas_embargadas.py") + $sim) }
-    if ($Fontes -contains "mte")       { Passo "MTE (cadastro de empregadores)" (@("etl", "mte/cadastro_empregadores/scripts/cadastro_empregadores.py") + $sim) }
-    if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) }
+    if ($Fontes -contains "prodes")    { Passo "PRODES"            (@("etl", "prodes/desmatamento/scripts/prodes_desmatamento.py") + $sim) @("vetorial.prodes_desmatamento") }
+    if ($Fontes -contains "marco_ue")  { Passo "PRODES marco UE" (@("etl", "prodes/marco_ue/scripts/marco_ue.py") + $sim) @("vetorial.prodes_marco_ue") }   # le a edicao do INPE e so baixa (~7 GB) se mudou
+    if ($Fontes -contains "mapbiomas") { Passo "MapBiomas Alerta" (@("etl", "mapbiomas/alerta/scripts/mapbiomas_alerta.py") + $sim) @("vetorial.mapbiomas_alerta") }
+    if ($Fontes -contains "funai")     { Passo "FUNAI (terras indigenas)" (@("etl", "funai/terras_indigenas/scripts/terras_indigenas.py") + $sim) @("vetorial.funai_terras_indigenas") }
+    if ($Fontes -contains "deter")     { Passo "DETER (alertas)" (@("etl", "deter/alertas/scripts/deter_alertas.py", "--paralelo", "2") + $sim) @("vetorial.deter_alertas") }   # 2 (nao 4): o INPE devolve 429 a 4 ao mesmo tempo (09/11/2026)
+    if ($Fontes -contains "ibama")     { Passo "IBAMA (embargos)" (@("etl", "ibama/embargos/scripts/embargos.py") + $sim) @("vetorial.ibama_embargos") }
+    if ($Fontes -contains "icmbio")    { Passo "ICMBio (areas embargadas)" (@("etl", "icmbio/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.icmbio_areas_embargadas") }
+    if ($Fontes -contains "sema")      { Passo "SEMA-MT (areas embargadas e desembargadas)" (@("etl", "sema_mt/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sema_mt_areas_embargadas", "vetorial.sema_mt_areas_desembargadas") }
+    if ($Fontes -contains "mte")       { Passo "MTE (cadastro de empregadores)" (@("etl", "mte/cadastro_empregadores/scripts/cadastro_empregadores.py") + $sim) @("tabular.mte_cadastro_empregadores") }
+    if ($Fontes -contains "sisema_mg") { Passo "Sisema-MG (areas embargadas)" (@("etl", "sisema_mg/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sisema_mg_areas_embargadas") }
+    if ($Fontes -contains "idaf_es")   { Passo "IDAF-ES (areas com embargo)" (@("etl", "idaf_es/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.idaf_es_areas_embargadas") }
+    if ($Fontes -contains "quilombolas") { Passo "IBGE (territorios quilombolas)" (@("etl", "ibge/territorios_quilombolas/scripts/territorios_quilombolas.py") + $sim) @("vetorial.ibge_territorios_quilombolas") }
+    if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) @("vetorial.sicar_imoveis") }
     if ($Fontes -contains "retencao") {
         $apagar = if ($Simular) { @() } else { @("--apagar") }
         Passo "Retencao de versoes fechadas" (@("etl", "infra/scripts/limpar_versoes_fechadas.py") + $apagar)
+    }
+
+    # versao do banco: fecha uma versao nova SO se alguma fonte mudou desde a ultima (catalogo.versoes_banco; ROADMAP item 19)
+    if (-not $Simular) {
+        $v = & $Dw psql -Papel etl -Sql "SELECT 'versao do banco: ' || catalogo.fechar_versao_banco('atualizacao das fontes em ' || to_char(now(), 'YYYY-MM-DD HH24:MI'));"  6>&1 2>&1
+        if ($LASTEXITCODE -eq 0) { Escrever "--- versao do banco fechada (consulte: SELECT * FROM catalogo.versao_banco_atual())" } else { Escrever "AVISO: nao consegui fechar a versao do banco (codigo $LASTEXITCODE)"; $script:falhas += "Versao do banco" }
     }
 
     if ($fazerBackup) { Fazer-Backup "depois" (-not $SemDrive) }
