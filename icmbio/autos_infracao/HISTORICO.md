@@ -5,3 +5,4 @@
   Descobertas: `numero_ai` repete (4.024), mas `numero_ai|serie|origem` é único; 2 autos sem ponto; 34 mil CPFs (só hash), 3,3 mil CNPJs, 1.333 documentos com dígito verificador errado; 5.056 autos casam com os embargos
   do ICMBio por `numero_ai`. Pipeline criado (`scripts/autos_infracao.py`, com leitura prévia por total + data de edição da camada) e primeira carga: 42.452 autos; segunda execução "iguais; nada a baixar". Fica fora da
   atualização agendada até o usuário decidir (regra 7).
+- **2026-12-02** — entra na atualização agendada (`atualizar_fontes.ps1`), decisão do usuário.

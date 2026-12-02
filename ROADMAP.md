@@ -15,8 +15,8 @@
 | FUNAI, terras indígenas | `vetorial.funai_terras_indigenas` | 665 | agendada |
 | IBAMA, termos de embargo | `vetorial.ibama_embargos` | 116.944 | agendada (desde 27/10); CPF só como hash |
 | ICMBio, áreas embargadas | `vetorial.icmbio_areas_embargadas` | 14.779 | agendada (desde 27/10); CPF só como hash |
-| IBAMA, autos de infração | `vetorial.ibama_autos_infracao` | 714.139 | automática (zip diário dos dados abertos), carregada em 02/12; fora da agenda até o usuário decidir; CPF só como hash |
-| ICMBio, autos de infração | `vetorial.icmbio_autos_infracao` | 42.452 | automática, com leitura prévia (total + data de edição da camada), carregada em 02/12; fora da agenda; CPF só como hash |
+| IBAMA, autos de infração | `vetorial.ibama_autos_infracao` | 714.139 | automática (zip diário dos dados abertos), carregada em 02/12; na agenda desde 02/12; CPF só como hash |
+| ICMBio, autos de infração | `vetorial.icmbio_autos_infracao` | 42.452 | automática, com leitura prévia (total + data de edição da camada), carregada em 02/12; na agenda desde 02/12; CPF só como hash |
 | SEMA-MT, áreas embargadas e desembargadas | `vetorial.sema_mt_areas_embargadas`, `vetorial.sema_mt_areas_desembargadas` | 8.357 e 4.729 | agendada (desde 28/10); CPF só como hash |
 | MTE, Cadastro de Empregadores (lista suja) | `tabular.mte_cadastro_empregadores` | 508 | agendada (desde 28/10); CPF só como hash |
 | ANA, BHO 250 (hidrografia) | `vetorial.ana_bho_trechos_drenagem`, `ana_bho_cursos_dagua`, `ana_bho_linha_costa`, `ana_bho_bacias_otto` | 1.614.231, 807.103, 25 e 23.608 | automática, versão 02_03; fora da agenda |
