@@ -145,7 +145,7 @@ Toda tentativa de atualizar, inclusive a que falha (com o motivo), fica em `cata
 
 ```sql
 SELECT * FROM catalogo.versao_banco_atual();          -- versão, data, versões das fontes, o que mudou; pendente = alguma fonte mudou depois dela
-SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versões": órgão, fonte, URL, método, coleta, edição, registros, versão, última tentativa e motivo
+SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versões": órgão, fonte, URL, método, coleta, edição, registros, versão, **versão publicada pela própria fonte** (`versao_na_fonte` e `versao_na_fonte_tipo`: edição, data do catálogo, data de atualização ou `nao_publicada`; nunca inventada), última tentativa e motivo
 SELECT * FROM catalogo.anexo_fontes(2);               -- o mesmo, como era na versão 2 do banco
 ```
 

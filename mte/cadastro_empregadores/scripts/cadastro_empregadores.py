@@ -77,6 +77,19 @@ def baixar():
     return b, txt
 
 
+def atualizacao_da_pagina():
+    """Data de atualizacao que a PAGINA do MTE informa ("Atualizado em 02/12/2026 15h46"), como AAAA-MM-DD HH:MM, ou None se nao der para ler.
+    E a versao publicada pelo proprio orgao (catalogo.coletas.versao_na_fonte); falha de leitura nao derruba a carga."""
+    try:
+        r = http.sessao().get(CFG["url_pagina"], timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        m = re.search(r"Atualizado em\s*</span>\s*<span[^>]*>\s*(\d{2})/(\d{2})/(\d{4})\s*(\d{2})h(\d{2})", r.text)
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)} {m.group(4)}:{m.group(5)}" if m else None
+    except Exception as e:
+        log(f"  aviso: nao consegui ler a data de atualizacao da pagina do MTE ({e}); versao_na_fonte fica vazia")
+        return None
+
+
 def main():
     tratar_sigterm()
     ap = argparse.ArgumentParser(description="MTE, Cadastro de Empregadores (lista suja) -> espelho versionado de tabular.mte_cadastro_empregadores")
@@ -93,6 +106,7 @@ def main():
     t0 = time.time()
     bruto, txt = baixar()
     hash_arq = hashlib.sha256(bruto).hexdigest()
+    pagina_atualizada = atualizacao_da_pagina()
     linhas = list(csv.reader(io.StringIO(txt), delimiter=";"))
     if [c.strip() for c in linhas[0]] != CFG["cabecalho_esperado"]:
         raise RuntimeError(f"cabecalho diferente do esperado (o MTE mudou o arquivo?): {linhas[0]}: NADA gravado")
@@ -160,10 +174,11 @@ def main():
             log("SIMULACAO: nada foi gravado.")
             return 0
         cur.execute("INSERT INTO catalogo.coletas (dataset, recorte, fonte, url, metodo, total_anunciado, linhas_lidas, novos, versoes_novas, fechados, "
-                    "inalterados, id_carga, observacao, reabertos) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    "inalterados, id_carga, observacao, reabertos, versao_na_fonte, versao_na_fonte_tipo) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     (T, "todas", "MTE (Cadastro de Empregadores)", CFG["url_csv"], "CSV oficial do portal gov.br do MTE", len(registros), len(registros), stats["novos"],
                      stats["alterados"], stats["ausentes"], stats["inalterados"], carga.id,
-                     f"sha256 {hash_arq}; CPF so como hash; {invalidos} documentos com digito errado; {repetidas} chaves repetidas (ordinal)", stats["reabertos"]))
+                     f"sha256 {hash_arq}; CPF so como hash; {invalidos} documentos com digito errado; {repetidas} chaves repetidas (ordinal)", stats["reabertos"],
+                     pagina_atualizada, "data_atualizacao_pagina" if pagina_atualizada else None))
         registrar_dataset(conn, "MTE - Cadastro de Empregadores (lista suja do trabalho escravo)", T, fonte, ano_referencia=date.today().year, licenca=CFG["licenca"], tipo="tabular",
                           observacoes="CSV do portal gov.br do MTE, atualizado semestralmente. CPF so como HMAC (mesma chave do IBAMA). Ver mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md.")
         conn.commit()
