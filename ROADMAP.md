@@ -881,7 +881,11 @@ erDiagram
 16. **Preparar o banco para uma pré-análise de legalidade EUDR no Brasil (levantamento de 2026-10-27; a executar)** — 📐 desenho a aprovar. **Situação (2026-10-27):** 11 dos 12 critérios já têm a fonte no banco (itens 1 a 11); o quilombola (12) entrou em 12/11 pela base do IBGE 2022, escape enquanto o INCRA está fora do ar.
     **Mudança de casa (2026-11-26):** a metodologia e o código da pré-análise de legalidade e da convergência de evidência passaram para o **projeto da
     PFF** (repositório próprio, privado; as análises serão acessadas pela plataforma AURA+). **Aqui fica só a parte de dados:** as fontes, o versionamento
-    (item 19) e as fontes novas que a metodologia pedir (embargos de MG e ES, PRODES marco UE, RADAM). O texto abaixo e
+    (item 19) e as fontes novas que a metodologia pedir (embargos de MG e ES, PRODES marco UE, RADAM).
+    **Consumidor (2026-12-02):** o motor piloto da legalidade (PFF, `brasil/legalidade/`) roda no contêiner `etl` deste repositório, com um
+    compose de sobreposição que monta a pasta da PFF em `/pff`; abre a conexão **somente leitura** e usa `catalogo.versao_banco_atual()`,
+    `catalogo.anexo_fontes()` e `dwlib.documento`. Mudança de nome de coluna, de tabela ou da regra de vigência numa fonte da legalidade quebra
+    o SQL de lá (`brasil/legalidade/sql/04_sobreposicoes.sql` e `05_documentos.sql`). O texto abaixo e
     `analises/verificacao_legalidade/PERGUNTAS_METODOLOGIA.md` são o histórico até 24/11; as decisões de 25/11 (embargos viram alerta, proteção integral
     com tolerância, uso sustentável só alerta, áreas militares fora, PRODES informativo depois de 2008) só estão na PFF.
     **Objetivo:** o banco ter todas as fontes públicas que uma checagem prévia de imóveis contra o Regulamento Europeu de Desmatamento
