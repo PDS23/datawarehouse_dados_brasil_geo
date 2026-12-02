@@ -148,4 +148,4 @@ SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versõe
 SELECT * FROM catalogo.anexo_fontes(2);               -- o mesmo, como era na versão 2 do banco
 ```
 
-Limite de hoje: o banco só guarda as versões fechadas por 30 dias; sem o arquivo por fonte (ROADMAP item 19, itens 5 e 6) não dá para remontar uma versão antiga do dado depois disso, só saber qual era a versão de cada fonte.
+Limite de hoje (decisão de 02/12/2026): o banco só guarda as versões fechadas por 30 dias (retenção); o arquivo por fonte de 5 anos (ROADMAP item 19, itens 5 e 6) é metodologia para a produção do Aura+ e não existe aqui. Depois de 30 dias dá para saber qual era a versão de cada fonte, mas não remontar o dado antigo.
