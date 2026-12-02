@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 218,
+   "linhas": 222,
    "bytes": 147456,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,7 +100,7 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 228,
+   "linhas": 234,
    "bytes": 180224,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
@@ -360,7 +360,7 @@
    "sch": "catalogo",
    "nome": "datasets",
    "view": false,
-   "linhas": 36,
+   "linhas": 39,
    "bytes": 65536,
    "coment": "Catálogo dos conjuntos de dados do banco: o que é, de onde veio e a que tabela ou arquivo corresponde.",
    "cols": [
@@ -448,8 +448,8 @@
    "sch": "catalogo",
    "nome": "mapa_colunas",
    "view": false,
-   "linhas": 767,
-   "bytes": 204800,
+   "linhas": 914,
+   "bytes": 237568,
    "coment": "Rastreabilidade: nome do campo na fonte x nome da coluna no banco.",
    "cols": [
     {
@@ -575,7 +575,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 199,
+   "linhas": 208,
    "bytes": 122880,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -751,7 +751,7 @@
    "sch": "catalogo",
    "nome": "versoes_banco",
    "view": false,
-   "linhas": 2,
+   "linhas": 3,
    "bytes": 32768,
    "coment": "Versao do banco: conjunto das versoes das fontes num momento. Nasce em catalogo.fechar_versao_banco() so quando alguma fonte mudou.",
    "cols": [
@@ -797,7 +797,7 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 143,
+   "linhas": 147,
    "bytes": 139264,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
@@ -5781,6 +5781,717 @@
    ]
   },
   {
+   "id": "vetorial.ibama_autos_infracao",
+   "sch": "vetorial",
+   "nome": "ibama_autos_infracao",
+   "view": false,
+   "linhas": 714139,
+   "bytes": 969080832,
+   "coment": "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver ibama/autos_infracao/LEIAME_autos_infracao.md.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "chave_auto",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Derivado: seq_auto_infracao; nos autos do aplicativo AI-e (sem ele) AIE|número|série|origem|processo."
+    },
+    {
+     "n": "seq_auto_infracao",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador sequencial do auto no IBAMA (SEQ_AUTO_INFRACAO). Vazio nos cerca de 7,3 mil autos do aplicativo AI-e."
+    },
+    {
+     "n": "des_status_formulario",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Situação do formulário do auto de infração no sistema."
+    },
+    {
+     "n": "ds_sit_auto_aie",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da situação do auto de infração no sistema AIe."
+    },
+    {
+     "n": "sit_cancelado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Indica se o auto de infração está cancelado (S/N)."
+    },
+    {
+     "n": "num_auto_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número de identificação do auto de infração."
+    },
+    {
+     "n": "ser_auto_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Série de identificação do auto de infração."
+    },
+    {
+     "n": "cd_original_auto_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código original de identificação do auto de infração."
+    },
+    {
+     "n": "tipo_auto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de auto de infração."
+    },
+    {
+     "n": "tipo_multa",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de multa aplicada."
+    },
+    {
+     "n": "val_auto_infracao",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": "Valor monetário do auto, em reais (a fonte usa vírgula decimal)."
+    },
+    {
+     "n": "fundamentacao_multa",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Fundamentação utilizada para definição da multa."
+    },
+    {
+     "n": "patrimonio_apuracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Informação sobre o patrimônio considerada na apuração da multa."
+    },
+    {
+     "n": "gravidade_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classificação da gravidade da infração."
+    },
+    {
+     "n": "cd_nivel_gravidade",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código do nível de gravidade da infração."
+    },
+    {
+     "n": "motivacao_conduta",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da motivação da conduta infracional."
+    },
+    {
+     "n": "efeito_meio_ambiente",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição dos efeitos da infração sobre o meio ambiente."
+    },
+    {
+     "n": "efeito_saude_publica",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição dos efeitos da infração sobre a saúde pública."
+    },
+    {
+     "n": "passivel_recuperacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Indica se o dano ambiental é passível de recuperação (S/N)."
+    },
+    {
+     "n": "unid_arrecadacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Unidade responsável pela arrecadação."
+    },
+    {
+     "n": "des_auto_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do auto de infração e dos fatos constatados."
+    },
+    {
+     "n": "dat_hora_auto_infracao",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data e hora da lavratura do auto de infração (ISO 8601)."
+    },
+    {
+     "n": "forma_entrega",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Forma de entrega ou ciência do auto de infração."
+    },
+    {
+     "n": "dat_ciencia_autuacao",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que o autuado tomou ciência da autuação (ISO 8601)."
+    },
+    {
+     "n": "dt_fato_infracional",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data do fato infracional (ISO 8601)."
+    },
+    {
+     "n": "dt_inicio_ato_inequivoco",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data de início do ato inequívoco relacionado à infração (ISO 8601)."
+    },
+    {
+     "n": "dt_fim_ato_inequivoco",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data de término do ato inequívoco relacionado à infração (ISO 8601)."
+    },
+    {
+     "n": "ds_unid_conciliacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Unidade responsável pela conciliação ambiental."
+    },
+    {
+     "n": "cod_municipio",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código IBGE do município relacionado à infração."
+    },
+    {
+     "n": "municipio",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome do município relacionado à infração."
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Sigla da Unidade da Federação relacionada à infração."
+    },
+    {
+     "n": "num_processo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do processo administrativo associado ao auto."
+    },
+    {
+     "n": "nu_processo_formatado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número formatado do processo administrativo."
+    },
+    {
+     "n": "cod_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código de identificação da infração."
+    },
+    {
+     "n": "des_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da infração ambiental constatada."
+    },
+    {
+     "n": "tipo_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo ou categoria da infração ambiental."
+    },
+    {
+     "n": "cd_receita_auto_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código da receita associada ao auto de infração."
+    },
+    {
+     "n": "des_receita",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da receita associada ao auto de infração."
+    },
+    {
+     "n": "tp_pessoa_infrator",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de pessoa infratora (física ou jurídica)."
+    },
+    {
+     "n": "num_pessoa_infrator",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador da pessoa infratora no cadastro do Ibama."
+    },
+    {
+     "n": "nome_infrator",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome ou razão social do infrator, como o IBAMA publica. Dado pessoal."
+    },
+    {
+     "n": "cpf_cnpj_infrator",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "CPF ou CNPJ do infrator como o IBAMA publica, SÓ quando não é CPF (CNPJ e outros): o CPF de pessoa física não é guardado (ver cpf_infrator_hash)."
+    },
+    {
+     "n": "qt_area",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": "Quantidade de área relacionada à infração, na unidade adotada pelo sistema do IBAMA (a fonte usa vírgula decimal)."
+    },
+    {
+     "n": "infracao_area",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Indica se a infração está relacionada a uma área (S/N)."
+    },
+    {
+     "n": "des_outros_tipo_area",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição de outros tipos de área relacionados à infração."
+    },
+    {
+     "n": "classificacao_area",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Classificação da área relacionada à infração."
+    },
+    {
+     "n": "ds_fator_ajuste",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do fator de ajuste aplicado."
+    },
+    {
+     "n": "num_longitude_auto",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": "Longitude do local da infração, em graus decimais (vírgula decimal na fonte). (0, 0) e valores fora do Brasil são placeholders: não viram geom_ponto (ver coordenada_suspeita)."
+    },
+    {
+     "n": "num_latitude_auto",
+     "t": "double precision",
+     "nn": false,
+     "pk": false,
+     "c": "Latitude do local da infração, em graus decimais (vírgula decimal na fonte). (0, 0) e valores fora do Brasil são placeholders: não viram geom_ponto."
+    },
+    {
+     "n": "ds_wkt",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Ponto do auto em WKT (POINT), como o IBAMA publica; redundante com longitude/latitude (POINT (0 0) = sem coordenada)."
+    },
+    {
+     "n": "des_local_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do local onde ocorreu a infração."
+    },
+    {
+     "n": "ds_referencia_acao_fiscalizatoria",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Referência da ação fiscalizatória relacionada ao auto."
+    },
+    {
+     "n": "unidade_conservacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Identificação da unidade de conservação relacionada à infração."
+    },
+    {
+     "n": "id_sicafi_biomas_atingidos_infracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador do registro de biomas atingidos no SICAFI."
+    },
+    {
+     "n": "ds_biomas_atingidos",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição dos biomas atingidos pela infração."
+    },
+    {
+     "n": "seq_notificacao",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador sequencial da notificação vinculada ao auto."
+    },
+    {
+     "n": "seq_acao_fiscalizatoria",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador sequencial da ação fiscalizatória vinculada ao auto."
+    },
+    {
+     "n": "cd_acao_fiscalizatoria",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código de identificação da ação fiscalizatória."
+    },
+    {
+     "n": "unid_controle",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Unidade responsável pelo controle do auto de infração."
+    },
+    {
+     "n": "tipo_acao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de ação fiscalizatória."
+    },
+    {
+     "n": "operacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome ou identificação da operação de fiscalização."
+    },
+    {
+     "n": "denuncia_sisliv",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Indica vínculo com denúncia registrada no SisLiv (S/N)."
+    },
+    {
+     "n": "seq_ordem_fiscalizacao",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador sequencial da ordem de fiscalização."
+    },
+    {
+     "n": "ordem_fiscalizacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Identificação da ordem de fiscalização."
+    },
+    {
+     "n": "unid_ordenadora",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Unidade responsável pela expedição da ordem de fiscalização."
+    },
+    {
+     "n": "seq_solicitacao_recurso",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador sequencial da solicitação de recurso."
+    },
+    {
+     "n": "solicitacao_recurso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número ou identificação da solicitação de recurso."
+    },
+    {
+     "n": "operacao_sol_recurso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Operação de fiscalização vinculada à solicitação de recurso."
+    },
+    {
+     "n": "dt_lancamento",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data de lançamento do registro no sistema (ISO 8601)."
+    },
+    {
+     "n": "tp_ult_alteracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo da última alteração realizada no registro."
+    },
+    {
+     "n": "dt_ult_alteracao",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data da última alteração do registro (ISO 8601)."
+    },
+    {
+     "n": "justificativa_alteracao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Justificativa registrada para a alteração do auto de infração."
+    },
+    {
+     "n": "dt_ult_alter_geom",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Data da última alteração da geometria da área autuada (ISO 8601)."
+    },
+    {
+     "n": "tp_origem_ge_area_autuada",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de origem da geometria da área autuada."
+    },
+    {
+     "n": "ds_erro_ge_area_autuada",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição de erro identificado na geometria da área autuada."
+    },
+    {
+     "n": "ds_wkt_ge_area_autuada_com_erro",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria da área autuada com erro em formato WKT."
+    },
+    {
+     "n": "st_auto_migrado_aie",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Indica se o auto foi migrado para o AIe (S/N)."
+    },
+    {
+     "n": "ds_enquadramento_administrativo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do enquadramento legal administrativo."
+    },
+    {
+     "n": "ds_enquadramento_nao_administrativo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do enquadramento legal não administrativo."
+    },
+    {
+     "n": "ds_enquadramento_complementar",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição do enquadramento legal complementar."
+    },
+    {
+     "n": "cd_termos_apreensao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Códigos dos termos de apreensão vinculados ao auto."
+    },
+    {
+     "n": "cd_termos_embargos",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Códigos dos termos de embargo vinculados ao auto."
+    },
+    {
+     "n": "tp_origem_registro_auto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo de origem do registro do auto de infração."
+    },
+    {
+     "n": "ultima_atualizacao_relatorio",
+     "t": "timestamp without time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Hora em que o IBAMA gerou o arquivo; muda todo dia e não entra na comparação das versões."
+    },
+    {
+     "n": "tipo_doc_infrator",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: CPF (11 dígitos), CNPJ (14) ou OUTRO; NULL se a fonte não traz o documento."
+    },
+    {
+     "n": "cpf_infrator_hash",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: HMAC-SHA256 do CPF de 11 dígitos, com a mesma chave dos embargos do IBAMA (o mesmo CPF dá o mesmo hash nas duas tabelas). Dado pessoal pseudonimizado."
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "UF, derivada de uf (dim.estados)."
+    },
+    {
+     "n": "id_municipio",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Município (dim.municipios), derivado de cod_municipio; NULL se não casar."
+    },
+    {
+     "n": "coordenada_suspeita",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "Derivado: true = o auto traz longitude/latitude, mas fora do Brasil ou (0, 0) (placeholder da fonte); essas coordenadas não viram ponto."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(MultiPolygon,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Área autuada (WKT_GE_AREA_AUTUADA), em SIRGAS 2000; só cerca de 0,5% dos autos a têm. NULL quando ausente ou anômala."
+    },
+    {
+     "n": "geom_ponto",
+     "t": "geometry(Point,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: ponto do auto a partir de longitude/latitude, só quando caem no Brasil."
+    },
+    {
+     "n": "geom_anomala",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a fonte entregou a geometria fora do Brasil ou vazia; o original está em geom_origem_texto."
+    },
+    {
+     "n": "geom_origem_texto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria original da fonte em texto, guardada só quando geom_anomala é true."
+    },
+    {
+     "n": "id_fonte",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Fonte do dado: aponta para dim.fontes (rastreabilidade)."
+    },
+    {
+     "n": "importado_em",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que a linha foi gravada pelo pipeline."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão deixou de valer. NULL = versão vigente."
+    },
+    {
+     "n": "coletado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) da coleta em que esta versão entrou."
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que a fonte republicou a linha idêntica a esta versão e ela voltou a vigorar. NULL = nunca reaberta."
+    }
+   ]
+  },
+  {
    "id": "vetorial.ibama_embargos",
    "sch": "vetorial",
    "nome": "ibama_embargos",
@@ -7938,6 +8649,346 @@
    ]
   },
   {
+   "id": "vetorial.icmbio_autos_infracao",
+   "sch": "vetorial",
+   "nome": "icmbio_autos_infracao",
+   "view": false,
+   "linhas": 42452,
+   "bytes": 40501248,
+   "coment": "Autos de infração do ICMBio, da camada pública do ArcGIS Online do ICMBio (um ponto por auto). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do autuado como a fonte publica; CPF de pessoa física só como hash (a mesma chave do IBAMA). Ver icmbio/autos_infracao/LEIAME_autos_infracao.md.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "chave_auto",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Derivado: numero_ai | serie | origem. O número do auto sozinho repete; os três juntos são únicos."
+    },
+    {
+     "n": "objectid",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "OBJECTID da camada (não é estável entre republicações; não entra na comparação)."
+    },
+    {
+     "n": "vw_num_aut",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": "Sequencial da visão de origem (não entra na comparação)."
+    },
+    {
+     "n": "numero_ai",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do auto de infração."
+    },
+    {
+     "n": "serie",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Série do auto (A, B ou vazio)."
+    },
+    {
+     "n": "origem",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Origem do auto: Eletrônico ou Papel."
+    },
+    {
+     "n": "tipo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo do auto: multa simples, multa simples/apreensão, apreensão, advertência... (a grafia varia)."
+    },
+    {
+     "n": "valor_mult",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": "Valor da multa, em reais."
+    },
+    {
+     "n": "embargo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Sim/Não: o auto gerou embargo."
+    },
+    {
+     "n": "apreensao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Sim/Não: o auto gerou apreensão."
+    },
+    {
+     "n": "autuado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome do autuado, como o ICMBio publica. Dado pessoal."
+    },
+    {
+     "n": "cpf_cnpj",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "CNPJ do autuado (só dígitos). O CPF de pessoa física não é guardado (ver cpf_autuado_hash)."
+    },
+    {
+     "n": "tipo_doc_autuado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: CPF, CNPJ, OUTRO ou NULL (sem documento)."
+    },
+    {
+     "n": "doc_valido",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: os dígitos verificadores do CPF/CNPJ conferem (false = provável erro de digitação na fonte)."
+    },
+    {
+     "n": "cpf_autuado_hash",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: HMAC-SHA256 do CPF de 11 dígitos, com a mesma chave do IBAMA. Dado pessoal pseudonimizado."
+    },
+    {
+     "n": "desc_ai",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da infração, cortada pela fonte em 254 caracteres (alguns textos vêm com bytes corrompidos)."
+    },
+    {
+     "n": "desc_sanc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Descrição da sanção."
+    },
+    {
+     "n": "data",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Data do auto como o ICMBio publica (AAAA-MM-DD; vazio em 33 autos)."
+    },
+    {
+     "n": "data_auto",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Derivado: data como date."
+    },
+    {
+     "n": "ano",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Ano do auto."
+    },
+    {
+     "n": "artigo_1",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Artigo do Decreto 6.514/2008 que enquadra a infração."
+    },
+    {
+     "n": "artigo_2",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Segundo artigo de enquadramento."
+    },
+    {
+     "n": "tipo_infra",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Tipo da infração (ex.: Das Infrações Contra a Flora)."
+    },
+    {
+     "n": "nome_uc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Unidade de conservação onde ocorreu o auto."
+    },
+    {
+     "n": "cnuc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Código da unidade de conservação no CNUC."
+    },
+    {
+     "n": "municipio",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Município como o ICMBio escreve."
+    },
+    {
+     "n": "uf",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Sigla da UF."
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": "UF, derivada de uf (dim.estados)."
+    },
+    {
+     "n": "termos_emb",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Códigos dos termos de embargo do auto, separados por ponto e vírgula."
+    },
+    {
+     "n": "termos_apr",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Códigos dos termos de apreensão do auto, separados por ponto e vírgula."
+    },
+    {
+     "n": "ordem_fisc",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Ordem de fiscalização que originou o auto."
+    },
+    {
+     "n": "processo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Número do processo administrativo."
+    },
+    {
+     "n": "julgamento",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Situação do julgamento, como o ICMBio publica."
+    },
+    {
+     "n": "ngi",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Núcleo de Gestão Integrada responsável."
+    },
+    {
+     "n": "ct",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Coordenação Técnica responsável."
+    },
+    {
+     "n": "gr",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Gerência Regional responsável."
+    },
+    {
+     "n": "gr_nome",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome da Gerência Regional."
+    },
+    {
+     "n": "geom",
+     "t": "geometry(Point,4674)",
+     "nn": false,
+     "pk": false,
+     "c": "Ponto do auto (SIRGAS 2000); NULL em 2 autos sem coordenada."
+    },
+    {
+     "n": "geom_anomala",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a fonte entregou a geometria fora do Brasil ou vazia; o original está em geom_origem_texto."
+    },
+    {
+     "n": "geom_origem_texto",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Geometria original da fonte em texto, guardada só quando geom_anomala é true."
+    },
+    {
+     "n": "id_fonte",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Fonte do dado: aponta para dim.fontes (rastreabilidade)."
+    },
+    {
+     "n": "importado_em",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que a linha foi gravada pelo pipeline."
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data em que esta versão da linha passou a valer (espelho versionado)."
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que esta versão deixou de valer. NULL = versão vigente."
+    },
+    {
+     "n": "coletado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) da coleta em que esta versão entrou."
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": "Data em que a fonte republicou a linha idêntica a esta versão e ela voltou a vigorar. NULL = nunca reaberta."
+    }
+   ]
+  },
+  {
    "id": "vetorial.idaf_es_areas_embargadas",
    "sch": "vetorial",
    "nome": "idaf_es_areas_embargadas",
@@ -9317,8 +10368,8 @@
    "sch": "vetorial",
    "nome": "prodes_marco_ue",
    "view": false,
-   "linhas": 1874065,
-   "bytes": 3267321856,
+   "linhas": 6988589,
+   "bytes": 9021734912,
    "coment": "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver prodes/marco_ue/LEIAME_marco_ue.md.",
    "cols": [
     {
@@ -15876,6 +16927,30 @@
   },
   {
    "de": "vetorial.idaf_es_areas_embargadas",
+   "col": "id_fonte",
+   "para": "dim.fontes",
+   "colpara": "id_fonte"
+  },
+  {
+   "de": "vetorial.ibama_autos_infracao",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "vetorial.ibama_autos_infracao",
+   "col": "id_fonte",
+   "para": "dim.fontes",
+   "colpara": "id_fonte"
+  },
+  {
+   "de": "vetorial.icmbio_autos_infracao",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "vetorial.icmbio_autos_infracao",
    "col": "id_fonte",
    "para": "dim.fontes",
    "colpara": "id_fonte"

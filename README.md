@@ -27,6 +27,7 @@ Um data warehouse geoespacial em **PostgreSQL 18 + PostGIS 3.6**, alimentado por
 | ICMBio (áreas embargadas) | `vetorial.icmbio_areas_embargadas` | 14.779 polígonos, camada editada em 06/10/2026 | espelho versionado, API pública do ArcGIS Online; CPF só como hash |
 | SFB (florestas públicas, CNFP) | `vetorial.sfb_florestas_publicas` | 12.874 polígonos (assentamentos, UCs, terras indígenas, glebas), edição 2025 | espelho versionado, baixado direto do portal do SFB (CKAN → shapefile ZIP) |
 | IBAMA (termos de embargo) | `vetorial.ibama_embargos` | 117 mil embargos (1997 a 2026), 60 mil com polígono | espelho versionado, CSV diário dos dados abertos; CPF só como hash |
+| IBAMA e ICMBio (autos de infração) | `vetorial.ibama_autos_infracao`, `vetorial.icmbio_autos_infracao` | 714 mil e 42 mil autos | espelho versionado (zip diário dos dados abertos; camada pública do ArcGIS Online); CPF só como hash, mesma chave dos embargos |
 | FUNAI (terras indígenas) | `vetorial.funai_terras_indigenas` | 665 terras, 117 milhões de ha | espelho versionado, WFS aberto da FUNAI |
 | IBGE (malhas, domínios naturais) | `dim.municipios`, `dim.estados`, `dim.biomas`, `vetorial.ibge_*` | 5.573 municípios, 27 UFs | carga por script |
 | IBGE/SIDRA (Censo Agropecuário, PAM) | `tabular.sidra_valor` (camada genérica), `tabular.ibge_pam` | por demanda | **sob demanda**, por tabela e recorte |

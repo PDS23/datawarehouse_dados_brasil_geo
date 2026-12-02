@@ -1,0 +1,22 @@
+# Pipeline dos autos de infracao do IBAMA. Configuracao versionada.
+# Fonte: portal de dados abertos do IBAMA (CKAN, pacote "fiscalizacao-auto-de-infracao"); o zip (um CSV por ano do auto) fica no armazenamento publico do
+# IBAMA e e regerado todos os dias. Sem login. O mesmo dado sai pelo WFS do SISCOM (camada ibama_autos_de_infracao_p); o zip e o canal em lote, o mesmo dos embargos.
+fonte: IBAMA                       # nome exato em dim.fontes
+url_zip: "https://stibamadadosabertosprd.blob.core.windows.net/dados-abertos/dados/SIFISC/auto_infracao/auto_infracao/auto_infracao_csv.zip"
+url_catalogo: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao"
+url_wfs_equivalente: "https://pamgia.ibama.gov.br/server/services/SISCOM/publico/MapServer/WFSServer"      # SISCOM:ibama_autos_de_infracao_p (conferencia)
+destino_padrao: vetorial.ibama_autos_infracao
+srid_gravado: 4674                 # o IBAMA nao declara o CRS do WKT nem das coordenadas; tratamos como SIRGAS 2000 (caem no Brasil; ver LEIAME)
+
+delimitador: ";"
+tamanho_minimo_bytes: 60000000     # o zip tem ~124 MB; menos que isto = download truncado ou arquivo trocado: nao grava
+linhas_minimas: 500000             # idem (hoje ~714 mil linhas)
+
+max_queda: 0.10                    # mais que isso de autos vigentes ausentes numa coleta: nao grava (--aceitar-queda libera)
+# Conferencia: caixa do Brasil (lon/lat). Coordenada fora dela (ou (0,0)) nao vira ponto; poligono fora dela entra com geom NULL e o texto original.
+caixa_brasil: {lon_min: -75.0, lon_max: -28.0, lat_min: -35.0, lat_max: 6.0}
+
+# Dado pessoal (mesma decisao dos embargos, 2026-10-26): tudo entra como a fonte publica, EXCETO o CPF de pessoa fisica (11 digitos), que vai so como hash HMAC-SHA256
+# (cpf_infrator_hash). CNPJ e nome entram como vem. A chave e a MESMA dos embargos (para cruzar a pessoa nas duas tabelas); fica fora do git e do Drive.
+arquivo_chave_hash: "../embargos/segredo/chave_hash_cpf.key"     # relativo a esta pasta; criada pela carga dos embargos; variavel DW_CHAVE_HASH_CPF tem prioridade
+licenca: "Dados abertos do IBAMA; confirmar os termos de uso antes de redistribuir"
