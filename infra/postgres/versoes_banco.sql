@@ -90,8 +90,10 @@ CREATE TRIGGER trg_carga_versao AFTER UPDATE OF status ON catalogo.cargas FOR EA
 CREATE OR REPLACE FUNCTION catalogo.registrar_tentativa(p_dataset text, p_pipeline text, p_status text, p_motivo text, p_inicio timestamptz)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = catalogo, pg_catalog AS $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM catalogo.tentativas_fonte WHERE dataset = p_dataset AND iniciada_em >= p_inicio - interval '1 minute') THEN
-        RETURN;                                            -- a carga ja registrou esta tentativa
+    -- A carga (ou o lancador dwlib.rodar) ja registrou esta tentativa: ela comeca DEPOIS de p_inicio. Folga de 5 s para relogios; uma janela maior
+    -- (era 1 minuto ate 03/12/2026) engolia a segunda de duas falhas seguidas.
+    IF EXISTS (SELECT 1 FROM catalogo.tentativas_fonte WHERE dataset = p_dataset AND iniciada_em >= p_inicio - interval '5 seconds') THEN
+        RETURN;
     END IF;
     INSERT INTO catalogo.tentativas_fonte (dataset, pipeline, origem, iniciada_em, finalizada_em, status, motivo)
     VALUES (p_dataset, p_pipeline, 'script', p_inicio, now(), p_status, left(p_motivo, 600));
@@ -162,6 +164,20 @@ SELECT c.dataset, c.pipeline, 'historico', c.iniciada_em, c.finalizada_em,
 FROM catalogo.cargas c
 WHERE c.status IN ('ok', 'falhou') AND c.dataset IS NOT NULL AND c.pipeline <> 'limpeza_versoes' AND c.dataset NOT LIKE '%\_teste%' AND c.dataset NOT LIKE '%teste.%'
   AND c.dataset NOT LIKE '%,%' AND NOT EXISTS (SELECT 1 FROM catalogo.tentativas_fonte t WHERE t.id_carga = c.id);
+
+-- Falhas que cairam ANTES de abrir a carga e por isso nao estao em catalogo.cargas: tiradas dos logs da atualizacao agendada (infra/logs/atualizacao_*.log,
+-- linhas "FALHOU:" sem tentativa correspondente). Achadas em 03/12/2026; desde entao o lancador dwlib.rodar registra esse caso sozinho.
+INSERT INTO catalogo.tentativas_fonte (dataset, pipeline, origem, iniciada_em, finalizada_em, status, motivo)
+SELECT 'vetorial.deter_alertas', 'DETER (alertas)', 'historico', v.ini, v.fim, 'falhou', v.motivo
+FROM (VALUES
+    (timestamptz '2026-11-09 18:19:24-03', timestamptz '2026-11-09 18:24:20-03',
+     'requests.exceptions.HTTPError: 400 do TerraBrasilis ao ordenar deter-amz:deter_amz por publish_month (extremos), ~5 min de espera; antes de abrir a carga (log atualizacao_20261109-181924)'),
+    (timestamptz '2026-11-09 19:00:59-03', timestamptz '2026-11-09 19:06:52-03',
+     'requests.exceptions.RetryError: too many 503 error responses do TerraBrasilis (deter-amz:deter_amz); antes de abrir a carga (log atualizacao_20261109-190058)'),
+    (timestamptz '2026-11-23 10:30:28-03', timestamptz '2026-11-23 10:34:14-03',
+     'requests.exceptions.HTTPError: 400 do TerraBrasilis ao ordenar deter-amz:deter_amz por publish_month (extremos), ~4 min de espera; antes de abrir a carga (log atualizacao_20261123-094727)')
+) AS v(ini, fim, motivo)
+WHERE NOT EXISTS (SELECT 1 FROM catalogo.tentativas_fonte t WHERE t.dataset = 'vetorial.deter_alertas' AND t.iniciada_em BETWEEN v.ini - interval '1 minute' AND v.fim);
 
 -- linhas vigentes da versao mais recente de cada fonte (as antigas ficam NULL: nao ha como saber hoje)
 DO $$

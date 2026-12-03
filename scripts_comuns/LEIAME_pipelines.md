@@ -8,7 +8,7 @@ PostGIS**, não por download manual + script avulso. Assim qualquer pessoa repro
 
 | Onde | O que é |
 |---|---|
-| `scripts_comuns/dwlib/` | biblioteca comum: `db` (conexão e upsert idempotente), `sidra` (API do SIDRA/IBGE), `bruto` (guarda o bruto com data e hash), `catalogo` (registro de cada carga) |
+| `scripts_comuns/dwlib/` | biblioteca comum: `db` (conexão e upsert idempotente), `sidra` (API do SIDRA/IBGE), `bruto` (guarda o bruto com data e hash), `catalogo` (registro de cada carga), `rodar` (o lançador do contêiner: roda o script e registra em `catalogo.tentativas_fonte` a falha que cai antes de abrir a carga) |
 | `<fonte>/<tema>/scripts/` | o pipeline daquela fonte (ex.: `ibge/PAM/scripts/pam.py`) |
 | `<fonte>/<tema>/sql/` | a DDL das tabelas que ele alimenta (rodada por administrador) |
 | `<fonte>/<tema>/config.yaml` | o que muda sem mexer no código (tabela, variáveis, regras de unidade) |
@@ -22,6 +22,11 @@ PostGIS**, não por download manual + script avulso. Assim qualquer pessoa repro
 docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl ibge/PAM/scripts/pam.py --desde 2023
 docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl ibge/municipios/scripts/localidades.py --geometria
 ```
+
+O contêiner não chama `python script.py` direto: o ENTRYPOINT é `python -m dwlib.rodar script.py ...` (`scripts_comuns/dwlib/rodar.py`).
+O script roda igual, e o lançador só observa como ele termina: se falhar (exceção ou saída diferente de 0) fora do `--simular`, grava a falha
+em `catalogo.tentativas_fonte` para a tabela do `config.yaml` da fonte (`destino_padrao`/`destino`, ou `--destino`). A falha dentro da carga
+já era registrada pela `Carga`; a de antes (o servidor da fonte recusou a primeira consulta) não deixava rastro no banco até 03/12/2026.
 
 Todo pipeline aceita `--simular` (faz tudo numa transação desfeita: não grava nada). Use sempre antes
 de uma carga nova. **Nunca use `--remove-orphans`** nesse compose: o contêiner `dw-tailscale` é de outro

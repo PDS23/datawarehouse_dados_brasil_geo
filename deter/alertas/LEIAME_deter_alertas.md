@@ -32,6 +32,9 @@ deter/alertas/
   O preço é o nome dos campos truncado em 10 letras (`municipali`, `publish_mo`, `created_da`, `areatotalk`), que o script devolve aos nomes da fonte.
 - **Fatiado por mês de publicação** (`publish_month`), uns 110 meses por bioma, 4 ao mesmo tempo. A primeira fatia fica sem piso e a última sem teto, para um alerta
   publicado durante a coleta não se perder. Os poucos alertas sem `publish_month` (2 no Cerrado) entram numa fatia própria.
+- **Servidor carregado:** antes das fatias, o script pergunta ao servidor o primeiro e o último `publish_month` (ordenando a camada inteira, ~15 s num dia
+  normal). Com o servidor carregado, o GeoServer desiste depois de ~4 min e devolve `400` (09/11 e 23/11/2026). Essa consulta tenta 3 vezes, com 2 min
+  de espera; se ainda falhar, a falha fica em `catalogo.tentativas_fonte` com o motivo (lançador `dwlib.rodar`).
 - **Conferência:** cada fatia tem de trazer exatamente o que o servidor anunciou (`resultType=hits`); o total baixado não pode ficar abaixo de
   `1 - tolerancia_coleta` do anunciado; e a trava `max_queda` (10%) protege contra uma coleta que perdeu alertas.
 

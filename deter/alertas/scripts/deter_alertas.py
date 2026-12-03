@@ -28,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime
 from pathlib import Path
 
+import requests
 import yaml
 
 from dwlib import db, espelho, http
@@ -67,14 +68,29 @@ def total(sessao, camada, filtro):
     return int(m.group(1))
 
 
-def extremos(sessao, camada):
-    """Menor e maior publish_month publicados (ignorando os nulos, que o servidor ordena de forma diferente em A e D)."""
+def extremos(sessao, camada, tentativas=3, espera=120):
+    """Menor e maior publish_month publicados (ignorando os nulos, que o servidor ordena de forma diferente em A e D).
+
+    A ordenação da camada inteira (~470 mil alertas na Amazônia) leva ~15 s num dia normal, mas com o servidor carregado o GeoServer
+    desiste depois de alguns minutos e devolve 400 (09/11 e 23/11/2026, ~4 min cada). Não é pedido malformado: tenta de novo até
+    `tentativas` vezes, esperando `espera` s, e no erro final mostra o começo da resposta do servidor."""
     saida = []
     for ordem in ("A", "D"):
-        r = sessao.get(CFG["url_wfs"], params=pedido(camada, {"outputFormat": "application/json", "count": 1, "sortBy": f"publish_month {ordem}",
-                                                            "propertyName": "publish_month", "cql_filter": "publish_month IS NOT NULL"}), timeout=300)
-        r.raise_for_status()
-        saida.append(date.fromisoformat(r.json()["features"][0]["properties"]["publish_month"][:10]))
+        params = pedido(camada, {"outputFormat": "application/json", "count": 1, "sortBy": f"publish_month {ordem}",
+                                 "propertyName": "publish_month", "cql_filter": "publish_month IS NOT NULL"})
+        for n in range(1, tentativas + 1):
+            try:
+                r = sessao.get(CFG["url_wfs"], params=params, timeout=300)
+                if r.status_code == 400 or r.status_code >= 500:
+                    raise requests.HTTPError(f"{r.status_code} do servidor ao ordenar {camada} por publish_month: {r.text[:300]!r}", response=r)
+                r.raise_for_status()
+                saida.append(date.fromisoformat(r.json()["features"][0]["properties"]["publish_month"][:10]))
+                break
+            except requests.RequestException as e:  # 400/5xx acima, retentativas esgotadas da sessão (429/503), conexão, timeout
+                if n == tentativas:
+                    raise
+                log(f"   extremos de {camada} ({ordem}) falhou na tentativa {n} de {tentativas}: {str(e)[:200]}; nova tentativa em {espera} s")
+                time.sleep(espera)
     return saida[0], saida[1]
 
 

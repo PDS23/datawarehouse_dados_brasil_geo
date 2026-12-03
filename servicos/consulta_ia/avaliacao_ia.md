@@ -78,7 +78,8 @@ referência somava a interseção imóvel a imóvel (~15.700 ha); a IA percebeu 
   espelho" de "embargo em vigor", dizendo o critério.
 - **Achado operacional, de brinde:** na pergunta 1, a IA notou o DETER com coleta de 13/11, dez dias antes das outras fontes. A atualização
   agendada de 23/11 falhou nele: o INPE devolveu `400`, um erro passageiro que hoje não se repete. E essa falha **não entrou em
-  `catalogo.tentativas_fonte`**, porque o script caiu antes de abrir a carga.
+  `catalogo.tentativas_fonte`**, porque o script caiu antes de abrir a carga. Corrigido no mesmo dia: o lançador `dwlib.rodar` passou a
+  registrar a falha anterior à carga de qualquer pipeline, e o DETER foi atualizado (`deter/alertas/HISTORICO.md`).
 
 **O que mudou no servidor depois da rodada:**
 - `regras_do_banco.md` ganhou cinco regras, todas lições que a IA teve de descobrir sozinha:

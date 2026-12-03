@@ -13,4 +13,6 @@ COPY requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt
 
 WORKDIR /app
-ENTRYPOINT ["python"]
+# Lancador comum (scripts_comuns/dwlib/rodar.py): roda o script como `python script.py` e, se ele falhar antes de abrir a carga,
+# registra a falha em catalogo.tentativas_fonte. Argumento que nao e um .py (ex.: -c "...") cai no python puro.
+ENTRYPOINT ["python", "-m", "dwlib.rodar"]
