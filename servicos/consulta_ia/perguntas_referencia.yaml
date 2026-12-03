@@ -34,12 +34,18 @@ perguntas:
     sql: SELECT count(*) AS n FROM vetorial.ibama_embargos WHERE vigente_ate IS NULL AND geom IS NOT NULL AND id_estado = 51
     verificacoes: {valor_min: 1, tabela_lida: vetorial.ibama_embargos}
 
-  - pergunta: Quanto do desmatamento do PRODES cai dentro de imóveis do CAR em Senador Guiomard (AC), em hectares?
+  # Corrigida em 2026-12-03, na primeira avaliação com IA: a versão anterior somava a interseção imóvel a imóvel (15.730 ha) e contava duas
+  # vezes o hectare onde imóveis do CAR se sobrepõem. A IA avaliada (Gemini) unificou o CAR e acertou; esta é a forma certa.
+  - pergunta: Quanto do desmatamento do PRODES cai dentro de imóveis do CAR em Senador Guiomard (AC), em hectares (sem dupla contagem)?
     sql: |
-      SELECT count(*) AS cruzamentos, round(sum(ST_Area(ST_Intersection(s.geom, p.geom)::geography)) / 10000) AS ha
-      FROM vetorial.sicar_imoveis s JOIN vetorial.prodes_desmatamento p ON ST_Intersects(s.geom, p.geom)
-      WHERE s.vigente_ate IS NULL AND p.vigente_ate IS NULL AND s.id_municipio = 1200450
-    verificacoes: {colunas: [cruzamentos, ha], valor_min: 1000, tabela_lida: vetorial.prodes_desmatamento}
+      WITH mun AS (SELECT geom FROM dim.municipios WHERE id_municipio = 1200450),
+      p AS (SELECT ST_Intersection(CASE WHEN ST_IsValid(p.geom) THEN p.geom ELSE ST_MakeValid(p.geom) END, m.geom) AS g
+            FROM vetorial.prodes_desmatamento p, mun m WHERE p.vigente_ate IS NULL AND ST_Intersects(p.geom, m.geom)),
+      car AS (SELECT ST_Union(CASE WHEN ST_IsValid(s.geom) THEN s.geom ELSE ST_MakeValid(s.geom) END) AS g
+              FROM vetorial.sicar_imoveis s, mun m WHERE s.vigente_ate IS NULL AND ST_Intersects(s.geom, m.geom))
+      SELECT round(sum(ST_Area(ST_Intersection(p.g, car.g)::geography)) / 10000) AS ha_dentro_do_car
+      FROM p, car
+    verificacoes: {colunas: [ha_dentro_do_car], valor_min: 11000, valor_max: 14000, tabela_lida: vetorial.prodes_desmatamento}
 
   - pergunta: Quantos empregadores constam hoje na lista suja do trabalho escravo, por UF (sem identificar ninguém)?
     sql: |

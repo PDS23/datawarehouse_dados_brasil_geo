@@ -20,12 +20,24 @@ MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, MMA, SFB, ANA, SEMA-MT, MTE). O ac
 - `vigente_desde`/`vigente_ate` são datas **do espelho** (quando o banco viu a versão), não a data do fato na fonte. A data do fato está nas
   colunas da própria fonte (data do embargo, data do alerta, ano do desmatamento). Não confunda as duas.
 - Versões fechadas são guardadas por um prazo (`listar_fontes` informa `retencao`). Antes disso não há como reconstruir registros alterados.
+- **Vigente no espelho não é situação jurídica.** `vigente_ate IS NULL` quer dizer "a fonte publica este registro hoje". Se um embargo está
+  em vigor, se um alerta foi cancelado ou se um CAR está ativo, isso está nas colunas da própria fonte (desembargo, cancelamento, status).
+  Escolha o critério e diga qual foi.
+- **Linha não é feição.** Algumas fontes repetem a mesma feição em várias linhas (o DETER tem uma linha por município que o alerta toca).
+  Para contar alertas, conte o identificador da fonte, não as linhas; `descrever_tabela` e a documentação dizem a chave.
 
 ## Geometria
 - Tudo em **SIRGAS 2000, EPSG:4674**, que é geográfico (graus). `ST_Area(geom)` dá graus², não serve.
   - Área em hectares: `ST_Area(geom::geography) / 10000`.
   - Distância em metros: `ST_Distance(a::geography, b::geography)` ou `ST_DWithin(a::geography, b::geography, metros)`.
   - Área sobreposta: `ST_Area(ST_Intersection(a.geom, b.geom)::geography) / 10000`, sempre com `ST_Intersects(a.geom, b.geom)` no `WHERE`.
+- **Geometria inválida existe** (CAR, PRODES): `ST_Intersection`/`ST_Union` podem falhar com `TopologyException`. Use
+  `CASE WHEN ST_IsValid(geom) THEN geom ELSE ST_MakeValid(geom) END` no lugar de `geom` nessas funções.
+- **Sobreposição e dupla contagem:** imóveis do CAR se sobrepõem (vizinhos, imóvel sobre assentamento, cancelado sobre ativo). Somar
+  `ST_Intersection` imóvel a imóvel conta o mesmo hectare mais de uma vez. Para área "dentro do CAR", una as geometrias (`ST_Union`) antes de
+  medir, e diga quais situações do CAR entraram (`ind_status`: AT ativo, PE pendente, SU suspenso, CA cancelado).
+- **Recorte por estado ou município:** uma feição pode atravessar a divisa (terra indígena em dois estados fica com `id_estado` nulo). Para
+  "dentro do estado", recorte pela geometria de `dim.estados`/`dim.municipios`, e diga se a área é a parte dentro do recorte ou a feição inteira.
 - `consultar` devolve geometria resumida (tipo, área em ha, comprimento em km, centroide). Não peça a geometria inteira.
 
 ## Território e chaves

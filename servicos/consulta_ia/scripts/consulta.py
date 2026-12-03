@@ -28,6 +28,8 @@ CFG = yaml.safe_load((PASTA / "config.yaml").read_text(encoding="utf-8"))
 SCHEMAS = CFG["schemas"]
 LIM = CFG["consulta"]
 NOME_TABELA = re.compile(r"^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$")
+MSG_TEMPO = ("passou de {} s e foi cancelada. Filtre por UF/município/bioma, use o índice espacial (ST_Intersects, &&) ou agregue no "
+             "banco; cruzamento grande vai em partes (por município).")
 
 
 class ErroConsulta(Exception):
@@ -372,8 +374,7 @@ def consultar(consulta, limite=None):
         registrar("consultar", args, inicio, False, str(e))
         raise
     except psycopg.errors.QueryCanceled as e:
-        msg = (f"passou de {LIM['tempo_maximo_s']} s e foi cancelada. Filtre por UF/município/bioma, use o índice espacial "
-               "(ST_Intersects, &&) ou agregue no banco.")
+        msg = MSG_TEMPO.format(LIM["tempo_maximo_s"])
         registrar("consultar", args, inicio, False, msg)
         raise ErroConsulta(msg) from e
     except psycopg.errors.InsufficientPrivilege as e:
@@ -385,7 +386,15 @@ def consultar(consulta, limite=None):
         registrar("consultar", args, inicio, False, "escrita")
         raise ErroConsulta("este acesso é somente leitura: só SELECT/WITH.") from e
     except psycopg.Error as e:
-        msg = f"erro do PostgreSQL: {e.diag.message_primary or e}" + (f" (dica: {e.diag.message_hint})" if e.diag.message_hint else "")
+        texto_erro = str(e.diag.message_primary or e)
+        if "InterruptedException" in texto_erro:
+            # o statement_timeout interrompe o GEOS no meio de um ST_Intersection/ST_Union: chega como erro do GEOS, não como QueryCanceled
+            msg = MSG_TEMPO.format(LIM["tempo_maximo_s"])
+        elif "TopologyException" in texto_erro:
+            msg = (f"geometria inválida na fonte ({texto_erro[:160]}). Em ST_Intersection/ST_Union use "
+                   "CASE WHEN ST_IsValid(geom) THEN geom ELSE ST_MakeValid(geom) END no lugar de geom.")
+        else:
+            msg = f"erro do PostgreSQL: {texto_erro}" + (f" (dica: {e.diag.message_hint})" if e.diag.message_hint else "")
         registrar("consultar", args, inicio, False, msg)
         raise ErroConsulta(msg) from e
     versionadas = {p["tabela"] for p in prov if p["versionada"]}

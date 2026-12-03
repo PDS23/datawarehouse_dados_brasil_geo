@@ -29,3 +29,19 @@
 - Testes: 32 de 32 com o banco de hoje.
 - Roteiro de avaliação em `avaliacao_ia.md`: 10 perguntas com o esperado calculado hoje e as regras para um teste justo (pasta vazia, terminal
   travado). Cliente escolhido para a primeira rodada: Antigravity. O Gemini web não alcança um servidor local.
+
+## 2026-12-03: rodada 1 de avaliação (Antigravity com Gemini, sem contexto)
+
+- 10 de 10 perguntas (detalhe em `avaliacao_ia.md`). Na pergunta 4 a IA acertou e a **referência estava errada**: ela somava a interseção
+  imóvel a imóvel, contando duas vezes o hectare onde imóveis do CAR se sobrepõem (~15.700 ha). O certo, conferido com SQL independente:
+  12.831,0 ha (CAR inteiro) e 11.342,8 ha (sem cancelados). Referência corrigida em `perguntas_referencia.yaml`.
+- `regras_do_banco.md`: cinco regras novas, todas lições que a IA teve de descobrir sozinha:
+  - geometria inválida e `ST_MakeValid`;
+  - sobreposição do CAR e `ST_Union`;
+  - recorte por estado ou município;
+  - vigente no espelho não é situação jurídica;
+  - linha não é feição (DETER por município).
+- `consulta.py`: o timeout que interrompe o GEOS (`InterruptedException`) e o `TopologyException` viram mensagens que dizem o que fazer.
+- Testes: 32 de 32.
+- Achado operacional da rodada: o DETER falhou na atualização de 23/11 (`400` passageiro do INPE) e a falha não entrou em
+  `catalogo.tentativas_fonte`.
