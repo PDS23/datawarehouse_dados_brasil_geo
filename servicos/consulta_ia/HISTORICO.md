@@ -19,3 +19,13 @@
   Tabela no LEIAME.
 - Testes (`scripts/testar.py`): 32 de 32, incluindo o protocolo MCP de ponta a ponta. O comando exato do cliente (`docker compose ... run
   --rm -T consulta_ia`) responde ao aperto de mão do protocolo com saída padrão limpa.
+
+## 2026-12-03: preparação do teste com uma IA sem contexto
+
+- Conferido antes de ligar uma IA externa: nenhuma tabela nova ficou invisível ao `consulta_ia`. As fontes que entraram depois de 19/11
+  (autos de infração do IBAMA e do ICMBio, Sisema-MG, IDAF-ES, PRODES marco UE) foram liberadas com as colunas pessoais em `colunas_pessoais`.
+  `des_infracao` (IBAMA) e `descricao_infracao` (Sisema-MG) ficam liberadas: são o tipo legal da infração, texto padronizado; nenhum dos 714 mil
+  autos vigentes tem pista de pessoa. O IDAF-ES não traz nome nem documento.
+- Testes: 32 de 32 com o banco de hoje.
+- Roteiro de avaliação em `avaliacao_ia.md`: 10 perguntas com o esperado calculado hoje e as regras para um teste justo (pasta vazia, terminal
+  travado). Cliente escolhido para a primeira rodada: Antigravity. O Gemini web não alcança um servidor local.
