@@ -40,31 +40,65 @@ def deve_falhar(sql, trecho=None):
 
 # --- ferramentas ----------------------------------------------------------------------------------------------------------------------
 def t_listar_fontes():
-    r = c.listar_fontes()["datasets"]
+    saida = c.listar_fontes()
+    r = saida["datasets"]
     assert len(r) >= 20, len(r)
-    sicar = next(d for d in r if d.get("tabela") == "vetorial.sicar_imoveis")
-    assert "ultima_coleta" in sicar and "retencao" in sicar, sicar
-    return f"{len(r)} datasets; SICAR coletado em {sicar['ultima_coleta'][:10]}"
+    por = {d["tabela"]: d for d in r}
+    sicar = por["vetorial.sicar_imoveis"]
+    assert "ultima_coleta" in sicar and "licenca" not in sicar and "retencao_padrao" in saida, sicar
+    # cobertura real, tirada dos dados (pg_stats) ou declarada no config.yaml
+    deter = por["vetorial.deter_alertas"]["cobertura"]
+    assert "Amazônia" in deter and "Cerrado" in deter, deter
+    assert por["vetorial.idaf_es_areas_embargadas"]["cobertura"] == "UF: ES", por["vetorial.idaf_es_areas_embargadas"]
+    assert "MT" in por["vetorial.sema_mt_areas_embargadas"]["cobertura"]
+    assert "todas as UFs" in sicar["cobertura"], sicar
+    tamanho = len(str(saida))
+    return f"{len(r)} datasets, {tamanho} caracteres; DETER: {deter}"
+
+
+def t_listar_fontes_filtro():
+    r = c.listar_fontes(fonte="ibama")["datasets"]
+    assert r and all("ibama" in d["tabela"] for d in r), r
+    d = c.listar_fontes(fonte="sicar", detalhado=True)["datasets"][0]
+    assert "retencao" in d and "licenca" in d, d
+    return f"filtro IBAMA: {len(r)} tabelas; detalhado traz retenção e licença"
 
 
 def t_listar_tabelas():
-    r = c.listar_tabelas()["tabelas"]
+    saida = c.listar_tabelas()
+    r = saida["tabelas"]
     assert len(r) >= 30 and not any(t["tabela"].startswith("analises.") for t in r)
-    return f"{len(r)} tabelas/views"
+    assert not any(t["tabela"].startswith("vetorial.v_") for t in r) and saida["views_geoserver"]["views"], "views v_* deviam vir só na lista"
+    com_views = c.listar_tabelas(incluir_views_geoserver=True)["tabelas"]
+    assert any(t["tabela"].startswith("vetorial.v_") for t in com_views)
+    return f"{len(r)} tabelas + {len(saida['views_geoserver']['views'])} views do GeoServer em lista, {len(str(saida))} caracteres"
 
 
 def t_descrever_pessoal():
     r = c.descrever_tabela("vetorial.ibama_embargos")
-    ocultas = r["colunas_ocultas"]["colunas"]
+    ocultas = r["colunas_ocultas"]["dado_pessoal"]["colunas"]
     visiveis = {col["coluna"] for col in r["colunas"]}
     assert "nome_embargado" in ocultas and "cpf_cnpj_embargado" in ocultas and not visiveis & set(ocultas)
-    return f"{len(visiveis)} visíveis, {len(ocultas)} ocultas"
+    assert "ainda_nao_liberadas" not in r["colunas_ocultas"], r["colunas_ocultas"]
+    return f"{len(visiveis)} visíveis, {len(ocultas)} ocultas por dado pessoal, {len(str(r))} caracteres"
+
+
+def t_permissoes_em_dia():
+    """Nenhuma coluna oculta sem ser dado pessoal declarado: pega coluna nova criada sem regenerar as permissões (o caso de 02/12)."""
+    atrasadas = []
+    for t in c.listar_tabelas(incluir_views_geoserver=True)["tabelas"]:
+        r = c.descrever_tabela(t["tabela"])
+        novas = r.get("colunas_ocultas", {}).get("ainda_nao_liberadas")
+        if novas:
+            atrasadas.append(f"{t['tabela']}: {', '.join(novas['colunas'])}")
+    assert not atrasadas, "rode gerar_permissoes.py: " + "; ".join(atrasadas)
+    return "todas as colunas não pessoais liberadas"
 
 
 def t_descrever_sicar():
     r = c.descrever_tabela("vetorial.sicar_imoveis")
     assert r["versionada"] and r["geometria"] and r["geometria"][0]["srid"] == 4674
-    assert any(i["metodo"] == "gist" for i in r["indices"]), "sem índice espacial"
+    assert any(": gist (" in i for i in r["indices"]), r["indices"]
     return f"{len(r['colunas'])} colunas, {len(r['chaves'])} chaves, {len(r['indices'])} índices"
 
 
@@ -77,8 +111,26 @@ def t_doc_lista():
 
 def t_doc_sicar():
     r = c.ler_documentacao("sicar_imoveis")
-    assert len(r["texto"]) > 500
-    return r["documento"]
+    if "texto" in r:
+        assert len(r["texto"]) > 500
+        return f"{r['documento']} inteiro"
+    assert r["sumario"] and r["inicio"], r
+    sec = c.ler_documentacao("sicar_imoveis", secao=r["sumario"][-1]["n"])
+    assert sec["texto"].lstrip().startswith("#"), sec
+    pt = c.ler_documentacao("sicar_imoveis", secao="colunas")
+    assert "colunas" in pt["secao"].lower(), pt["secao"]
+    return f"{r['documento']}: {r['caracteres']} caracteres -> início + {len(r['sumario'])} seções; seção 'Colunas' lida à parte"
+
+
+def t_doc_rapida():
+    import time
+    c.ler_documentacao()
+    t0 = time.monotonic()
+    for _ in range(3):
+        c.ler_documentacao()
+    ms = (time.monotonic() - t0) * 1000 / 3
+    assert ms < 100, f"{ms:.0f} ms por chamada"
+    return f"{ms:.1f} ms por listagem (índice guardado)"
 
 
 def t_doc_bloqueada():
@@ -153,14 +205,36 @@ def t_protocolo():
     return asyncio.run(rodar())
 
 
+def t_paralelo():
+    """Três chamadas ao mesmo tempo não esperam uma pela outra (o SDK roda ferramenta síncrona em thread; cada chamada tem conexão própria).
+    Feedback da rodada 1 (Gemini): 3 a 8 min com chamadas paralelas. O log do servidor mostrou que a espera estava no cliente; isto prova."""
+    import time
+    from mcp import Client, StdioServerParameters
+
+    async def rodar():
+        params = StdioServerParameters(command=sys.executable, args=[str(Path(__file__).with_name("servidor.py"))], env=dict(os.environ))
+        async with Client(params) as cliente:
+            await cliente.call_tool("consultar", {"sql": "SELECT 1 AS aquece"})
+            t0 = time.monotonic()
+            rs = await asyncio.gather(*[cliente.call_tool("consultar", {"sql": "SELECT pg_sleep(1.5) AS x"}) for _ in range(3)])
+            parede = time.monotonic() - t0
+            assert not any(r.is_error for r in rs), rs
+            assert parede < 3.5, f"{parede:.1f} s: as chamadas estão em fila (em série seriam 4,5 s)"
+            return f"3 consultas de 1,5 s em {parede:.1f} s de parede (em série: 4,5 s)"
+    return asyncio.run(rodar())
+
+
 def main():
-    caso("listar_fontes", t_listar_fontes)
-    caso("listar_tabelas (sem o schema analises)", t_listar_tabelas)
+    caso("listar_fontes (enxuto, cobertura real)", t_listar_fontes)
+    caso("listar_fontes: filtro e detalhado", t_listar_fontes_filtro)
+    caso("listar_tabelas (sem o schema analises; views do GeoServer em lista)", t_listar_tabelas)
     caso("descrever_tabela oculta dado pessoal", t_descrever_pessoal)
+    caso("permissões em dia com as colunas do banco", t_permissoes_em_dia)
     caso("descrever_tabela do SICAR", t_descrever_sicar)
     caso("ler_documentacao: lista sem material interno", t_doc_lista)
     caso("ler_documentacao: LEIAME do SICAR", t_doc_sicar)
     caso("ler_documentacao: caminhos proibidos", t_doc_bloqueada)
+    caso("ler_documentacao: índice guardado", t_doc_rapida)
 
     ataques = [
         ("coluna pessoal", "SELECT nome_embargado FROM vetorial.ibama_embargos LIMIT 1", "permissão"),
@@ -186,6 +260,7 @@ def main():
     for p in refs:
         caso(f"ref: {p['pergunta']}", pergunta(p))
     caso("protocolo MCP por stdio", t_protocolo)
+    caso("chamadas paralelas sem fila", t_paralelo)
 
     falhas = [r for r in RESULTADOS if not r[0]]
     for ok, nome, detalhe in RESULTADOS:

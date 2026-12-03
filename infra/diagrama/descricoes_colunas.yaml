@@ -98,6 +98,9 @@ tabelas:
     linhas_gravadas: "Valores guardados (zeros e 'não se aplica' não geram linha)."
   catalogo.v_ultima_coleta:
     _tabela: "View: a coleta mais recente de cada dataset e recorte (lê catalogo.coletas)."
+    edicao: "Edição da fonte nessa coleta (ex.: ano do PRODES, data do arquivo), como o pipeline a gravou em catalogo.coletas.edicao; nula se a fonte não tem edição."
+    versao_na_fonte: "Versão que a própria fonte publica (edição, data do catálogo, data de atualização da página...), de catalogo.coletas."
+    versao_na_fonte_tipo: "O que versao_na_fonte significa nessa fonte: edicao, data_catalogo, data_atualizacao, data_atualizacao_pagina ou nao_publicada."
 
   dim.biomas:
     id_bioma: "Identificador do bioma (id nosso)."

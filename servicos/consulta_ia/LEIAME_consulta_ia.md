@@ -25,10 +25,10 @@ Estado: **fase 1** (2026-11-19). Roda só nesta máquina, pelo transporte stdio.
 
 | Ferramenta | O que faz |
 |---|---|
-| `listar_fontes` | datasets do `catalogo.datasets`: fonte oficial, tabela, última e primeira coleta, cobertura, retenção das versões antigas |
-| `listar_tabelas` | tabelas e views liberadas, com descrição, tamanho estimado e se são versionadas ou espaciais |
-| `descrever_tabela` | colunas com tipo e descrição (de `infra/diagrama/descricoes_colunas.yaml`), chaves, chaves estrangeiras, índices, geometria e SRID, colunas ocultas |
-| `ler_documentacao` | LEIAMEs das fontes, `ARQUITETURA.md`, `GUIA_DE_USO.md`, `README.md` (nunca `projetos/`, segredos ou a infraestrutura interna) |
+| `listar_fontes` | datasets do `catalogo.datasets`: tabela, órgão, última coleta, **cobertura real** e tamanho. Filtro `fonte` (órgão, tabela ou nome); `detalhado=true` acrescenta licença, URL, observações, primeira coleta e retenção por tabela |
+| `listar_tabelas` | tabelas e views liberadas, com a primeira frase da descrição, tamanho estimado e se são versionadas ou espaciais. As views `vetorial.v_*` do GeoServer vêm só como lista de nomes (`incluir_views_geoserver=true` para descrevê-las) |
+| `descrever_tabela` | colunas com tipo e descrição (de `infra/diagrama/descricoes_colunas.yaml`), chaves, chaves estrangeiras, índices, geometria e SRID, colunas ocultas separadas em **dado pessoal** e **ainda não liberada** (coluna nova sem regenerar as permissões) |
+| `ler_documentacao` | LEIAMEs das fontes, `ARQUITETURA.md`, `GUIA_DE_USO.md`, `README.md` (nunca `projetos/`, segredos ou a infraestrutura interna). Documento de até 8 mil caracteres vem inteiro; maior vem com o início e o sumário, e a IA pede a `secao` (título ou número) |
 | `consultar` | um SELECT somente leitura; devolve colunas, linhas, **proveniência** (tabelas lidas, dataset, fonte, última coleta) e avisos |
 
 As **regras do banco** (`regras_do_banco.md`) vão junto na conexão: versão vigente e retrato por data, área em hectares e não em graus,
@@ -102,7 +102,7 @@ Outros clientes MCP usam o mesmo comando. O `-T` é obrigatório: sem ele o Dock
 docker compose -f infra/docker-compose.stack.yml -f infra/docker-compose.consulta_ia.yml run --rm -T --entrypoint python consulta_ia servicos/consulta_ia/scripts/testar.py
 ```
 
-O `scripts/testar.py` roda 32 testes, sem IA, e sai com código 1 se algum falhar:
+O `scripts/testar.py` roda 36 testes (entre eles: cobertura real, permissões em dia com as colunas do banco e três chamadas paralelas sem fila), sem IA, e sai com código 1 se algum falhar:
 - **as ferramentas**;
 - **os ataques que precisam ser barrados:**
   - coluna pessoal, `SELECT *` em tabela com dado pessoal, hash de CPF;
@@ -142,6 +142,10 @@ que o custo não prevê. Os dois valores estão em `config.yaml`.
 - Os avisos de versão e de área são heurísticas de texto: ajudam a IA, não garantem o SQL certo. A garantia é a IA mostrar o SQL e a
   proveniência, e o analista conferir.
 - A IA não grava nada (nem no schema `analises`). Gravar resultado com a versão das fontes usada é a próxima etapa.
+- **Cobertura** em `listar_fontes`: sai das estatísticas do planejador (`pg_stats` de `id_estado` e `id_bioma`, renovadas pelo `ANALYZE` de cada
+  carga), sem varrer tabela. Conta todas as versões, não só as vigentes; tabela sem essas colunas usa o texto de `cobertura:` no `config.yaml`.
+- **O limite de custo é estimativa.** O planejador subestima junções espaciais: uma junção grande sem `MATERIALIZED` pode passar pelo limite
+  (rodada 1: um cruzamento de MT passou e caiu em 4 s por geometria inválida). Quem segura de verdade é o `statement_timeout` (60 s).
 - O schema temporário (`CREATE TEMP TABLE`) continua possível, porque o PostgreSQL o concede a todos (`PUBLIC`). Não toca em dado nenhum; o
   `statement_timeout` limita o tamanho.
 

@@ -45,3 +45,18 @@
 - Testes: 32 de 32.
 - Achado operacional da rodada: o DETER falhou na atualização de 23/11 (`400` passageiro do INPE) e a falha não entrou em
   `catalogo.tentativas_fonte`.
+- **2026-12-03 (noite)** — melhorias do feedback que a própria Gemini deu depois da rodada 1 (resposta e triagem em `avaliacao_ia.md`). Versão 0.2.0:
+  - `listar_fontes`: **cobertura real** (biomas e UFs que a tabela tem, lidos do `pg_stats`; texto declarado no `config.yaml` para tabela sem
+    `id_estado`/`id_bioma`); formato enxuto por padrão, filtro `fonte`, `detalhado`; rasters agrupados; retenção padrão uma vez só. 34 mil -> 11 mil caracteres.
+  - `listar_tabelas`: views `vetorial.v_*` em lista de nomes (`incluir_views_geoserver`), descrição só na primeira frase. 25 mil -> 16 mil caracteres.
+  - `descrever_tabela`: colunas ocultas separadas em **dado pessoal** e **ainda não liberada**; `obrigatoria` só quando true; índices compactos.
+  - `ler_documentacao`: índice dos documentos guardado 5 min e montado sem entrar em `bruto/` (era ~1,5 s em **toda** chamada; agora ~5 ms);
+    documento acima de 8 mil caracteres vem com início e sumário, e a IA lê a `secao` (LEIAME do PRODES: 16,7 mil -> 2,5 mil caracteres).
+  - Regras: órgãos que faltavam (INCRA, Sisema-MG, IDAF-ES), cobertura dos embargos estaduais, o limite de custo é estimativa.
+  - `catalogo.v_ultima_coleta` ganhou `edicao`, `versao_na_fonte` e `versao_na_fonte_tipo`; LEIAMEs do SICAR, PRODES e MapBiomas Alerta
+    corrigidos (retenção de 30 dias, aplicada na atualização agendada; diziam 365 e "não agendada").
+  - Permissões regeneradas: as colunas `versao_na_fonte` (criadas em 02/12) estavam ocultas porque ninguém rodou `gerar_permissoes.py`; a IA as via
+    como "dado pessoal". Teste novo pega isso sozinho.
+  - Paralelismo: o feedback falava em 3 a 8 min com chamadas paralelas. O log do servidor mostrou cada chamada em 50 ms a 2 s, e o SDK já roda
+    ferramenta síncrona em thread: a espera estava no cliente. Teste novo: 3 consultas de 1,5 s em 1,5 s de parede.
+  - Testes: 36 de 36.

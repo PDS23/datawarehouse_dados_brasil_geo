@@ -28,7 +28,7 @@ servidor = MCPServer(
     title="Data warehouse GIS: dados públicos do Brasil",
     description="Consulta somente leitura, sem dado pessoal, a um PostGIS com fontes públicas versionadas (CAR, PRODES, DETER, IBGE...).",
     instructions=REGRAS,   # enviado na conexão: os clientes que suportam passam isto à IA antes de tudo
-    version="0.1.0",
+    version="0.2.0",
 )
 
 
@@ -40,17 +40,21 @@ def _chamar(funcao, *args):
 
 
 @servidor.tool(annotations=SO_LEITURA)
-def listar_fontes() -> dict:
-    """Lista os datasets do banco: fonte oficial, tabela, última coleta, primeira coleta registrada, cobertura e por quanto tempo as
-    versões antigas são guardadas. Comece por aqui para saber o que existe e quão atual está."""
-    return _chamar(consulta.listar_fontes)
+def listar_fontes(fonte: str | None = None, detalhado: bool = False) -> dict:
+    """Lista os datasets do banco: tabela, órgão de origem, última coleta, cobertura territorial (UFs/biomas que a tabela realmente tem)
+    e tamanho. Comece por aqui para saber o que existe e quão atual está.
+    fonte (opcional): filtra por órgão, tabela ou nome (ex.: 'IBAMA', 'deter', 'embargo').
+    detalhado (opcional): true acrescenta licença, URL da fonte, observações, primeira coleta e retenção de cada tabela."""
+    return _chamar(consulta.listar_fontes, fonte, detalhado)
 
 
 @servidor.tool(annotations=SO_LEITURA)
-def listar_tabelas(schema: str | None = None) -> dict:
+def listar_tabelas(schema: str | None = None, incluir_views_geoserver: bool = False) -> dict:
     """Lista as tabelas e views que este acesso pode ler, com descrição, tamanho estimado e se são versionadas ou espaciais.
-    schema (opcional): vetorial, tabular, dim, resultados ou catalogo."""
-    return _chamar(consulta.listar_tabelas, schema)
+    schema (opcional): vetorial, tabular, dim, resultados ou catalogo.
+    incluir_views_geoserver (opcional): true descreve também as views vetorial.v_* (retrato vigente publicado no GeoServer); por padrão
+    elas vêm só como lista de nomes."""
+    return _chamar(consulta.listar_tabelas, schema, incluir_views_geoserver)
 
 
 @servidor.tool(annotations=SO_LEITURA)
@@ -62,10 +66,12 @@ def descrever_tabela(tabela: str) -> dict:
 
 
 @servidor.tool(annotations=SO_LEITURA)
-def ler_documentacao(nome: str | None = None) -> dict:
-    """Lê a documentação do projeto: sem nome, lista os documentos; com nome (caminho ou parte dele, ex.: 'sicar', 'ibge/sidra',
-    'ARQUITETURA'), devolve o texto. Use para metodologia, cobertura, limitações e decisões de cada fonte."""
-    return _chamar(consulta.ler_documentacao, nome)
+def ler_documentacao(nome: str | None = None, secao: str | None = None) -> dict:
+    """Lê a documentação do projeto. Use para metodologia, cobertura, limitações e decisões de cada fonte.
+    Sem nome: lista os documentos. Com nome (caminho ou parte dele, ex.: 'sicar', 'ibge/sidra', 'ARQUITETURA'): documento curto vem
+    inteiro; documento longo vem só o início e o sumário das seções.
+    secao (opcional): lê uma seção do documento, pelo título (ou parte dele) ou pelo número n do sumário."""
+    return _chamar(consulta.ler_documentacao, nome, secao)
 
 
 @servidor.tool(annotations=SO_LEITURA)

@@ -90,3 +90,28 @@ referência somava a interseção imóvel a imóvel (~15.700 ha); a IA percebeu 
   - linha não é feição.
 - O `consultar` passou a traduzir o timeout do GEOS e o `TopologyException` em mensagens que dizem o que fazer.
 - A referência da pergunta 4 foi corrigida em `perguntas_referencia.yaml`.
+
+### Rodada 1, parte 2: a IA avalia o servidor
+
+Depois das 10 perguntas, o usuário pediu à Gemini um parecer sobre o servidor em quatro pontos: clareza das descrições, mensagens de erro,
+economia de contexto e brechas de segurança. Triagem, conferindo cada ponto no código, no banco e no registro do servidor:
+
+| Apontamento | Veredito | O que foi feito |
+|---|---|---|
+| `cobertura` genérica ("Brasil (ou recorte...)") até no DETER e nas fontes estaduais | procede | cobertura lida dos dados (`pg_stats` de `id_estado`/`id_bioma`) ou declarada no `config.yaml` |
+| regras sem Sisema-MG, IDAF-ES e INCRA | procede | regras atualizadas |
+| LEIAMEs com retenção de 365 dias | procede | corrigidos para 30 dias (e "aplicada na agenda") |
+| descrição da tabela cita nome e CNPJ que estão ocultos | procede, menor | `colunas_ocultas` avisa que a descrição pode citá-las |
+| `versao_na_fonte` oculta como "dado pessoal" | **procede, e era mais grave**: não foi classificação, foram as permissões velhas (coluna de 02/12 sem regenerar) | regeneradas; rótulo separa "pessoal" de "ainda não liberada"; teste novo |
+| `v_ultima_coleta` sem `edicao` | procede | coluna acrescentada (com `versao_na_fonte`) |
+| timeout do GEOS cru e `TopologyException` sem dica | já corrigido na parte 1 | — |
+| estimativa de custo deixou passar junção espacial sem `MATERIALIZED` | procede como limitação | documentada; o `statement_timeout` é a barreira real |
+| `listar_fontes` e `listar_tabelas` grandes demais | procede | formato enxuto, filtros; 34 mil -> 11 mil e 25 mil -> 16 mil caracteres |
+| `ler_documentacao` mistura uso e histórico de manutenção | procede | sumário + leitura por seção |
+| permissão por coluna no PostgreSQL, sessão só leitura | já era assim desde a fase 1 | — |
+| mensagem para `SELECT *` em tabela com coluna oculta | já existia | — |
+| caminhos internos nos LEIAMEs | não importa no uso local | revisar antes da fase 2 (tailnet) |
+| 3 a 8 min com chamadas paralelas: "contenção no servidor" | **não procede** | o registro mostra cada chamada em 50 ms a 2 s, chegando com ~3 s de intervalo; o SDK roda ferramenta síncrona em thread. A espera era do cliente. Teste novo prova: 3 consultas de 1,5 s em 1,5 s |
+
+Lição para as próximas rodadas: o parecer da IA é bom para achar atrito, mas a causa que ela supõe precisa ser conferida no registro do
+servidor (`infra/logs/consulta_ia/`), que ela não vê.

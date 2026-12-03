@@ -241,7 +241,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">mte_cadastro_empregadores</text>
-<text class="sub" x="12" y="35">tabular · 520 linhas · 448 kB</text>
+<text class="sub" x="12" y="35">tabular · 522 linhas · 448 kB</text>
 <text class="selo" x="280" y="18" text-anchor="end">espelho versionado</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
@@ -806,7 +806,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">deter_alertas</text>
-<text class="sub" x="12" y="35">vetorial · 633.393 linhas · 750 MB</text>
+<text class="sub" x="12" y="35">vetorial · 667.951 linhas · 813 MB</text>
 <text class="selo" x="280" y="18" text-anchor="end">espelho versionado</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
@@ -894,7 +894,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">ibama_autos_infracao</text>
-<text class="sub" x="12" y="35">vetorial · 714.139 linhas · 924 MB</text>
+<text class="sub" x="12" y="35">vetorial · 714.139 linhas · 939 MB</text>
 <text class="selo" x="280" y="18" text-anchor="end">espelho versionado</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
@@ -1964,7 +1964,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">cargas</text>
-<text class="sub" x="12" y="35">catalogo · 222 linhas · 144 kB</text>
+<text class="sub" x="12" y="35">catalogo · 226 linhas · 144 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2003,7 +2003,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">coletas</text>
-<text class="sub" x="12" y="35">catalogo · 234 linhas · 176 kB</text>
+<text class="sub" x="12" y="35">catalogo · 238 linhas · 176 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2036,7 +2036,7 @@
 <text class="col" x="44" y="201">linhas_lidas</text>
 <text class="tp" x="280" y="201" text-anchor="end">bigint</text>
 <rect class="hit" data-c="linhas_lidas" y="188" width="290" height="18"/>
-<text class="mais" x="12" y="220">+ 8 colunas (clique para ver todas)</text>
+<text class="mais" x="12" y="220">+ 10 colunas (clique para ver todas)</text>
 </g>
 <g class="tab catalogo" data-t="catalogo.coletas_duplicados" transform="translate(1018,6472)" tabindex="0" role="button" aria-label="catalogo.coletas_duplicados">
 <rect class="corpo" width="290" height="226" rx="6"/>
@@ -2081,7 +2081,7 @@
 <rect class="corpo" width="290" height="142" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">mapa_colunas</text>
-<text class="sub" x="12" y="35">catalogo · 914 linhas · 232 kB</text>
+<text class="sub" x="12" y="35">catalogo · 914 linhas · 240 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">tabela</text>
 <text class="tp" x="280" y="57" text-anchor="end">text</text>
@@ -2138,5 +2138,5 @@
 <text class="col" x="44" y="201">versoes_novas</text>
 <text class="tp" x="280" y="201" text-anchor="end">bigint</text>
 <rect class="hit" data-c="versoes_novas" y="188" width="290" height="18"/>
-<text class="mais" x="12" y="220">+ 4 colunas (clique para ver todas)</text>
+<text class="mais" x="12" y="220">+ 7 colunas (clique para ver todas)</text>
 </g><g transform="translate(2000,6488)"><text class="nota" x="0" y="0">Fora do banco: 6 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>

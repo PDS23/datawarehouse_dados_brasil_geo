@@ -1,14 +1,16 @@
 # Regras para consultar o data warehouse GIS (dados públicos do Brasil)
 
 Você está consultando um banco PostgreSQL/PostGIS com dados públicos coletados direto das fontes oficiais (CAR/SICAR, PRODES e DETER do INPE,
-MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, MMA, SFB, ANA, SEMA-MT, MTE). O acesso é **somente leitura** e **sem dado pessoal**.
+MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, INCRA, MMA, SFB, ANA, MTE e os órgãos estaduais SEMA-MT, Sisema-MG e IDAF-ES). O acesso é **somente leitura** e **sem dado pessoal**.
 
 ## Como trabalhar
 1. Antes de escrever SQL: `listar_fontes` (o que existe, de quando, cobertura) e `descrever_tabela` (colunas, descrições, chaves, índices).
-   Para metodologia e limitações de uma fonte, `ler_documentacao`.
+   Para metodologia e limitações de uma fonte, `ler_documentacao` (documento longo vem com sumário: leia só a `secao` que precisa).
 2. Agregue no banco (`count`, `sum`, `group by`): não traga milhares de linhas para contar fora. Cada chamada devolve no máximo algumas centenas de linhas.
 3. Se `consultar` recusar por custo ou tempo, reescreva: filtre antes por UF (`id_estado`), município (`id_municipio`) ou bioma (`id_bioma`),
-   use o índice espacial (`ST_Intersects`, `&&`) e só depois calcule `ST_Intersection`.
+   use o índice espacial (`ST_Intersects`, `&&`) e só depois calcule `ST_Intersection`. O limite de custo é uma **estimativa** do
+   planejador, que costuma subestimar junções espaciais: passar por ele não garante que a consulta caiba no tempo (60 s). Para um
+   cruzamento grande, comece por um município e aumente o recorte.
 4. Na resposta, sempre diga **a fonte, a tabela, a data da última coleta** (vem em `proveniencia`) e mostre o SQL usado.
 
 ## Versões (o histórico é o diferencial deste banco)
@@ -47,14 +49,14 @@ MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, MMA, SFB, ANA, SEMA-MT, MTE). O ac
 - Prefira os ids às colunas de texto da fonte: os ids foram conferidos contra o IBGE.
 
 ## Cobertura: ausência de dado não é ausência de fenômeno
-- Cada fonte cobre um recorte: DETER só Amazônia e Cerrado; SEMA-MT só Mato Grosso; PRODES por bioma, com edições diferentes por bioma;
-  o CAR é autodeclaratório. Não achar registro só quer dizer "não consta **nesta fonte, nesta cobertura, nesta data de coleta**".
+- Cada fonte cobre um recorte (`listar_fontes` mostra a `cobertura` de cada tabela): DETER só Amazônia e Cerrado; embargos estaduais
+  só de MT (SEMA-MT), MG (Sisema-MG) e ES (IDAF-ES); PRODES por bioma, com edições diferentes por bioma; o CAR é autodeclaratório. Não achar registro só quer dizer "não consta **nesta fonte, nesta cobertura, nesta data de coleta**".
   Diga isso na resposta, e nunca conclua "está regular" a partir de uma ausência.
 - Rasters (MapBiomas uso do solo, TOPODATA) ficam fora do banco: não dá para consultá-los por aqui.
 
 ## Dados pessoais
-- Nome, CPF/CNPJ, hash de CPF e campos de texto livre das fontes de embargo (IBAMA, ICMBio, SEMA-MT) e da lista suja (MTE) estão **ocultos**
-  para este acesso. Não tente contornar. Identifique registros pelo número do termo, auto ou processo. Quem precisa do nome usa o banco
+- Nome, CPF/CNPJ, hash de CPF e campos de texto livre das fontes de embargo e de autos de infração (IBAMA, ICMBio, SEMA-MT, Sisema-MG) e da
+  lista suja (MTE) estão **ocultos** para este acesso (`descrever_tabela` lista quais, em `colunas_ocultas`). Não tente contornar. Identifique registros pelo número do termo, auto ou processo. Quem precisa do nome usa o banco
   diretamente, com o próprio acesso.
 
 ## SIDRA (IBGE, dados tabulares)

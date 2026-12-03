@@ -16,6 +16,28 @@ consulta:
   texto_maximo: 400                      # caracteres por célula de texto; o resto é cortado com aviso
   geometria: resumo                      # "resumo": tipo, área (ha), comprimento (km) e um ponto interno, em vez do WKB/WKT inteiro
 
+# Cobertura territorial de cada tabela em listar_fontes. Por padrão sai dos PRÓPRIOS DADOS, sem varrer a tabela: os valores de id_estado e
+# id_bioma que as estatísticas do planejador (pg_stats, atualizadas pelo ANALYZE de cada carga) conhecem. Ex.: DETER = biomas Amazônia e Cerrado.
+# Aqui só as tabelas SEM coluna de UF ou bioma (ou em que a estatística engana): texto declarado, conferido no LEIAME da fonte.
+cobertura:
+  vetorial.sema_mt_areas_embargadas: "UF: MT (órgão estadual de Mato Grosso)"
+  vetorial.sema_mt_areas_desembargadas: "UF: MT (órgão estadual de Mato Grosso)"
+  vetorial.mapbiomas_alerta: "Brasil, todos os biomas (alertas validados desde 2019)"
+  vetorial.mma_unidades_conservacao: "Brasil (federais, estaduais e municipais do CNUC)"
+  vetorial.mma_areas_prioritarias: "Brasil, todos os biomas"
+  vetorial.ana_bho_bacias_otto: "Brasil (bacias que drenam o território, inclusive trechos fora da fronteira)"
+  vetorial.ana_bho_cursos_dagua: "Brasil (bacias que drenam o território, inclusive trechos fora da fronteira)"
+  vetorial.ana_bho_trechos_drenagem: "Brasil (bacias que drenam o território, inclusive trechos fora da fronteira)"
+  vetorial.ana_bho_linha_costa: "litoral do Brasil"
+  vetorial.ibge_dominios_naturais: "Brasil"
+  vetorial.ibge_regioes_naturais: "Brasil"
+  vetorial.ibge_geologia: "Brasil (BDiA 1:250.000)"
+  vetorial.ibge_geomorfologia: "Brasil (BDiA 1:250.000)"
+  vetorial.ibge_pedologia: "Brasil (BDiA 1:250.000)"
+  vetorial.ibge_vegetacao: "Brasil (BDiA 1:250.000)"
+  tabular.ibge_pam: "Brasil, por município"
+  tabular.ibge_censoagro2017_estab_lavoura_perm: "Brasil, por município"
+
 documentacao:
   # Arquivos que ler_documentacao entrega. projetos/ (clientes) e segredos nunca entram.
   raiz_arquivos: [ARQUITETURA.md, GUIA_DE_USO.md, README.md]
@@ -23,7 +45,8 @@ documentacao:
   # Também fica fora o que o .gitignore guarda como infraestrutura interna (rede, papéis, Colab): só documentação pública vai para a IA.
   excluir: ["projetos/**", "_dump/**", "**/bruto/**", "**/processado/**", "**/segredo/**", "infra/logs/**", "infra/migracao/**",
             "infra/tailscale/**", "infra/colab/**", "infra/postgres/LEIAME_pg_hba.md", ".claude/**"]
-  caracteres_maximo: 60000
+  caracteres_maximo: 60000                # teto de uma resposta (documento inteiro ou uma seção)
+  inteiro_ate: 8000                      # documento até este tamanho vai inteiro; maior: início + sumário, e a IA pede a seção
 
 registro:
   pasta: infra/logs/consulta_ia          # um arquivo JSONL por mês (fora do git)

@@ -51,8 +51,8 @@ bioma é carregada (na Amazônia, também `yearly_deforestation_nf_biome`); desm
 (bioma, `uuid`). Testado numa cópia do Pantanal: 3 reabertos, 3 novos, 1 alterado, vigentes = fonte, nenhuma duplicada.
 
 **Retenção:** feições que o INPE retirou e não voltaram são apagadas, com os resultados que dependem delas, depois de um prazo
-(padrão 365 dias) pela rotina `infra/scripts/limpar_versoes_fechadas.py` (config em `infra/retencao.yaml`). Sem `--apagar` ela só
-relata; não é agendada. Tabelas derivadas usam só a versão vigente (`v_prodes_municipio`, `v_desmatamento_imovel_vigente`).
+(prazo único de 30 dias desde 2026-10-23; era 365) pela rotina `infra/scripts/limpar_versoes_fechadas.py` (config em `infra/retencao.yaml`).
+Ela roda com `--apagar` no fim da atualização agendada (`infra/scripts/atualizar_fontes.ps1`); à mão, sem `--apagar`, só relata. Tabelas derivadas usam só a versão vigente (`v_prodes_municipio`, `v_desmatamento_imovel_vigente`).
 
 ## Carga do zero e validação (2026-10-21, tabela de construção `prodes_novo.prodes_desmatamento`; produção intocada)
 

@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 222,
+   "linhas": 226,
    "bytes": 147456,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,7 +100,7 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 234,
+   "linhas": 238,
    "bytes": 180224,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
@@ -222,6 +222,20 @@
      "nn": false,
      "pk": false,
      "c": "Versões reabertas na coleta (registro retirado e republicado idêntico)."
+    },
+    {
+     "n": "versao_na_fonte",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Versao publicada pela propria fonte (edicao, data de publicacao ou de atualizacao do orgao), nao a data da coleta. NULL quando a fonte nao publica (ver versao_na_fonte_tipo)."
+    },
+    {
+     "n": "versao_na_fonte_tipo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "O que versao_na_fonte significa: edicao, data_catalogo (data do catalogo do TerraBrasilis), data_atualizacao (data de atualizacao informada pelo orgao ou no arquivo), data_atualizacao_pagina (data de atualizacao da pagina do orgao) ou nao_publicada (a fonte nao publica versao)."
     }
    ]
   },
@@ -449,7 +463,7 @@
    "nome": "mapa_colunas",
    "view": false,
    "linhas": 914,
-   "bytes": 237568,
+   "bytes": 245760,
    "coment": "Rastreabilidade: nome do campo na fonte x nome da coluna no banco.",
    "cols": [
     {
@@ -575,8 +589,8 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 208,
-   "bytes": 122880,
+   "linhas": 215,
+   "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
     {
@@ -743,6 +757,27 @@
      "nn": false,
      "pk": false,
      "c": null
+    },
+    {
+     "n": "edicao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Edição da fonte nessa coleta (ex.: ano do PRODES, data do arquivo), como o pipeline a gravou em catalogo.coletas.edicao; nula se a fonte não tem edição."
+    },
+    {
+     "n": "versao_na_fonte",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Versão que a própria fonte publica (edição, data do catálogo, data de atualização da página...), de catalogo.coletas."
+    },
+    {
+     "n": "versao_na_fonte_tipo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "O que versao_na_fonte significa nessa fonte: edicao, data_catalogo, data_atualizacao, data_atualizacao_pagina ou nao_publicada."
     }
    ]
   },
@@ -797,8 +832,8 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 147,
-   "bytes": 139264,
+   "linhas": 149,
+   "bytes": 155648,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
     {
@@ -877,6 +912,20 @@
      "nn": false,
      "pk": false,
      "c": null
+    },
+    {
+     "n": "versao_na_fonte",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Versao publicada pela propria fonte na carga que criou esta versao (ver catalogo.coletas.versao_na_fonte)."
+    },
+    {
+     "n": "versao_na_fonte_tipo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "O que versao_na_fonte significa (ver catalogo.coletas.versao_na_fonte_tipo)."
     }
    ]
   },
@@ -1779,7 +1828,7 @@
    "sch": "tabular",
    "nome": "mte_cadastro_empregadores",
    "view": false,
-   "linhas": 520,
+   "linhas": 522,
    "bytes": 458752,
    "coment": "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md.",
    "cols": [
@@ -5364,8 +5413,8 @@
    "sch": "vetorial",
    "nome": "deter_alertas",
    "view": false,
-   "linhas": 633393,
-   "bytes": 786849792,
+   "linhas": 667951,
+   "bytes": 852828160,
    "coment": "DETER (INPE): alertas de desmatamento e degradação quase em tempo real, Amazônia e Cerrado, do servidor de mapas do TerraBrasilis. Espelho versionado: vigente = vigente_ate IS NULL. É um sistema de alerta, não o dado oficial de desmatamento (PRODES). Ver deter/alertas/LEIAME_deter_alertas.md.",
    "cols": [
     {
@@ -5786,7 +5835,7 @@
    "nome": "ibama_autos_infracao",
    "view": false,
    "linhas": 714139,
-   "bytes": 969080832,
+   "bytes": 984981504,
    "coment": "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver ibama/autos_infracao/LEIAME_autos_infracao.md.",
    "cols": [
     {

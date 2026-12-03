@@ -107,13 +107,34 @@ def _valor(v):
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------
-# retenção (infra/retencao.yaml) e datasets
+# cache curto (o servidor vive uma sessão; catálogo e documentação mudam pouco)
 
-def _retencao():
+_CACHE = {}
+
+
+def _cache(chave, segundos, fabrica):
+    """Valor guardado por `segundos`. As ferramentas rodam em threads: no pior caso duas calculam o mesmo valor, sem estrago."""
+    agora = time.monotonic()
+    achado = _CACHE.get(chave)
+    if achado and agora - achado[0] < segundos:
+        return achado[1]
+    valor = fabrica()
+    _CACHE[chave] = (agora, valor)
+    return valor
+
+
+# --------------------------------------------------------------------------------------------------------------------------------------
+# retenção (infra/retencao.yaml), cobertura, colunas pessoais e datasets
+
+def _retencao_cfg():
     try:
-        r = yaml.safe_load((RAIZ / "infra" / "retencao.yaml").read_text(encoding="utf-8"))
+        return yaml.safe_load((RAIZ / "infra" / "retencao.yaml").read_text(encoding="utf-8")) or {}
     except OSError:
         return {}
+
+
+def _retencao():
+    r = _retencao_cfg()
     pad_rem, pad_sub = r.get("dias_removidas_padrao"), r.get("dias_substituidas_padrao")
     return {t["tabela"]: {"chave_da_versao": t.get("chave"),
                           "dias_guardando_versoes_substituidas": t.get("dias_substituidas", pad_sub),
@@ -121,45 +142,109 @@ def _retencao():
             for t in r.get("tabelas", [])}
 
 
-def listar_fontes():
+def _pessoais():
+    """Colunas declaradas como dado pessoal (infra/diagrama/descricoes_colunas.yaml, colunas_pessoais): a mesma lista que gera as permissões."""
+    def ler():
+        try:
+            y = yaml.safe_load((RAIZ / "infra" / "diagrama" / "descricoes_colunas.yaml").read_text(encoding="utf-8")) or {}
+        except OSError:
+            return {}
+        return {t: set(cols or []) for t, cols in (y.get("colunas_pessoais") or {}).items()}
+    return _cache("pessoais", 300, ler)
+
+
+def _coberturas():
+    """Cobertura de cada tabela tirada dos próprios dados, sem varrer nada: os valores de id_estado e id_bioma que as estatísticas do
+    planejador (pg_stats, renovadas pelo ANALYZE ao fim de cada carga) conhecem. Texto declarado no config.yaml tem precedência."""
+    def calcular():
+        stats = _ler("""SELECT s.schemaname || '.' || s.tablename AS tabela, s.attname AS coluna,
+                               coalesce(s.most_common_vals::text, '') || ',' || coalesce(s.histogram_bounds::text, '') AS valores
+                        FROM pg_stats s WHERE s.attname IN ('id_estado', 'id_bioma') AND s.schemaname = ANY(%s)""", (SCHEMAS,))
+        ufs = {r["id_estado"]: r["sigla_uf"] for r in _ler("SELECT id_estado, sigla_uf FROM dim.estados")}
+        biomas = {r["id_bioma"]: r["nome_bioma"] for r in _ler("SELECT id_bioma, nome_bioma FROM dim.biomas")}
+        achados = {}
+        for s in stats:
+            achados.setdefault(s["tabela"], {}).setdefault(s["coluna"], set()).update(int(v) for v in re.findall(r"\d+", s["valores"]))
+        saida = {}
+        for tabela, cols in achados.items():
+            partes = []
+            b = sorted(biomas[i] for i in cols.get("id_bioma", set()) if i in biomas)
+            if b and len(b) < len(biomas):
+                partes.append("bioma" + ("s" if len(b) > 1 else "") + ": " + ", ".join(b))
+            u = sorted(ufs[i] for i in cols.get("id_estado", set()) if i in ufs)
+            if len(u) >= len(ufs):
+                partes.append("todas as UFs" if partes else "Brasil (todas as UFs)")
+            elif u:
+                partes.append((f"{len(u)} UFs: " if len(u) > 1 else "UF: ") + ", ".join(u))
+            if partes:
+                saida[tabela] = "; ".join(partes)
+        saida.update(CFG.get("cobertura") or {})
+        return saida
+    return _cache("coberturas", 300, calcular)
+
+
+CAMPOS_ENXUTOS = ("tabela", "dataset", "fonte", "ano_referencia", "ultima_coleta", "cobertura", "linhas_estimadas_todas_versoes")
+
+
+def listar_fontes(fonte=None, detalhado=False):
     inicio = time.monotonic()
+    args = {"fonte": fonte, "detalhado": detalhado}
     try:
-        linhas = _ler("""
-            SELECT d.nome AS dataset, d.tipo, d.schema_tabela AS tabela, f.nome AS fonte, f.sigla, f.url AS url_fonte, d.licenca,
-                   d.ano_referencia, d.data_importacao,
+        linhas = _cache("catalogo_fontes", 120, lambda: _ler("""
+            SELECT d.nome AS dataset, d.tipo, d.schema_tabela AS tabela, coalesce(f.sigla, f.nome) AS fonte, f.nome AS fonte_nome,
+                   f.url AS url_fonte, d.licenca, d.ano_referencia, d.data_importacao,
                    c.ultima AS ultima_coleta, c.primeira AS primeira_coleta_registrada, c.recortes AS recortes_coletados,
-                   CASE WHEN d.cobertura IS NULL THEN NULL
-                        ELSE round((ST_Area(d.cobertura::geography) / 10000)::numeric) END AS cobertura_ha,
                    CASE WHEN to_regclass(d.schema_tabela) IS NULL THEN NULL
-                        ELSE (SELECT reltuples::bigint FROM pg_class WHERE oid = to_regclass(d.schema_tabela)) END AS linhas_estimadas_todas_versoes,
+                        ELSE (SELECT greatest(reltuples, 0)::bigint FROM pg_class WHERE oid = to_regclass(d.schema_tabela)) END
+                        AS linhas_estimadas_todas_versoes,
                    d.observacoes
             FROM catalogo.datasets d
             LEFT JOIN dim.fontes f USING (id_fonte)
             LEFT JOIN LATERAL (SELECT max(coletado_em) AS ultima, min(coletado_em) AS primeira, count(DISTINCT recorte) AS recortes
                                FROM catalogo.coletas c WHERE c.dataset = d.schema_tabela) c ON true
-            ORDER BY d.tipo, d.nome, d.ano_referencia""")
-        ret = _retencao()
-        saida = []
+            ORDER BY d.tipo, d.nome, d.ano_referencia"""))
+        cob, ret = _coberturas(), _retencao()
+        cfg_ret = _retencao_cfg()
+        padrao = {"dias_guardando_versoes_substituidas": cfg_ret.get("dias_substituidas_padrao"),
+                  "dias_guardando_registros_retirados": cfg_ret.get("dias_removidas_padrao")}
+        termo = (fonte or "").strip().lower()
+        datasets, rasters = [], {}
         for l in linhas:
-            item = {k: _valor(v) for k, v in l.items() if v is not None}
+            if termo and not any(termo in str(l.get(k) or "").lower() for k in ("tabela", "fonte", "fonte_nome", "dataset")):
+                continue
             if l["tipo"] == "raster":
-                item["consultavel_por_sql"] = False
-                item["nota"] = "raster fora do banco (arquivo/GeoServer): não dá para consultar por aqui"
+                anos = rasters.setdefault(l["dataset"], set())
+                if l["ano_referencia"]:
+                    anos.add(l["ano_referencia"])
+                continue
+            item = {k: _valor(v) for k, v in l.items() if v is not None}
+            item["cobertura"] = cob.get(l["tabela"], "não declarada: ver ler_documentacao")
+            r = ret.get(l["tabela"])
+            if detalhado:
+                if r:
+                    item["retencao"] = r
             else:
-                item["consultavel_por_sql"] = True
-                item["cobertura"] = "Brasil (ou recorte descrito na documentação)" if l["cobertura_ha"] is None else "recorte (ver cobertura_ha)"
-            if l["tabela"] in ret:
-                item["retencao"] = ret[l["tabela"]]
-            saida.append(item)
-        registrar("listar_fontes", {}, inicio, True, extra={"n": len(saida)})
-        return {"datasets": saida,
-                "nota": "Datas de coleta em UTC. Detalhes de uma tabela: descrever_tabela. Metodologia e cobertura: ler_documentacao."}
+                item = {k: item[k] for k in CAMPOS_ENXUTOS if k in item}
+                if "ultima_coleta" in item:
+                    item["ultima_coleta"] = item["ultima_coleta"][:10]
+                if r and any(r[k] != padrao[k] for k in padrao):  # só a retenção que foge do padrão
+                    item["retencao"] = {k: r[k] for k in padrao}
+            datasets.append(item)
+        saida = {"datasets": datasets}
+        if rasters:
+            saida["rasters_fora_do_banco"] = [f"{n} ({', '.join(map(str, sorted(a)))})" if a else n for n, a in rasters.items()]
+        saida["retencao_padrao"] = padrao | {"nota": "versões fechadas guardadas por este prazo; antes disso não há como reconstruir o passado"}
+        saida["nota"] = ("Datas de coleta em UTC. Cobertura: tirada dos valores de id_estado/id_bioma da própria tabela (ou declarada). "
+                         + ("" if detalhado else "Para licença, URL da fonte, observações e retenção por tabela: detalhado=true. ")
+                         + "Colunas: descrever_tabela. Metodologia: ler_documentacao.")
+        registrar("listar_fontes", args, inicio, True, extra={"n": len(datasets)})
+        return saida
     except psycopg.Error as e:
-        registrar("listar_fontes", {}, inicio, False, str(e))
+        registrar("listar_fontes", args, inicio, False, str(e))
         raise ErroConsulta(f"falha ao ler o catálogo: {e}") from e
 
 
-def listar_tabelas(schema=None):
+def listar_tabelas(schema=None, incluir_views_geoserver=False):
     inicio = time.monotonic()
     if schema and schema not in SCHEMAS:
         raise ErroConsulta(f"schema '{schema}' fora do acesso; os liberados são: {', '.join(SCHEMAS)}")
@@ -176,9 +261,25 @@ def listar_tabelas(schema=None):
         WHERE n.nspname = ANY(%s) AND c.relkind IN ('r', 'p', 'v', 'm') AND NOT c.relispartition
           AND has_any_column_privilege(c.oid, 'SELECT')
         ORDER BY 1""", (alvo,))
-    registrar("listar_tabelas", {"schema": schema}, inicio, True, extra={"n": len(linhas)})
-    return {"tabelas": [{k: _valor(v) for k, v in l.items() if v is not None} for l in linhas],
-            "nota": "Views v_* são o retrato vigente (sem dado pessoal) publicado no GeoServer; as tabelas trazem também as versões fechadas."}
+    tabelas, views_geo = [], []
+    for l in linhas:
+        if l["tipo"] == "view" and l["tabela"].startswith("vetorial.v_") and not incluir_views_geoserver:
+            views_geo.append(l["tabela"])
+            continue
+        item = {k: _valor(v) for k, v in l.items() if v is not None and v is not False}
+        if item.get("descricao"):  # na listagem, só a primeira frase; a descrição inteira está em descrever_tabela
+            frase = re.split(r"(?<=[.;])\s", item["descricao"], maxsplit=1)[0]
+            item["descricao"] = frase if len(frase) <= 200 else frase[:200].rsplit(" ", 1)[0] + "…"
+        tabelas.append(item)
+    saida = {"tabelas": tabelas}
+    if views_geo:
+        saida["views_geoserver"] = {"views": views_geo,
+                                    "nota": "Cada vetorial.v_X é o retrato vigente de vetorial.X sem dado pessoal, publicado no GeoServer (QGIS). "
+                                            "Para SQL, prefira a tabela com vigente_ate IS NULL. Descrições: incluir_views_geoserver=true."}
+    saida["nota"] = ("Descrição resumida (a primeira frase); a inteira, com colunas e chaves, em descrever_tabela. "
+                     "Tabelas versionadas trazem também as versões fechadas: retrato atual = vigente_ate IS NULL.")
+    registrar("listar_tabelas", {"schema": schema, "incluir_views_geoserver": incluir_views_geoserver}, inicio, True, extra={"n": len(linhas)})
+    return saida
 
 
 def descrever_tabela(tabela):
@@ -221,15 +322,30 @@ def descrever_tabela(tabela):
     saida = {
         "tabela": tabela, "descricao": info[0]["descricao"], "linhas_estimadas_todas_versoes": info[0]["linhas_estimadas"],
         "versionada": any(c["coluna"] == "vigente_ate" for c in colunas),
-        "colunas": [{k: _valor(v) for k, v in c.items() if k != "visivel" and v is not None} for c in visiveis],
+        # compacto: "obrigatoria" só aparece quando é true; índice sem o "CREATE INDEX ... ON tabela" repetido
+        "colunas": [{k: _valor(v) for k, v in c.items() if k != "visivel" and v is not None and v is not False} for c in visiveis],
         "chaves": [{"tipo": nomes[r["tipo"]], "definicao": r["definicao"]} for r in restricoes],
-        "indices": [{"metodo": r["metodo"], "definicao": r["definicao"]} for r in indices],
+        "indices": [re.sub(r"^CREATE (UNIQUE )?INDEX (\S+) ON \S+ USING ", lambda m: f"{m.group(2)}: {(m.group(1) or '').lower()}",
+                           r["definicao"]) for r in indices],
         "geometria": geoms,
     }
     if dataset:
         saida["dataset"] = {k: _valor(v) for k, v in dataset[0].items()}
     if ocultas:
-        saida["colunas_ocultas"] = {"colunas": ocultas, "motivo": "dado pessoal (LGPD): não liberado para este acesso"}
+        # Duas razões, que a IA precisa distinguir: dado pessoal (nunca será liberado aqui) ou coluna nova que o administrador
+        # ainda não liberou (as permissões são por coluna e falham fechadas: servicos/consulta_ia/scripts/gerar_permissoes.py).
+        declaradas = _pessoais().get(tabela, set())
+        pessoais = [c for c in ocultas if c in declaradas]
+        novas = [c for c in ocultas if c not in declaradas]
+        saida["colunas_ocultas"] = {}
+        if pessoais:
+            saida["colunas_ocultas"]["dado_pessoal"] = {
+                "colunas": pessoais, "motivo": "dado pessoal (LGPD): não liberado para este acesso. A descrição da tabela pode citá-las; "
+                                               "elas existem, mas não podem ser lidas por aqui (e SELECT * falha nesta tabela)."}
+        if novas:
+            saida["colunas_ocultas"]["ainda_nao_liberadas"] = {
+                "colunas": novas, "motivo": "coluna ainda não liberada para este acesso (provavelmente nova): não é dado pessoal declarado; "
+                                            "o administrador do banco precisa regenerar as permissões."}
     if saida["versionada"]:
         saida["versoes"] = ("Espelho versionado: retrato atual = vigente_ate IS NULL; retrato na data D = vigente_desde <= D AND "
                             "(vigente_ate IS NULL OR vigente_ate > D).")
@@ -242,18 +358,41 @@ def descrever_tabela(tabela):
 # --------------------------------------------------------------------------------------------------------------------------------------
 # documentação
 
+PASTAS_PULADAS = {".git", "bruto", "processado", "segredo", "projetos", "_dump", "node_modules", "__pycache__", ".venv", "logs"}
+
+
 def _documentos():
-    doc = CFG["documentacao"]
-    achados = [RAIZ / f for f in doc["raiz_arquivos"] if (RAIZ / f).is_file()] + sorted(RAIZ.glob(doc["padrao_leiame"]))
-    saida = []
-    for p in achados:
-        rel = p.relative_to(RAIZ).as_posix()
-        if not any(fnmatch.fnmatch(rel, padrao) for padrao in doc["excluir"]) and rel not in saida:
-            saida.append(rel)
-    return saida
+    """Documentos que a IA pode ler. Antes era um glob de **/LEIAME_*.md, que entrava em bruto/ (milhares de arquivos de dado) e custava
+    ~1,5 s em TODA chamada (log da rodada 1, 03/12/2026). Agora: os.walk sem descer nas pastas de dado, e o índice fica guardado 5 min."""
+    def montar():
+        doc = CFG["documentacao"]
+        achados = [f for f in doc["raiz_arquivos"] if (RAIZ / f).is_file()]
+        for pasta, subpastas, arquivos in os.walk(RAIZ):
+            subpastas[:] = sorted(d for d in subpastas if d not in PASTAS_PULADAS and not d.startswith("."))
+            for a in sorted(arquivos):
+                if fnmatch.fnmatch(a, Path(doc["padrao_leiame"]).name):
+                    achados.append((Path(pasta) / a).relative_to(RAIZ).as_posix())
+        saida = []
+        for rel in achados:
+            if not any(fnmatch.fnmatch(rel, padrao) for padrao in doc["excluir"]) and rel not in saida:
+                saida.append(rel)
+        return saida
+    return _cache("documentos", 300, montar)
 
 
-def ler_documentacao(nome=None):
+def _secoes(texto):
+    """Seções de um markdown: (título, nível, início, fim). O texto antes do primeiro título é a seção "(início)"."""
+    marcas = [(m.group(2).strip(), len(m.group(1)), m.start()) for m in re.finditer(r"^(#{1,4})\s+(.+)$", texto, re.M)]
+    secoes = []
+    if not marcas or marcas[0][2] > 0:
+        secoes.append(("(início)", 0, 0, marcas[0][2] if marcas else len(texto)))
+    for i, (titulo, nivel, ini) in enumerate(marcas):
+        fim = next((m[2] for m in marcas[i + 1:] if m[1] <= nivel), len(texto))
+        secoes.append((titulo, nivel, ini, fim))
+    return secoes
+
+
+def ler_documentacao(nome=None, secao=None):
     inicio = time.monotonic()
     docs = _documentos()
     if not nome:
@@ -269,8 +408,34 @@ def ler_documentacao(nome=None):
         raise ErroConsulta(f"'{nome}' combina com mais de um documento; escolha um: {', '.join(candidatos)}")
     texto = (RAIZ / candidatos[0]).read_text(encoding="utf-8")
     maximo = CFG["documentacao"]["caracteres_maximo"]
-    registrar("ler_documentacao", {"nome": candidatos[0]}, inicio, True)
-    return {"documento": candidatos[0], "texto": texto[:maximo] + ("\n… [cortado]" if len(texto) > maximo else "")}
+    inteiro = CFG["documentacao"]["inteiro_ate"]
+    secoes = _secoes(texto)
+    args = {"nome": candidatos[0], "secao": secao}
+    if secao:
+        # uma seção (com as subseções): por título, parte dele, ou número do sumário
+        alvo = str(secao).strip().lower()
+        escolhidas = ([secoes[int(alvo) - 1]] if alvo.isdigit() and 0 < int(alvo) <= len(secoes)
+                      else [x for x in secoes if alvo in x[0].lower()])
+        if not escolhidas:
+            registrar("ler_documentacao", args, inicio, False, "seção inexistente")
+            raise ErroConsulta(f"seção '{secao}' não existe em {candidatos[0]}. Seções: "
+                               + "; ".join(f"{i + 1}. {x[0]}" for i, x in enumerate(secoes)))
+        titulo, _, ini, fim = escolhidas[0]
+        trecho = texto[ini:fim]
+        registrar("ler_documentacao", args, inicio, True)
+        return {"documento": candidatos[0], "secao": titulo,
+                "texto": trecho[:maximo] + ("\n… [cortado]" if len(trecho) > maximo else "")}
+    if len(texto) <= inteiro:
+        registrar("ler_documentacao", args, inicio, True)
+        return {"documento": candidatos[0], "texto": texto}
+    # Documento longo: a introdução e o sumário. Os LEIAMEs misturam o que serve para consultar (colunas, chave, cobertura, limitações)
+    # com o histórico de manutenção (cargas antigas, incidentes); a IA escolhe o que ler e não gasta contexto com o resto.
+    intro = texto[: secoes[1][2]] if len(secoes) > 1 else texto[:inteiro]
+    registrar("ler_documentacao", args, inicio, True)
+    return {"documento": candidatos[0], "caracteres": len(texto),
+            "inicio": intro[:inteiro],
+            "sumario": [{"n": i + 1, "secao": ("  " * max(x[1] - 2, 0)) + x[0], "caracteres": x[3] - x[2]} for i, x in enumerate(secoes)],
+            "nota": "Documento longo: veio só o início e o sumário. Leia o que precisa com secao (título, parte dele ou o número n)."}
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------

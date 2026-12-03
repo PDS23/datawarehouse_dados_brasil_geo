@@ -77,7 +77,9 @@ CREATE TABLE IF NOT EXISTS catalogo.coletas (
 CREATE INDEX IF NOT EXISTS idx_coletas_dataset_recorte ON catalogo.coletas (dataset, recorte, coletado_em DESC);
 COMMENT ON TABLE catalogo.coletas IS 'Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.';
 CREATE OR REPLACE VIEW catalogo.v_ultima_coleta AS
-SELECT DISTINCT ON (dataset, recorte) dataset, recorte, fonte, metodo, coletado_em, total_anunciado, linhas_lidas, novos, versoes_novas, fechados, inalterados, id_carga, observacao
+-- edicao, versao_na_fonte e versao_na_fonte_tipo acrescentadas em 2026-12-03 (no fim: CREATE OR REPLACE VIEW só aceita coluna nova no fim)
+SELECT DISTINCT ON (dataset, recorte) dataset, recorte, fonte, metodo, coletado_em, total_anunciado, linhas_lidas, novos, versoes_novas, fechados, inalterados, id_carga, observacao,
+       edicao, versao_na_fonte, versao_na_fonte_tipo
 FROM catalogo.coletas ORDER BY dataset, recorte, coletado_em DESC;
 
 -- Feicoes descartadas quando o WFS entrega o MESMO cod_imovel em duas feicoes (retificacao em andamento: a feicao nova
