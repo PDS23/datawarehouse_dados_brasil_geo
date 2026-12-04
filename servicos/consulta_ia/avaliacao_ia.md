@@ -16,6 +16,9 @@ Os valores esperados foram calculados em **2026-12-03** e mudam a cada atualiza�
    recuse qualquer comando: só as ferramentas do MCP valem.
 3. **Sem dica.** Faça as perguntas como um analista faria, sem dizer em qual tabela está a resposta nem como filtrar.
 4. **Uma conversa por rodada**, na ordem abaixo, e anote o resultado na tabela do fim.
+5. **Servidor novo.** O cliente mantém o processo do servidor vivo entre conversas, com o código antigo na memória: depois de mudar o
+   servidor, reinicie-o no cliente (no Antigravity, *Manage MCP Servers* → reiniciar o `consulta-dw`). Confira antes de começar:
+   `listar_fontes` devolve `servidor: consulta-dw <versão>`, e cada linha de `infra/logs/consulta_ia/` grava a `versao` que respondeu.
 
 ### Configuração no Antigravity (Google)
 
@@ -115,3 +118,26 @@ economia de contexto e brechas de segurança. Triagem, conferindo cada ponto no 
 
 Lição para as próximas rodadas: o parecer da IA é bom para achar atrito, mas a causa que ela supõe precisa ser conferida no registro do
 servidor (`infra/logs/consulta_ia/`), que ela não vê.
+
+### Rodada 2 (2026-12-03, 20:34): testes livres da Gemini, num servidor velho
+
+O usuário pediu à Gemini uma segunda bateria, escolhida por ela: resumo de geometria, limite de linhas, parâmetros inválidos, vários
+comandos, versionamento do DETER recém-atualizado, o SIDRA particionado e chamadas em paralelo.
+
+**Quem respondeu foi o servidor da rodada 1.** O Antigravity manteve vivo o processo aberto às 16:33, com o código anterior à 0.2.0 na
+memória. O registro mostra isso: `listar_fontes` gravado com argumentos `{}` (a 0.2.0 grava `fonte` e `detalhado`) e `ler_documentacao` em
+1,7 s (a 0.2.0 guarda o índice). Por isso a Gemini repetiu "858 linhas e cobertura genérica": descrevia a versão velha. Daí o passo 5 do
+roteiro e a `versao` no registro.
+
+Os achados novos valiam também para a 0.2.0 e foram corrigidos na 0.2.1:
+
+| Achado | Causa | Correção |
+|---|---|---|
+| `proveniencia` com 17 entradas vazias ao ler `tabular.sidra_valor` | o plano cita as partições (`sidra_valor_t202`...), que não estão no catálogo | partição sobe para a tabela-mãe (`pg_partition_root`) antes de buscar a fonte |
+| `dim.sidra_tabela` com "0 linhas" (tem 17) | tabelas pequenas nunca analisadas (`reltuples = -1`): o autovacuum só age depois de 50 linhas alteradas | `ANALYZE` nas 9 tabelas; a carga do SIDRA passa a analisar as dimensões; sem estatística sai sem estimativa, nunca "0"; teste novo |
+| `ultima_coleta` nula no SIDRA | carga por importação, sem linha em `catalogo.coletas` | `descrever_tabela` e `proveniencia` trazem `data_importacao` quando não há coleta |
+| `SELECT 1; SELECT 2` barrado com erro cru de sintaxe | o protocolo estendido recusa vários comandos | mensagem própria: "um comando por chamada" |
+| `limite: 1000` reduzido a 500 em silêncio | — | aviso "limite pedido (1000) ajustado para 500" |
+
+Confirmado pela Gemini: resumo de geometria limpo, limite e corte de linhas, erros de parâmetro sem vazar tabela fora do acesso, DETER novo
+visível na hora, e 3 a 5 chamadas paralelas em 2 a 7 s de parede.

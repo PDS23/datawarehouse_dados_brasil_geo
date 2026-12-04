@@ -29,3 +29,5 @@
   (n6). A reconciliação de versões passa a ter os locais no escopo (sem isso, carregar 7 municípios fecharia as versões dos outros 5.563); a conferência
   com o total do Brasil é pulada no recorte. Testado em simulação contra a 9515 (dados nacionais já gravados): 7 municípios, municípios do PA, 2 UFs e a
   10299 com `--cat`, todos com 0 versões fechadas fora do recorte. Os dados nacionais já carregados (Censo de 27/10, PEVS) ficam: o usuário quer reusá-los.
+- **2026-12-04** — a carga passa a rodar `ANALYZE` nas dimensões `dim.sidra_*`, `dim.unidade` e `catalogo.sidra_recorte`. Com poucas dezenas de linhas, elas nunca
+  chegavam ao limiar do autovacuum e ficavam sem estatística (`reltuples = -1`); o servidor de consulta por IA as mostrava como vazias.

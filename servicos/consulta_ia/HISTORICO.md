@@ -60,3 +60,7 @@
   - Paralelismo: o feedback falava em 3 a 8 min com chamadas paralelas. O log do servidor mostrou cada chamada em 50 ms a 2 s, e o SDK já roda
     ferramenta síncrona em thread: a espera estava no cliente. Teste novo: 3 consultas de 1,5 s em 1,5 s de parede.
   - Testes: 36 de 36.
+- **2026-12-04** — 0.2.1, achados da rodada 2 de testes livres da Gemini (feita às 20:34 de 03/12, mas no processo da rodada 1, ainda com o
+  código velho na memória; ver `avaliacao_ia.md`): proveniência sobe da partição para a tabela-mãe; `data_importacao` quando não há coleta;
+  estimativa de linhas nula (não "0") em tabela nunca analisada, `ANALYZE` nas 9 que estavam assim e nas dimensões do SIDRA a cada carga;
+  mensagens para vários comandos e para limite ajustado; versão do servidor em `listar_fontes` e em cada linha do registro. Testes: 39 de 39.

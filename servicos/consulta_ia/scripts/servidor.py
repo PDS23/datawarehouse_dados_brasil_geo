@@ -28,7 +28,7 @@ servidor = MCPServer(
     title="Data warehouse GIS: dados públicos do Brasil",
     description="Consulta somente leitura, sem dado pessoal, a um PostGIS com fontes públicas versionadas (CAR, PRODES, DETER, IBGE...).",
     instructions=REGRAS,   # enviado na conexão: os clientes que suportam passam isto à IA antes de tudo
-    version="0.2.0",
+    version=consulta.VERSAO,
 )
 
 

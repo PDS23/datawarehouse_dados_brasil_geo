@@ -395,6 +395,10 @@ def main():
 
     with Carga(conn, f"sidra_{args.tabela}", dataset="tabular.sidra_valor", parametros=vars(args), simular=args.simular) as carga:
         hoje, t0 = date.today(), time.time()
+        # Dimensões pequenas (dezenas de linhas) nunca chegam ao limiar do autovacuum (50 linhas): sem este ANALYZE ficavam com
+        # reltuples = -1, e o servidor de consulta por IA mostrava "0 linhas" (rodada 2 de avaliação, 03/12/2026).
+        carga.analisar += ["dim.sidra_pesquisa", "dim.sidra_tabela", "dim.sidra_tabela_eixo", "dim.sidra_variavel", "dim.sidra_classificacao",
+                           "dim.sidra_categoria", "dim.sidra_situacao", "dim.unidade", "catalogo.sidra_recorte"]
         log(f"== 1) dimensões da tabela {tab['id']} a partir das categorias do SIDRA")
         ids_cat = gravar_dimensoes(conn, tab, fonte, cats, variaveis, nomes_class)
         with conn.cursor() as cur:

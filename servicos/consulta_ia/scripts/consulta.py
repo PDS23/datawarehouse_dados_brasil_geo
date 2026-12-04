@@ -22,6 +22,7 @@ import psycopg
 import yaml
 from psycopg import sql
 
+VERSAO = "0.2.1"   # vai no serverInfo do MCP, em listar_fontes e em cada linha do registro: diz qual código respondeu
 RAIZ = Path(__file__).resolve().parents[3]
 PASTA = RAIZ / "servicos" / "consulta_ia"
 CFG = yaml.safe_load((PASTA / "config.yaml").read_text(encoding="utf-8"))
@@ -73,7 +74,7 @@ def registrar(ferramenta, argumentos, inicio, ok, erro=None, extra=None):
         pasta = RAIZ / CFG["registro"]["pasta"]
         pasta.mkdir(parents=True, exist_ok=True)
         agora = dt.datetime.now().astimezone()
-        linha = {"em": agora.isoformat(timespec="seconds"), "ferramenta": ferramenta, "argumentos": argumentos,
+        linha = {"em": agora.isoformat(timespec="seconds"), "versao": VERSAO, "ferramenta": ferramenta, "argumentos": argumentos,
                  "ok": ok, "erro": erro, "tempo_ms": round((time.monotonic() - inicio) * 1000),
                  "origem": os.environ.get("CONSULTA_IA_ORIGEM", "local"), "usuario": os.environ.get("CONSULTA_IA_USUARIO")}
         linha.update(extra or {})
@@ -195,7 +196,7 @@ def listar_fontes(fonte=None, detalhado=False):
                    f.url AS url_fonte, d.licenca, d.ano_referencia, d.data_importacao,
                    c.ultima AS ultima_coleta, c.primeira AS primeira_coleta_registrada, c.recortes AS recortes_coletados,
                    CASE WHEN to_regclass(d.schema_tabela) IS NULL THEN NULL
-                        ELSE (SELECT greatest(reltuples, 0)::bigint FROM pg_class WHERE oid = to_regclass(d.schema_tabela)) END
+                        ELSE (SELECT CASE WHEN reltuples >= 0 THEN reltuples::bigint END FROM pg_class WHERE oid = to_regclass(d.schema_tabela)) END
                         AS linhas_estimadas_todas_versoes,
                    d.observacoes
             FROM catalogo.datasets d
@@ -230,7 +231,7 @@ def listar_fontes(fonte=None, detalhado=False):
                 if r and any(r[k] != padrao[k] for k in padrao):  # só a retenção que foge do padrão
                     item["retencao"] = {k: r[k] for k in padrao}
             datasets.append(item)
-        saida = {"datasets": datasets}
+        saida = {"servidor": f"consulta-dw {VERSAO}", "datasets": datasets}
         if rasters:
             saida["rasters_fora_do_banco"] = [f"{n} ({', '.join(map(str, sorted(a)))})" if a else n for n, a in rasters.items()]
         saida["retencao_padrao"] = padrao | {"nota": "versões fechadas guardadas por este prazo; antes disso não há como reconstruir o passado"}
@@ -253,7 +254,7 @@ def listar_tabelas(schema=None, incluir_views_geoserver=False):
         SELECT n.nspname || '.' || c.relname AS tabela,
                CASE c.relkind WHEN 'v' THEN 'view' WHEN 'm' THEN 'view materializada' ELSE 'tabela' END AS tipo,
                obj_description(c.oid, 'pg_class') AS descricao,
-               CASE WHEN c.relkind IN ('r', 'p') THEN greatest(c.reltuples, 0)::bigint END AS linhas_estimadas,
+               CASE WHEN c.relkind IN ('r', 'p') AND c.reltuples >= 0 THEN c.reltuples::bigint END AS linhas_estimadas,
                EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'vigente_ate' AND NOT a.attisdropped) AS versionada,
                EXISTS (SELECT 1 FROM pg_attribute a JOIN pg_type t ON t.oid = a.atttypid
                        WHERE a.attrelid = c.oid AND t.typname IN ('geometry', 'geography') AND NOT a.attisdropped) AS espacial
@@ -291,7 +292,7 @@ def descrever_tabela(tabela):
         raise ErroConsulta(f"schema fora do acesso; os liberados são: {', '.join(SCHEMAS)}")
     info = _ler("""
         SELECT c.oid::bigint AS oid, obj_description(c.oid, 'pg_class') AS descricao, c.relkind::text AS relkind,
-               CASE WHEN c.relkind IN ('r', 'p') THEN greatest(c.reltuples, 0)::bigint END AS linhas_estimadas,
+               CASE WHEN c.relkind IN ('r', 'p') AND c.reltuples >= 0 THEN c.reltuples::bigint END AS linhas_estimadas,
                has_any_column_privilege(c.oid, 'SELECT') AS visivel
         FROM pg_class c WHERE c.oid = to_regclass(%s)""", (tabela,))
     if not info or not info[0]["visivel"]:
@@ -314,7 +315,8 @@ def descrever_tabela(tabela):
                     FROM pg_attribute a JOIN pg_type t ON t.oid = a.atttypid
                     WHERE a.attrelid = %s::oid AND t.typname IN ('geometry', 'geography') AND a.attnum > 0 AND NOT a.attisdropped
                       AND has_column_privilege(a.attrelid, a.attnum, 'SELECT')""", (oid,))
-    dataset = _ler("""SELECT d.nome, f.nome AS fonte, (SELECT max(coletado_em) FROM catalogo.coletas c WHERE c.dataset = d.schema_tabela) AS ultima_coleta
+    dataset = _ler("""SELECT d.nome, f.nome AS fonte, (SELECT max(coletado_em) FROM catalogo.coletas c WHERE c.dataset = d.schema_tabela) AS ultima_coleta,
+                             d.data_importacao
                       FROM catalogo.datasets d LEFT JOIN dim.fontes f USING (id_fonte) WHERE d.schema_tabela = %s""", (tabela,))
     visiveis = [c for c in colunas if c["visivel"]]
     ocultas = [c["coluna"] for c in colunas if not c["visivel"]]
@@ -330,7 +332,9 @@ def descrever_tabela(tabela):
         "geometria": geoms,
     }
     if dataset:
-        saida["dataset"] = {k: _valor(v) for k, v in dataset[0].items()}
+        # fonte sem coleta registrada (carga por importação, como o SIDRA): vale a data de importação, não "nunca coletado"
+        saida["dataset"] = {k: _valor(v) for k, v in dataset[0].items()
+                            if v is not None and not (k == "data_importacao" and dataset[0]["ultima_coleta"])}
     if ocultas:
         # Duas razões, que a IA precisa distinguir: dado pessoal (nunca será liberado aqui) ou coluna nova que o administrador
         # ainda não liberou (as permissões são por coluna e falham fechadas: servicos/consulta_ia/scripts/gerar_permissoes.py).
@@ -491,7 +495,9 @@ def consultar(consulta, limite=None):
     """Roda um SELECT somente leitura e devolve colunas, linhas, proveniência e avisos."""
     inicio = time.monotonic()
     texto = (consulta or "").strip().rstrip(";").strip()
-    limite = max(1, min(int(limite or LIM["linhas_padrao"]), LIM["linhas_maximo"]))
+    pedido = int(limite or LIM["linhas_padrao"])
+    limite = max(1, min(pedido, LIM["linhas_maximo"]))
+    ajuste = [f"limite pedido ({pedido}) ajustado para {limite} (aceito: 1 a {LIM['linhas_maximo']})."] if pedido != limite else []
     args = {"sql": texto, "limite": limite}
     if not texto:
         raise ErroConsulta("consulta vazia")
@@ -516,7 +522,10 @@ def consultar(consulta, limite=None):
             cur.execute(sql.SQL("EXPLAIN (FORMAT JSON, VERBOSE) ") + final, (limite + 1,))
             plano = cur.fetchone()[0]
             custo = plano[0]["Plan"]["Total Cost"]
-            tabelas = _relacoes(plano)
+            # O plano cita as PARTIÇÕES (tabular.sidra_valor_t202...), que não estão no catálogo: sobe para a tabela-mãe (rodada 2, 03/12)
+            cur.execute("SELECT DISTINCT coalesce(pg_partition_root(to_regclass(t))::regclass::text, t) FROM unnest(%s::text[]) AS t ORDER BY 1",
+                        (_relacoes(plano),))
+            tabelas = [r[0] for r in cur.fetchall()]
             if custo > LIM["custo_maximo"]:
                 raise ErroConsulta(
                     f"consulta recusada: custo estimado {custo:,.0f} passa do limite {LIM['custo_maximo']:,.0f}. "
@@ -529,7 +538,7 @@ def consultar(consulta, limite=None):
             linhas = [[_valor(v) for v in l] for l in linhas[:limite]]
             # proveniência das tabelas lidas
             cur.execute("""SELECT t AS tabela, d.nome AS dataset, f.nome AS fonte,
-                                  (SELECT max(coletado_em) FROM catalogo.coletas c WHERE c.dataset = t) AS ultima_coleta,
+                                  (SELECT max(coletado_em) FROM catalogo.coletas c WHERE c.dataset = t) AS ultima_coleta, d.data_importacao,
                                   EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = to_regclass(t) AND a.attname = 'vigente_ate') AS versionada
                            FROM unnest(%s::text[]) AS t
                            LEFT JOIN catalogo.datasets d ON d.schema_tabela = t LEFT JOIN dim.fontes f USING (id_fonte)""", (tabelas,))
@@ -552,7 +561,9 @@ def consultar(consulta, limite=None):
         raise ErroConsulta("este acesso é somente leitura: só SELECT/WITH.") from e
     except psycopg.Error as e:
         texto_erro = str(e.diag.message_primary or e)
-        if "InterruptedException" in texto_erro:
+        if "cannot insert multiple commands" in texto_erro or (e.sqlstate == "42601" and 'at or near ";"' in texto_erro):
+            msg = "um comando por chamada: envie só um SELECT (ou WITH ... SELECT), sem ';' separando comandos. Para várias perguntas, faça várias chamadas."
+        elif "InterruptedException" in texto_erro:
             # o statement_timeout interrompe o GEOS no meio de um ST_Intersection/ST_Union: chega como erro do GEOS, não como QueryCanceled
             msg = MSG_TEMPO.format(LIM["tempo_maximo_s"])
         elif "TopologyException" in texto_erro:
@@ -566,8 +577,9 @@ def consultar(consulta, limite=None):
     saida = {
         "colunas": nomes, "linhas": linhas, "n_linhas": len(linhas), "ha_mais_linhas": mais,
         "custo_estimado": round(custo), "tempo_ms": round((time.monotonic() - inicio) * 1000),
-        "proveniencia": [{k: _valor(v) for k, v in p.items() if v is not None and k != "versionada"} for p in prov],
-        "avisos": _avisos(texto, tabelas, versionadas) + ([f"Resultado cortado em {limite} linhas: agregue ou filtre."] if mais else []),
+        "proveniencia": [{k: _valor(v) for k, v in p.items()
+                          if v is not None and k != "versionada" and not (k == "data_importacao" and p["ultima_coleta"])} for p in prov],
+        "avisos": ajuste + _avisos(texto, tabelas, versionadas) + ([f"Resultado cortado em {limite} linhas: agregue ou filtre."] if mais else []),
         "sql": texto,
     }
     registrar("consultar", args, inicio, True, extra={"n_linhas": len(linhas), "custo": round(custo), "tabelas": tabelas})

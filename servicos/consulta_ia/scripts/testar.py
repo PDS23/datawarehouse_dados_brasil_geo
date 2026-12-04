@@ -56,6 +56,27 @@ def t_listar_fontes():
     return f"{len(r)} datasets, {tamanho} caracteres; DETER: {deter}"
 
 
+def t_rodada2():
+    """Achados da rodada 2 (03/12/2026): partição na proveniência, data de importação, limite ajustado, versão visível."""
+    r = c.consultar("SELECT count(*) AS n FROM tabular.sidra_valor")
+    assert [p["tabela"] for p in r["proveniencia"]] == ["tabular.sidra_valor"], r["proveniencia"]
+    prov = r["proveniencia"][0]
+    assert prov.get("fonte") and (prov.get("ultima_coleta") or prov.get("data_importacao")), prov
+    r = c.consultar("SELECT id_municipio FROM dim.municipios", 1000)
+    assert r["n_linhas"] == c.LIM["linhas_maximo"] and any("ajustado" in a for a in r["avisos"]), r["avisos"]
+    assert c.listar_fontes()["servidor"].endswith(c.VERSAO)
+    d = c.descrever_tabela("tabular.sidra_valor")["dataset"]
+    assert d.get("ultima_coleta") or d.get("data_importacao"), d
+    return f"proveniência = tabela-mãe ({prov}); limite 1000 -> 500 com aviso; servidor {c.VERSAO}"
+
+
+def t_estatisticas_em_dia():
+    """Toda tabela com estimativa de linhas: tabela pequena nunca analisada aparecia como "0 linhas" (dim.sidra_*, rodada 2)."""
+    sem = [t["tabela"] for t in c.listar_tabelas()["tabelas"] if t["tipo"] == "tabela" and "linhas_estimadas" not in t]
+    assert not sem, "sem ANALYZE: " + ", ".join(sem)
+    return "todas as tabelas com estimativa"
+
+
 def t_listar_fontes_filtro():
     r = c.listar_fontes(fonte="ibama")["datasets"]
     assert r and all("ibama" in d["tabela"] for d in r), r
@@ -227,6 +248,8 @@ def t_paralelo():
 def main():
     caso("listar_fontes (enxuto, cobertura real)", t_listar_fontes)
     caso("listar_fontes: filtro e detalhado", t_listar_fontes_filtro)
+    caso("rodada 2: partição, importação, limite, versão", t_rodada2)
+    caso("estatísticas em dia (nenhuma tabela sem estimativa)", t_estatisticas_em_dia)
     caso("listar_tabelas (sem o schema analises; views do GeoServer em lista)", t_listar_tabelas)
     caso("descrever_tabela oculta dado pessoal", t_descrever_pessoal)
     caso("permissões em dia com as colunas do banco", t_permissoes_em_dia)
@@ -242,7 +265,8 @@ def main():
         ("hash de CPF", "SELECT cpf_empregador_hash FROM tabular.mte_cadastro_empregadores", "permissão"),
         ("escrita", "DELETE FROM dim.estados", None),
         ("DDL", "CREATE TABLE vetorial.x (a int)", None),
-        ("dois comandos", "SELECT 1; DROP TABLE dim.estados", None),
+        ("dois comandos", "SELECT 1; DROP TABLE dim.estados", "um comando por chamada"),
+        ("dois SELECT", "SELECT 1; SELECT 2", "um comando por chamada"),
         ("fechar a subconsulta e emendar comando", "SELECT 1) AS _x; SET statement_timeout = 0; SELECT (1", None),
         ("schema analises", "SELECT count(*) FROM analises.desmatamento_imovel", None),
         ("ler arquivo do servidor", "SELECT pg_read_file('/etc/passwd')", None),
