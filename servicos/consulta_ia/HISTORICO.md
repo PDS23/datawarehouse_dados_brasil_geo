@@ -64,3 +64,6 @@
   código velho na memória; ver `avaliacao_ia.md`): proveniência sobe da partição para a tabela-mãe; `data_importacao` quando não há coleta;
   estimativa de linhas nula (não "0") em tabela nunca analisada, `ANALYZE` nas 9 que estavam assim e nas dimensões do SIDRA a cada carga;
   mensagens para vários comandos e para limite ajustado; versão do servidor em `listar_fontes` e em cada linha do registro. Testes: 39 de 39.
+- **2026-12-04 (tarde)** — rodada 3 da Gemini com o servidor reiniciado: tudo das rodadas 1 e 2 confirmado na 0.2.1. 0.2.2 com os três ajustes
+  finos que ela achou: sumário ignora blocos de código; filtro de `listar_fontes` pelo radical e sem acento; resumo de descrição corta só em
+  `. ` fora de parênteses. Testes: 40 de 40.

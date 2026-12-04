@@ -141,3 +141,22 @@ Os achados novos valiam também para a 0.2.0 e foram corrigidos na 0.2.1:
 
 Confirmado pela Gemini: resumo de geometria limpo, limite e corte de linhas, erros de parâmetro sem vazar tabela fora do acesso, DETER novo
 visível na hora, e 3 a 5 chamadas paralelas em 2 a 7 s de parede.
+
+### Rodada 3 (2026-12-04): a mesma Gemini, com o servidor reiniciado (0.2.1)
+
+Servidor conferido antes (`servidor: consulta-dw 0.2.1`). A Gemini refez as verificações das rodadas 1 e 2 e confirmou tudo:
+- proveniência do SIDRA consolidada e com data de importação; estimativas reais nas dimensões do SIDRA;
+- cobertura real em `listar_fontes`, que caiu de 858 para 305 linhas; `listar_tabelas` de 628 para 438; `descrever_tabela('vetorial.ibama_embargos')` cabe
+  inteiro na resposta;
+- leitura por seção; `versao_na_fonte` liberada; as mensagens de vários comandos e de limite ajustado;
+- 6 chamadas paralelas em 2 a 3 s.
+
+Três ajustes finos, corrigidos na 0.2.2:
+
+| Achado | Correção |
+|---|---|
+| sumário do LEIAME do PRODES com a "seção" `a partir de D:\data_warehouse\infra` (15 mil caracteres): um comentário `#` dentro de um bloco de código lido como título | blocos cercados por <code>```</code> são ignorados ao montar o sumário |
+| `listar_fontes(fonte='embargo')`, o exemplo da própria descrição, perdia ICMBio, SEMA-MT e Sisema-MG ("embarg**adas**") | filtro pelo radical e sem acento: 'embargo' acha as 5 bases de embargo (e as áreas desembargadas da SEMA-MT) |
+| resumo da descrição em `listar_tabelas` cortado em `;` no meio de parênteses | corta só no primeiro `. ` fora de parênteses |
+
+Parecer final da IA avaliadora sobre a 0.2.1: "redondinha, rápida e muito segura para uso real".

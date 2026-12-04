@@ -102,7 +102,7 @@ Outros clientes MCP usam o mesmo comando. O `-T` é obrigatório: sem ele o Dock
 docker compose -f infra/docker-compose.stack.yml -f infra/docker-compose.consulta_ia.yml run --rm -T --entrypoint python consulta_ia servicos/consulta_ia/scripts/testar.py
 ```
 
-O `scripts/testar.py` roda 39 testes (entre eles: cobertura real, permissões e estatísticas em dia com o banco, proveniência de tabela particionada e três chamadas paralelas sem fila), sem IA, e sai com código 1 se algum falhar:
+O `scripts/testar.py` roda 40 testes (entre eles: cobertura real, permissões e estatísticas em dia com o banco, proveniência de tabela particionada e três chamadas paralelas sem fila), sem IA, e sai com código 1 se algum falhar:
 - **as ferramentas**;
 - **os ataques que precisam ser barrados:**
   - coluna pessoal, `SELECT *` em tabela com dado pessoal, hash de CPF;

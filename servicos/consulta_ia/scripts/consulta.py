@@ -15,6 +15,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import uuid
 from pathlib import Path
 
@@ -22,7 +23,7 @@ import psycopg
 import yaml
 from psycopg import sql
 
-VERSAO = "0.2.1"   # vai no serverInfo do MCP, em listar_fontes e em cada linha do registro: diz qual código respondeu
+VERSAO = "0.2.2"   # vai no serverInfo do MCP, em listar_fontes e em cada linha do registro: diz qual código respondeu
 RAIZ = Path(__file__).resolve().parents[3]
 PASTA = RAIZ / "servicos" / "consulta_ia"
 CFG = yaml.safe_load((PASTA / "config.yaml").read_text(encoding="utf-8"))
@@ -184,6 +185,28 @@ def _coberturas():
     return _cache("coberturas", 300, calcular)
 
 
+def _sem_acento(texto):
+    return unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode().lower()
+
+
+def _radical(termo):
+    """Filtro de listar_fontes por radical, sem acento: 'embargo' acha 'embargadas' (SEMA-MT, ICMBio, Sisema-MG), 'área' acha 'areas'.
+    Rodada 3 (04/12/2026): com o exemplo da própria descrição ('embargo'), a IA perdia 3 das 5 bases de embargo."""
+    t = _sem_acento(termo).strip()
+    return re.sub(r"(oes|aes|os|as|es|o|a|e|s)$", "", t) if len(t) > 4 else t
+
+
+def _primeira_frase(texto, maximo=200):
+    """Primeira frase de uma descrição: corta no primeiro '. ' fora de parênteses (antes cortava também em ';' e partia parênteses)."""
+    nivel = 0
+    for i, ch in enumerate(texto):
+        nivel += (ch == "(") - (ch == ")")
+        if ch == "." and nivel <= 0 and (i + 1 == len(texto) or texto[i + 1].isspace()):
+            texto = texto[: i + 1]
+            break
+    return texto if len(texto) <= maximo else texto[:maximo].rsplit(" ", 1)[0] + "…"
+
+
 CAMPOS_ENXUTOS = ("tabela", "dataset", "fonte", "ano_referencia", "ultima_coleta", "cobertura", "linhas_estimadas_todas_versoes")
 
 
@@ -208,10 +231,10 @@ def listar_fontes(fonte=None, detalhado=False):
         cfg_ret = _retencao_cfg()
         padrao = {"dias_guardando_versoes_substituidas": cfg_ret.get("dias_substituidas_padrao"),
                   "dias_guardando_registros_retirados": cfg_ret.get("dias_removidas_padrao")}
-        termo = (fonte or "").strip().lower()
+        termo = _radical(fonte)
         datasets, rasters = [], {}
         for l in linhas:
-            if termo and not any(termo in str(l.get(k) or "").lower() for k in ("tabela", "fonte", "fonte_nome", "dataset")):
+            if termo and not any(termo in _sem_acento(l.get(k)) for k in ("tabela", "fonte", "fonte_nome", "dataset")):
                 continue
             if l["tipo"] == "raster":
                 anos = rasters.setdefault(l["dataset"], set())
@@ -269,8 +292,7 @@ def listar_tabelas(schema=None, incluir_views_geoserver=False):
             continue
         item = {k: _valor(v) for k, v in l.items() if v is not None and v is not False}
         if item.get("descricao"):  # na listagem, só a primeira frase; a descrição inteira está em descrever_tabela
-            frase = re.split(r"(?<=[.;])\s", item["descricao"], maxsplit=1)[0]
-            item["descricao"] = frase if len(frase) <= 200 else frase[:200].rsplit(" ", 1)[0] + "…"
+            item["descricao"] = _primeira_frase(item["descricao"])
         tabelas.append(item)
     saida = {"tabelas": tabelas}
     if views_geo:
@@ -386,7 +408,10 @@ def _documentos():
 
 def _secoes(texto):
     """Seções de um markdown: (título, nível, início, fim). O texto antes do primeiro título é a seção "(início)"."""
-    marcas = [(m.group(2).strip(), len(m.group(1)), m.start()) for m in re.finditer(r"^(#{1,4})\s+(.+)$", texto, re.M)]
+    # Bloco de código cercado (```) não tem título: "# a partir de D:\..." num bloco powershell virava um H1 que engolia o resto do
+    # documento (rodada 3, 04/12/2026). Os blocos são trocados por espaços do mesmo tamanho antes de procurar os títulos.
+    sem_codigo = re.sub(r"^```.*?^```[^\n]*$", lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto, flags=re.M | re.S)
+    marcas = [(m.group(2).strip(), len(m.group(1)), m.start()) for m in re.finditer(r"^(#{1,4})\s+(.+)$", sem_codigo, re.M)]
     secoes = []
     if not marcas or marcas[0][2] > 0:
         secoes.append(("(início)", 0, 0, marcas[0][2] if marcas else len(texto)))

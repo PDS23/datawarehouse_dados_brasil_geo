@@ -70,6 +70,20 @@ def t_rodada2():
     return f"proveniência = tabela-mãe ({prov}); limite 1000 -> 500 com aviso; servidor {c.VERSAO}"
 
 
+def t_rodada3():
+    """Achados da rodada 3 (04/12/2026): filtro por radical, sumário sem blocos de código, resumo sem partir parênteses."""
+    tabelas = {d["tabela"] for d in c.listar_fontes(fonte="embargo")["datasets"]}
+    esperadas = {"vetorial.ibama_embargos", "vetorial.icmbio_areas_embargadas", "vetorial.sema_mt_areas_embargadas",
+                 "vetorial.sisema_mg_areas_embargadas", "vetorial.idaf_es_areas_embargadas"}
+    assert esperadas <= tabelas, esperadas - tabelas
+    sumario = c.ler_documentacao("prodes/desmatamento")["sumario"]
+    assert not any("a partir de" in x["secao"] for x in sumario), [x["secao"] for x in sumario]
+    partidas = [t["tabela"] for t in c.listar_tabelas()["tabelas"]
+                if t.get("descricao") and t["descricao"].count("(") != t["descricao"].count(")") and not t["descricao"].endswith("…")]
+    assert not partidas, partidas
+    return f"'embargo' acha {len(tabelas)} tabelas; sumário do PRODES com {len(sumario)} seções; nenhum parêntese partido"
+
+
 def t_estatisticas_em_dia():
     """Toda tabela com estimativa de linhas: tabela pequena nunca analisada aparecia como "0 linhas" (dim.sidra_*, rodada 2)."""
     sem = [t["tabela"] for t in c.listar_tabelas()["tabelas"] if t["tipo"] == "tabela" and "linhas_estimadas" not in t]
@@ -250,6 +264,7 @@ def main():
     caso("listar_fontes: filtro e detalhado", t_listar_fontes_filtro)
     caso("rodada 2: partição, importação, limite, versão", t_rodada2)
     caso("estatísticas em dia (nenhuma tabela sem estimativa)", t_estatisticas_em_dia)
+    caso("rodada 3: radical, sumário, resumo", t_rodada3)
     caso("listar_tabelas (sem o schema analises; views do GeoServer em lista)", t_listar_tabelas)
     caso("descrever_tabela oculta dado pessoal", t_descrever_pessoal)
     caso("permissões em dia com as colunas do banco", t_permissoes_em_dia)

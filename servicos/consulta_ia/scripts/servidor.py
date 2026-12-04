@@ -43,7 +43,7 @@ def _chamar(funcao, *args):
 def listar_fontes(fonte: str | None = None, detalhado: bool = False) -> dict:
     """Lista os datasets do banco: tabela, órgão de origem, última coleta, cobertura territorial (UFs/biomas que a tabela realmente tem)
     e tamanho. Comece por aqui para saber o que existe e quão atual está.
-    fonte (opcional): filtra por órgão, tabela ou nome (ex.: 'IBAMA', 'deter', 'embargo').
+    fonte (opcional): filtra por órgão, tabela ou nome, pelo radical e sem acento (ex.: 'IBAMA', 'deter', 'embargo' acha também 'embargadas').
     detalhado (opcional): true acrescenta licença, URL da fonte, observações, primeira coleta e retenção de cada tabela."""
     return _chamar(consulta.listar_fontes, fonte, detalhado)
 
