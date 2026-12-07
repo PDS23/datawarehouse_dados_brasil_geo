@@ -10,10 +10,15 @@ Tudo roda em Docker.
 - **Menor privilégio:** papéis separados para carga, leitura e consulta por IA; dado pessoal nunca é exposto.
 - **Consulta por IA (MCP):** qualquer IA compatível descobre as fontes, lê a documentação, escreve o SQL e responde com fonte e data da coleta.
 
-![Esquema do banco](infra/diagrama/modelo_banco.svg)
+```mermaid
+flowchart LR
+    F["Fontes oficiais<br/>SICAR · INPE · IBGE · IBAMA · MapBiomas ..."] -->|pipelines Python| B[("PostgreSQL + PostGIS<br/>vetorial · tabular · dim · catalogo")]
+    B --> G["GeoServer<br/>WFS · WMS · WCS"]
+    B --> M["Servidor MCP<br/>consulta por IA"]
+    B --> Q["QGIS · SQL · Python"]
+```
 
-O esquema acima é gerado do catálogo do PostgreSQL; a versão interativa, com a descrição de cada coluna, é
-[`infra/diagrama/modelo_banco_pagina.html`](infra/diagrama/modelo_banco_pagina.html).
+O esquema completo do banco, gerado do catálogo do PostgreSQL, está em [`infra/diagrama/modelo_banco.svg`](infra/diagrama/modelo_banco.svg).
 
 ## Consulta por IA (servidor MCP)
 
