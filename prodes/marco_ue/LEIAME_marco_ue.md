@@ -7,7 +7,7 @@ nativa **até 31/12/2020**, a data de corte. **6.988.589 polígonos** nos 6 biom
 
 ```
 prodes/marco_ue/
-├── LEIAME_marco_ue.md · HISTORICO.md
+├── LEIAME_marco_ue.md
 ├── config.yaml                          catálogo do TerraBrasilis, arquivo e camadas de cada bioma, limites de sanidade
 ├── sql/01_tabela.sql                    a tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/marco_ue.py                  descobre a edição mais recente de cada bioma, baixa (retomável) e reconcilia

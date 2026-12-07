@@ -7,7 +7,7 @@ Edição carregada: a **2ª atualização (2022)**, **2.081 áreas** em 7 arquiv
 
 ```
 mma/areas_prioritarias/
-├── LEIAME_areas_prioritarias.md · HISTORICO.md
+├── LEIAME_areas_prioritarias.md
 ├── config.yaml                          CKAN, mapa de campos de cada shapefile, limites de sanidade
 ├── sql/01_tabela.sql                    tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/areas_prioritarias.py        lê o CKAN, baixa os 7 zips e reconcilia (usa dwlib/espelho.py)

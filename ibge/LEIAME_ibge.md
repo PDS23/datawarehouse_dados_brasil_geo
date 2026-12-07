@@ -5,10 +5,10 @@ contribui com **várias camadas temáticas independentes**, cada uma na sua
 própria subpasta, todas seguindo o mesmo padrão interno
 (`bruto/processado`).
 
-> **Atualizado em 2026-10-20.** O texto abaixo vem do notebook (2026-10-13). Hoje, neste repositório, as fontes do IBGE com
-> pipeline completo (padrão de ARQUITETURA.md) são **`municipios/`** (malha municipal e estadual versionada), **`PAM/`**
-> (SIDRA 5457) e **`censo_agropecuario/`** (SIDRA 6956, edição 2017). As camadas de geologia, geomorfologia, pedologia,
-> vegetação e clima ainda não têm pasta aqui (só existiam como download no notebook; importar só sob demanda).
+> **Estado:** as fontes do IBGE com pipeline completo (padrão de ARQUITETURA.md) são **`municipios/`** (malha municipal e estadual
+> versionada), **`PAM/`** (SIDRA 5457), **`censo_agropecuario/`** (SIDRA 6956, edição 2017), **`sidra/`** (camada genérica),
+> **`territorios_quilombolas/`** e o BDiA (**`geologia/`**, **`geomorfologia/`**, **`pedologia/`** e **`vegetacao/`**). O clima ainda não
+> tem pasta (importar só sob demanda).
 
 ## Organização
 

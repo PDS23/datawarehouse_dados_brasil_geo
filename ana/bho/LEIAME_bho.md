@@ -15,7 +15,7 @@ Mesma mecânica das outras fontes vivas (regras em `scripts_comuns/dwlib/espelho
 
 ```
 ana/bho/
-├── LEIAME_bho.md · HISTORICO.md
+├── LEIAME_bho.md
 ├── config.yaml                          registro do catálogo, camadas, colunas e tipos, limites de sanidade
 ├── sql/01_tabelas.sql                   as 4 tabelas, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/bho.py                       lê o catálogo da ANA, baixa o GeoPackage de cada camada e reconcilia (usa dwlib/espelho.py)
@@ -32,7 +32,7 @@ confere os campos, o tamanho do arquivo e o número mínimo de feições, e **ab
 
 ## Escolhas de volume (o que NÃO foi carregado)
 
-- **A BHO 2017, que o ROADMAP citava, está marcada pela ANA como "Desatualizada"**; as versões atuais são a **BHO multiescalas 6** (mais de 40 GB: só as áreas de contribuição têm 20 GB) e a **BHO 250**
+- **A BHO 2017 está marcada pela ANA como "Desatualizada"**; as versões atuais são a **BHO multiescalas 6** (mais de 40 GB: só as áreas de contribuição têm 20 GB) e a **BHO 250**
   (1:250.000, a carregada aqui). Escolhemos a 1:250.000, na mesma escala do BDiA do IBGE e do resto do banco.
 - Da BHO 250 **não foram carregadas** as **áreas de contribuição** (1,6 milhão de polígonos, 3,7 GB) nem os **pontos de drenagem** (1,6 milhão de pontos, 284 MB): se uma análise precisar da ottobacia de
   cada trecho, carrega-se sob demanda (mesmo pipeline, nova camada no `config.yaml`). A base completa (`bho_250k_v_02_03.gpkg`, 5,9 GB) também não é carregada.

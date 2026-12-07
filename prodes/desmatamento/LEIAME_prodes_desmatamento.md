@@ -74,10 +74,10 @@ Comparação com a produção (por bioma + `uuid`; `main_class` sem diferenciar 
 - `main_class` vem em minúsculas (`desmatamento`) em parte das feições da edição nova da Amazônia: filtre com `lower()`.
 - 7 geometrias inválidas na camada não-floresta da Amazônia (mantidas como entregues; use `ST_MakeValid` na análise); 1 feição da
   Mata Atlântica sem estado casável (`id_estado` NULL).
-- **Troca feita em 2026-10-21** (depois do backup `20261021-141807-antes-troca-prodes`, no D: e no Drive): o espelho assumiu
+- **Troca feita em 2026-10-21** (depois do backup `20261021-141807-antes-troca-prodes`, e guardado): o espelho assumiu
   `vetorial.prodes_desmatamento` (`sql/03_troca.sql`); a ponte `resultados.prodes_municipio` foi refeita só com polígonos vigentes
   (7.084.906 pares, 6.936.952 polígonos; 11 vigentes sem município: as 2 anômalas da Amazônia e 9 já conhecidos); a view
-  `vetorial.v_prodes_municipio` mostra só os vigentes e a camada do GeoServer foi republicada. Guardadas até o usuário aprovar
+  `vetorial.v_prodes_municipio` mostra só os vigentes e a camada do GeoServer foi republicada. Guardadas até a retirada ser aprovada
   apagar: `vetorial.prodes_desmatamento_carga_manual_antiga` (6.880.431 linhas, com `state` truncado) e
   `resultados.prodes_municipio_carga_manual_antiga` (7.027.719 pares). O schema de testes `prodes_teste` também aguarda aprovação.
 

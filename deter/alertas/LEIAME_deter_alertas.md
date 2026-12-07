@@ -13,11 +13,11 @@ insere a nova; alerta que o servidor deixou de publicar tem a versão **fechada*
 
 ```
 deter/alertas/
-├── LEIAME_deter_alertas.md · HISTORICO.md
+├── LEIAME_deter_alertas.md
 ├── config.yaml                       servidor, camada de cada bioma, paralelismo, tolerâncias
 ├── sql/01_tabela.sql                 tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/deter_alertas.py          baixa as duas camadas e reconcilia (usa dwlib/espelho.py)
-└── bruto/<bioma>/deter_AAAA-MM.zip   SHAPE-ZIP de cada mês de publicação, como veio (fora do git e do Drive)
+└── bruto/<bioma>/deter_AAAA-MM.zip   SHAPE-ZIP de cada mês de publicação, como veio (fora do git)
 ```
 
 ```powershell

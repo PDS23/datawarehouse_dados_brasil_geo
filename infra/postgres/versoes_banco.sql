@@ -1,4 +1,4 @@
--- Versao por fonte e versao do banco (ROADMAP item 19, itens 1 a 4). Idempotente. Rodar como postgres:
+-- Versao por fonte e versao do banco. Idempotente. Rodar como postgres:
 --   .\infra\scripts\dw.ps1 psql -Arquivo infra\postgres\versoes_banco.sql
 --
 -- Ideia: cada fonte (dataset = schema.tabela) tem a SUA versao; a versao do banco e o conjunto das versoes das fontes naquele momento.

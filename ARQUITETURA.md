@@ -1,12 +1,7 @@
 # Arquitetura — Data Warehouse GIS Brasil
 
-Este é o documento de **padrões/convenções** do projeto — a "constituição"
-que toda tabela, schema e pasta nova deveria seguir. Diferente do
-[ROADMAP.md](ROADMAP.md), que muda toda hora (status, próximos passos),
-este documento só muda quando uma convenção em si é revista.
-
-Decidido em 2026-09-27, depois de rodar o primeiro dataset real
-(PRODES) ponta a ponta no PostGIS.
+Este é o documento de **padrões e convenções** do projeto: o que toda tabela,
+schema e pasta nova deve seguir. Ele só muda quando uma convenção em si é revista.
 
 ## Schemas do PostGIS
 
@@ -64,43 +59,15 @@ código oficial (ex.: `dim.fontes`) usa `smallserial`.
 | `dim.estados` | `id_estado` = `cd_uf` IBGE (SP = 35, RS = 43, AC = 12) | `id_municipio / 100000` = `id_estado` |
 | `dim.biomas` | `id_bioma` = `codigo_bioma` IBGE (1 Amazônia, 2 Caatinga, 3 Cerrado, 4 Mata Atlântica, 5 Pampa, 6 Pantanal, 7 Ilhas Oceânicas) | já é ordem alfabética; 7 foi acrescentado por nós |
 
-Mapeamento antigo → novo (para o `UPDATE ... CASE` da migração):
-
-- `id_estado`: 1→43, 2→35, 3→32, 4→33, 5→41, 6→42, 7→31, 8→23, 9→52,
-  10→24, 11→21, 12→53, 13→22, 14→50, 15→51, 16→27, 17→12, 18→28, 19→13,
-  20→25, 21→26, 22→11, 23→16, 24→17, 25→29, 26→14, 27→15.
-- `id_bioma`: 1→1, 2→4, 3→3, 4→6, 5→7, 6→2, 7→5.
-
-**Quando: na migração notebook → desktop, não antes.** Mudar o valor de uma
-chave reescreve `vetorial.prodes_desmatamento` (6,88 mi de linhas, 16 GB) e
-`vetorial.sicar_imoveis` (8,36 mi), e cada `UPDATE` mexe em todos os índices
-(foi o que deixou o retrofit de `id_estado` lento). Na migração as tabelas
-serão reescritas de qualquer jeito, e dá pra aplicar o mapeamento **entre a
-carga dos dados e a criação dos índices/chaves** (ver
-[infra/MIGRACAO_DESKTOP.md](infra/MIGRACAO_DESKTOP.md)), onde o `UPDATE` é
-barato. Custo aceito: até lá, a numeração antiga continua valendo, e
-filtros/projetos salvos que usem `id_estado`/`id_bioma` precisam ser
-trocados depois. Quem filtra por `sigla_uf`/`nome_uf` (via `dim.estados`)
-não é afetado.
-
-✅ **Aplicado em 2026-10-06, no banco do desktop** (script
-[infra/migracao/renumerar_chaves.sql](infra/migracao/renumerar_chaves.sql),
-entre as seções `data` e `post-data` do `pg_restore`). Com os dados reais:
-`UPDATE` de `prodes_desmatamento` ~2 min e de `sicar_imoveis` ~1 min 40 s, 7 min
-21 s no total (a maior parte foi a tabela de conferências, sem índices). As 8
-conferências deram 0; as contagens por estado e bioma (89 grupos), com o
-mapeamento aplicado ao "antes", ficaram idênticas ao "depois"; o NULL do PRODES
-continuou NULL; AC = 12 tem 77.999 polígonos (a referência do Acre). **O banco
-do notebook continua com a numeração antiga** até o corte: qualquer consulta
-salva com `id_estado`/`id_bioma` fixo vale para um banco e não para o outro.
+O código oficial vale também para filtros e consultas salvas: `id_estado = 12` é o Acre e `id_bioma = 1` é a Amazônia, em qualquer instalação.
 
 **Regra pra scripts:** nunca gravar `id_estado`/`id_bioma` fixo; buscar por
 sigla/código na dimensão (`SELECT id_estado FROM dim.estados WHERE
 sigla_uf='AC'`), como já fazem `atualizar_imoveis_sicar.py` e
-`construir_ponte_municipio.sql`. Assim a renumeração não quebra nada.
+`construir_ponte_municipio.sql`. Assim o script não depende da numeração.
 
 **Por que `id_fonte` (dimensão) e não uma coluna `fonte` (texto solto)**:
-mesma lógica do `dim_cultura` que já discutimos — fonte é uma categoria que
+mesma lógica de qualquer categoria que se repete (cultura, classe): fonte é uma categoria que
 se repete (INPE, IBGE, CPRM...) e cresce devagar. Uma dimensão evita nome de
 fonte escrito de formas diferentes em tabelas diferentes (`"INPE"` vs
 `"Inpe"` vs `"I.N.P.E."`), e permite guardar mais informação da fonte (URL,
@@ -202,17 +169,15 @@ CREATE TABLE catalogo.datasets (
 
 ## Estrutura padrão de uma fonte (REGRA TRAVADA, 2026-10-20)
 
-O repositório é também um case de portfólio e será lido por pessoas: **toda fonte tem a mesma estrutura**, e ela cresce
-sempre do mesmo jeito. Quem entende uma fonte entende todas. Antes de criar uma fonte nova, copie este padrão; não invente.
+**Toda fonte tem a mesma estrutura**, e ela cresce sempre do mesmo jeito. Quem entende uma fonte entende todas. Antes de criar uma fonte nova, copie este padrão; não invente.
 
 ```
 <orgao>/<fonte>/                  ex.: sicar/imoveis, incra/assentamentos, ibge/PAM, prodes/desmatamento
 ├── LEIAME_<fonte>.md             o que é, origem, tabela(s), método, como rodar, limites conhecidos
-├── HISTORICO.md                  (quando houver) métodos anteriores e mudanças de método, em ordem cronológica
 ├── config.yaml                   URL, parâmetros e tolerâncias (nada fixo no código)
 ├── sql/                          NN_*.sql numerados na ordem de execução
 ├── scripts/                      pipeline(s) da fonte, nomeados pelo que fazem
-├── bruto/                        dado baixado como veio, logs (fora do git e do Drive)
+├── bruto/                        dado baixado como veio, logs (fora do git)
 └── processado/                   só para fontes que ficam em arquivo (raster); vetor vai para o PostGIS
 ```
 
@@ -226,23 +191,18 @@ Regras:
    - Fonte **por edição** (releases datados; ex.: PRODES, PAM, Censo Agro, malha municipal): o ano ou a edição é uma
      coluna na tabela e um parâmetro do pipeline (`--ano`, `--edicao`); o LEIAME tem a tabela "edições carregadas".
      Arquivos do `bruto/` podem levar o ano no nome.
-3. **Histórico**: um único `HISTORICO.md` por fonte, nunca uma pasta com um arquivo por episódio.
+3. **Métodos anteriores e mudanças de método** ficam registrados no próprio LEIAME da fonte, nunca em uma pasta com um arquivo por episódio.
 4. **Fonte com vários temas independentes** (caso de `ibge/`) tem um nível de órgão e uma pasta por tema, cada uma com o
    esqueleto acima.
-5. **Análises derivadas** (cruzamentos entre fontes, ex.: desmatamento por imóvel) e **projetos de cliente** (`projetos/`)
-   ficam fora da pasta de qualquer fonte; as análises seguem o mesmo esqueleto internamente.
+5. **Análises derivadas** (cruzamentos entre fontes, ex.: desmatamento por imóvel) ficam fora da pasta de qualquer fonte e seguem o
+   mesmo esqueleto internamente.
 6. **Código compartilhado** fica em `scripts_comuns/dwlib`; configuração de infraestrutura em `infra/`.
-
-Alinhado ao padrão em 2026-10-20: `sicar/imoveis`, `ibge/censo_agropecuario` (era `censo_agro_2017`), `prodes/desmatamento`
-(cruzamentos movidos para `analises/desmatamento_imovel` e `analises/ponte_prodes_municipio`). Os LEIAMEs de
-`prodes/desmatamento`, `elevacao/topodata`, `mapbiomas/uso_do_solo` e `ibge/` foram **restaurados de textos do notebook**
-(3 semanas atrás) e levam aviso no topo; o repositório do D: é o original e o espelho do Drive segue o D:, nunca o contrário.
 
 **Lacunas conhecidas** (fontes que ainda não cumprem o padrão por falta de pipeline reexecutável): `prodes/desmatamento`
 (só o download é script; falta `config.yaml`, `sql/` e carga), `elevacao/topodata` e `mapbiomas/uso_do_solo` (processamento
 feito por comandos soltos documentados no LEIAME; falta script). Os rasters ficam onde estão: GeoServer e
 `catalogo.datasets` apontam para esses caminhos. Em `ibge/`, `municipios/` e `PAM/` ainda têm sobras fora do padrão
-(sem sobras: `PAM/mate` foi para `projetos/mate_rs/` em 2026-10-20 e voltou como teste de regressão em `ibge/PAM/scripts/` em 2026-11-13).
+(o teste de regressão do PAM fica em `ibge/PAM/scripts/`).
 
 **Decisão explícita**: a raiz do repositório é organizada **por fonte**,
 não por tipo de dado (`vetorial/`, `raster/` como pastas físicas) — essa
@@ -272,7 +232,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   ser recalculado quando ela mudar, e as **views `v_*_vigente`** mostram só o que ainda vale.
 - **Retenção:** versões fechadas de registros que a origem retirou e não voltaram são apagadas, com os resultados dependentes,
   depois de um prazo (padrão 365 dias; `infra/retencao.yaml`) pela rotina `infra/scripts/limpar_versoes_fechadas.py`. Só relata
-  sem `--apagar`; o agendamento é decisão do usuário. O prazo é também a janela em que uma retirada pode ser revertida por reabertura.
+  sem `--apagar`; o agendamento é opcional. O prazo é também a janela em que uma retirada pode ser revertida por reabertura.
 
 ## Pegadinhas / lições aprendidas (pra não repetir)
 
@@ -458,12 +418,12 @@ incluído. Primeira dimensão criada **antes** da tabela que vai usá-la
 A partir daqui, **todo dataset novo já nasce seguindo esse padrão** (schema
 certo, `id_fonte` desde a criação, registro em `catalogo.datasets` assim que
 importado) — não é mais um retrofit, é o processo normal de adicionar dado
-novo. Ver [ROADMAP.md](ROADMAP.md) pra status/próximos datasets.
+novo.
 
 ## Serviços (`servicos/`)
 
-O que **usa** o banco, em vez de alimentá-lo, fica em `servicos/<serviço>/`, com a mesma estrutura das fontes (LEIAME, HISTORICO, `config.yaml`,
-`sql/`, `scripts/`). Primeiro serviço (2026-11-19): `servicos/consulta_ia/`, o servidor MCP de consulta por IA.
+O que **usa** o banco, em vez de alimentá-lo, fica em `servicos/<serviço>/`, com a mesma estrutura das fontes (LEIAME, `config.yaml`,
+`sql/`, `scripts/`). Primeiro serviço: `servicos/consulta_ia/`, o servidor MCP de consulta por IA.
 
 Regras que valem para qualquer serviço:
 - **Papel próprio no banco, com o mínimo necessário.** O `consulta_ia` só faz `SELECT`, coluna a coluna, sem as colunas de `colunas_pessoais`.

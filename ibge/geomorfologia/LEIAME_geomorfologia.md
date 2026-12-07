@@ -7,7 +7,7 @@ insere a nova; a que a edição nova não traz tem a versão **fechada** (nada �
 
 ```
 ibge/geomorfologia/
-├── LEIAME_geomorfologia.md · HISTORICO.md
+├── LEIAME_geomorfologia.md
 ├── config.yaml                          URL, colunas e tipos, limites de sanidade
 ├── sql/01_tabela.sql                    tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/geomorfologia.py                   chama scripts_comuns/dwlib/bdia.py (a mecânica é comum aos 4 temas do BDiA)

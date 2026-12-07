@@ -10,7 +10,7 @@ apagado). Um empregador que saiu e volta idêntico tem a versão reaberta.
 
 ```
 mte/cadastro_empregadores/
-├── LEIAME_cadastro_empregadores.md · HISTORICO.md
+├── LEIAME_cadastro_empregadores.md
 ├── config.yaml                          URL do CSV, cabeçalho esperado, limites de sanidade
 ├── sql/01_tabela.sql                    fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/cadastro_empregadores.py     baixa o CSV e reconcilia (usa dwlib/espelho.py e dwlib/documento.py)
@@ -36,7 +36,7 @@ Hoje 15 CPFs da lista também têm embargo no IBAMA e 2 na SEMA-MT; 3 CNPJs apar
   com ordinal só nos idênticos (2 hoje); `id_arquivo` não entra na comparação.
 - **`inclusao_cadastro` pode ser uma lista de datas e períodos** (reinclusões); guardamos o texto e derivamos `inclusao_cadastro_data` (a última data). A mesma lógica vale para a decisão administrativa.
 - Os 508 documentos passam no dígito verificador (CPFs e CNPJs; `doc_valido`).
-- **Fora desta tabela:** o cadastro de empregadores em ajustamento de conduta (TAC) citado na mesma página não tem link de dados que se encontre por script; fica registrado como pendência no ROADMAP.
+- **Fora desta tabela:** o cadastro de empregadores em ajustamento de conduta (TAC) citado na mesma página não tem link de dados que se encontre por script.
 - É a lista **da edição vigente**: não use para "já esteve na lista" (a retenção apaga as versões fechadas depois de 30 dias e o MTE retira os nomes após 2 anos).
 
 ## Licença

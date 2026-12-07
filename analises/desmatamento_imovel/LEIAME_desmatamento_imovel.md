@@ -10,7 +10,7 @@ Para cada imóvel **vigente** do SICAR (`vigente_ate IS NULL`, com geometria):
 
 1. Cruza a geometria do imóvel **direto** com todos os polígonos de `vetorial.prodes_desmatamento` que o tocam
    (índice espacial, `ST_Intersects`). **Não** pré-filtra pela ponte `resultados.prodes_municipio`: o município do imóvel é
-   atributo do CAR e o da ponte é geométrico; quando divergem (~1,7%), o pré-filtro perde polígonos (medido no MDA:
+   atributo do CAR e o da ponte é geométrico; quando divergem (~1,7%), o pré-filtro perde polígonos (medido em 186 municípios de SP e MG:
    106 de 30.039 imóveis, 0,35%).
 2. Geometrias inválidas (do imóvel ou do PRODES) são corrigidas na hora com `ST_MakeValid`; nada é gravado corrigido.
 3. Soma a **área geodésica** da interseção (`ST_Area(ST_Intersection(...)::geography)`, em m², convertida para ha) por
@@ -58,8 +58,6 @@ Imóveis com `geom_anomala` (geom NULL) ficam de fora, como já ficavam os sem g
 - **Acre:** 57.292 imóveis vigentes processados, 115.764 linhas, 36.103 imóveis com desmatamento, 1.079.830 ha; 1,6 min.
 - O piloto antigo do Acre (feito em 01/10, antes da ponte existir) batia com este método **linha a linha** (soma idêntica de
   1.078.473,5 ha sobre as mesmas versões de imóveis). Só ficou defasado pela atualização do SICAR de 16/10.
-- Dados do MDA (186 municípios SP/MG) foram apagados do banco em 20/10/2026 a pedido do usuário; a entrega está nos xlsx
-  em `projetos/mda/`, com a ressalva do pré-filtro pela ponte em `projetos/mda/LEIAME_proxima_rodada.md`.
 
 ## Limitações
 

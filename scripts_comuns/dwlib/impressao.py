@@ -1,4 +1,4 @@
-"""Leitura LEVE do estado de uma camada WFS, para decidir se vale baixar (ROADMAP, agenda das fontes novas).
+"""Leitura LEVE do estado de uma camada WFS, para decidir se vale baixar.
 
 Regra (decidida em 2026-12-01): antes de baixar uma fonte, o pipeline le o estado atual da fonte e o estado do banco; se forem iguais, nao baixa nada e segue para a proxima.
 O estado da fonte e uma IMPRESSAO: numero de feicoes + md5 dos atributos (sem geometria, so alguns campos, ordenados por uma chave). Fica gravada em catalogo.coletas.edicao

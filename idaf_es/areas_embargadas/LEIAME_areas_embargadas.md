@@ -6,7 +6,7 @@ do Espírito Santo (IDAF), publicada na IDE do ES (`ide.geobases.es.gov.br`, WFS
 
 ```
 idaf_es/areas_embargadas/
-├── LEIAME_areas_embargadas.md · HISTORICO.md
+├── LEIAME_areas_embargadas.md
 ├── config.yaml                          endereço do WFS, camada, filtro de embargo, caixa do ES, limites de sanidade
 ├── sql/01_tabela.sql                    a tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/areas_embargadas.py          lê o estado da fonte, baixa o recorte em páginas e reconcilia (usa dwlib/espelho.py)

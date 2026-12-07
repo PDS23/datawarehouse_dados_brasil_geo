@@ -20,7 +20,7 @@ Este pipeline **substitui** o recorte antigo do Semiárido (`incra/bruto/assenta
 O servidor do INCRA **falha de forma persistente para a camada do Pará** (`assentamentos_pa`: "msPostGISLayerGetItems():
 Query error", 100% das tentativas em 2026-10-15; as outras 26 UFs respondem em ~1 s). O erro é do servidor deles.
 O Pará (1.082 polígonos) foi carregado pelo **shapefile do Acervo Fundiário** (`certificacao.incra.gov.br/csv_shp/export_shp.py`,
-formulário `selectshp=assent`, `selectuf=PA`), baixado à mão pelo usuário em 2026-10-15:
+formulário `selectshp=assent`, `selectuf=PA`), baixado manualmente em 2026-10-15:
 
 ```powershell
 ... run --rm etl incra/assentamentos/scripts/assentamentos.py --zip PA=incra/assentamentos/bruto/export_shp/assentamento_pa.zip

@@ -1,7 +1,7 @@
 """Gera o diagrama do banco (entidade-relacionamento) a partir do catalogo do PostgreSQL: nunca desatualiza, e so refaz.
 
 Saidas em infra/diagrama/:
-  modelo_banco.svg              imagem do esquema (tabelas, colunas principais, chaves estrangeiras), para README/portfolio
+  modelo_banco.svg              imagem do esquema (tabelas, colunas principais, chaves estrangeiras), para o README
   modelo_banco_pagina.html      pagina interativa (clique numa tabela para ver todas as colunas), a mesma do artefato publicado
   modelo_banco.json             os dados lidos do catalogo (tabelas, colunas, contagens, chaves)
 

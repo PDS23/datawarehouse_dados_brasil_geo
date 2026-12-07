@@ -2,7 +2,7 @@
 # Fonte: catalogo de metadados da ANA (GeoNetwork do SNIRH). O registro 0f57c8a0-6a0f-4283-8ce3-114ba904b9fe traz os arquivos GeoPackage por camada, em links diretos (sem login). A versao
 # vem do nome do arquivo da "Base de Dados Completa" (ex.: bho_250k_v_02_03.gpkg). E uma edicao ESTATICA (dez/2023): o espelho versionado detecta uma edicao nova.
 # Escolha de volume: a BHO tem tambem as areas de contribuicao (1,6 milhao de poligonos, 3,7 GB) e os pontos de drenagem (1,6 milhao): NAO carregados (sob demanda).
-# A BHO 2017 (que o ROADMAP citava) esta marcada pela ANA como "Desatualizada"; a BHO multiescalas 6 tem mais de 40 GB (so as areas, 20 GB).
+# A BHO 2017 esta marcada pela ANA como "Desatualizada"; a BHO multiescalas 6 tem mais de 40 GB (so as areas, 20 GB).
 fonte: ANA                         # nome exato em dim.fontes
 uuid_registro: "0f57c8a0-6a0f-4283-8ce3-114ba904b9fe"
 url_busca: "https://metadados.snirh.gov.br/geonetwork/srv/eng/q"

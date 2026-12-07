@@ -17,6 +17,6 @@ max_queda: 0.10                    # mais que isso de autos vigentes ausentes nu
 caixa_brasil: {lon_min: -75.0, lon_max: -28.0, lat_min: -35.0, lat_max: 6.0}
 
 # Dado pessoal (mesma decisao dos embargos, 2026-10-26): tudo entra como a fonte publica, EXCETO o CPF de pessoa fisica (11 digitos), que vai so como hash HMAC-SHA256
-# (cpf_infrator_hash). CNPJ e nome entram como vem. A chave e a MESMA dos embargos (para cruzar a pessoa nas duas tabelas); fica fora do git e do Drive.
+# (cpf_infrator_hash). CNPJ e nome entram como vem. A chave e a MESMA dos embargos (para cruzar a pessoa nas duas tabelas); fica fora do git.
 arquivo_chave_hash: "../embargos/segredo/chave_hash_cpf.key"     # relativo a esta pasta; criada pela carga dos embargos; variavel DW_CHAVE_HASH_CPF tem prioridade
 licenca: "Dados abertos do IBAMA; confirmar os termos de uso antes de redistribuir"

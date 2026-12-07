@@ -7,7 +7,7 @@ Mesma mecânica das outras fontes vivas (regras em `scripts_comuns/dwlib/espelho
 
 ```
 sisema_mg/areas_embargadas/
-├── LEIAME_areas_embargadas.md · HISTORICO.md
+├── LEIAME_areas_embargadas.md
 ├── config.yaml                          endereço do WFS, camada, caixa de MG, limites de sanidade
 ├── sql/01_tabela.sql                    a tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/areas_embargadas.py          baixa a camada em páginas e reconcilia (usa dwlib/espelho.py)

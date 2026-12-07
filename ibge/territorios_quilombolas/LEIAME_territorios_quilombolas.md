@@ -7,7 +7,7 @@ Mesma mecânica das outras fontes vivas (regras em `scripts_comuns/dwlib/espelho
 
 ```
 ibge/territorios_quilombolas/
-├── LEIAME_territorios_quilombolas.md · HISTORICO.md
+├── LEIAME_territorios_quilombolas.md
 ├── config.yaml                                   endereço do WFS, padrão do nome da camada, limites de sanidade
 ├── sql/01_tabela.sql                             a tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/territorios_quilombolas.py            descobre a camada mais recente, baixa e reconcilia (usa dwlib/espelho.py)
@@ -36,7 +36,7 @@ entra sozinha (o ano e a versão ficam em `camada_origem`). Ele confere o total 
 
 - Campos: `cd_recorte` (quadro 620 + `cd_tq`, a chave), `cd_tq`, `nm_tq`, `status`, `quadro`, `cd_uf`, `sg_uf`. `status` diz a fase do processo: `TITULADO` (147), `RTID` (138), `DECRETO` (82), `PORTARIA` (72),
   `ESTUDO TÉCNICO` (40), `DELIMITADO` (16). **Atenção para a análise:** só `TITULADO` e `DECRETO` são território com direito já reconhecido; as outras fases são processo em andamento. Decisão de qual fase conta
-  como impedimento é da metodologia (ROADMAP 16.3), não desta tabela.
+  como impedimento é da metodologia, não desta tabela.
 - A geometria vem com dimensão Z; o pipeline guarda em 2D (`ST_Force2D`) como MultiPolygon, SIRGAS 2000 (4674). Nenhuma geometria é inválida pelo PostGIS e nenhuma ficou fora da caixa do Brasil.
 - Soma das áreas: cerca de 3,8 milhões de hectares (somando polígonos que possam se sobrepor).
 - Sem dado pessoal: os atributos são só nome do território, fase e UF.

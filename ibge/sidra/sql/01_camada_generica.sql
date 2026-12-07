@@ -1,5 +1,5 @@
 -- Camada generica do SIDRA (IBGE): uma tabela de valores para todas as tabelas do SIDRA + dimensoes que dizem o que cada id significa.
--- Desenho aprovado em 2026-10-21 (ROADMAP.md, item 12). Valores em tabular, dimensoes em dim, o que foi coletado em catalogo.
+-- Desenho aprovado em 2026-10-21. Valores em tabular, dimensoes em dim, o que foi coletado em catalogo.
 -- Rodar como postgres:
 --   .\infra\scripts\dw.ps1 psql -Arquivo ibge\sidra\sql\01_camada_generica.sql
 -- Idempotente. So ASCII de proposito. Pre-requisitos: infra/postgres/etl_base.sql, dim.fontes com 'IBGE', dim.estados e dim.municipios.

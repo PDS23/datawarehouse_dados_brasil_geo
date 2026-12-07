@@ -125,7 +125,7 @@ Sem a chave do projeto (`ibama/embargos/segredo/`) não há como buscar CPF; CNP
 
 - **Somente leitura pelo dia a dia:** `infra/scripts/dw.ps1 consulta -Sql "..."` (ou `-Arquivo consulta.sql`).
 - **Cliente SQL/QGIS** (DBeaver, QGIS): host, porta 5432, banco do projeto, papel `leitura` ou `analistas` (o `etl` é dos pipelines; papéis e senhas ficam com o administrador, não estão neste repositório).
-- **De fora da máquina:** só pela tailnet (Tailscale); nada é exposto na internet. Ver `infra/LEIAME_infra.md` e `infra/colab/LEIAME_colab.md` (Colab).
+- **De fora da máquina:** só por uma rede privada (por exemplo, Tailscale); nada é exposto na internet. Ver `infra/LEIAME_infra.md`.
 - **GeoServer** (`localhost:8080`, workspace `dw`): publica camadas para mapa (lista em `infra/LEIAME_infra.md`); só a versão vigente e, nos embargos, **sem nome nem documento**. Para saber o titular de um embargo visto no mapa: `infra/scripts/consultar_embargo.py <identificador do termo>`. Para análise, prefira o SQL direto.
 
 ## 8. Como saber se o dado está fresco
@@ -149,4 +149,4 @@ SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versõe
 SELECT * FROM catalogo.anexo_fontes(2);               -- o mesmo, como era na versão 2 do banco
 ```
 
-Limite de hoje (decisão de 02/12/2026): o banco só guarda as versões fechadas por 30 dias (retenção); o arquivo por fonte de 5 anos (ROADMAP item 19, itens 5 e 6) é metodologia para a produção do Aura+ e não existe aqui. Depois de 30 dias dá para saber qual era a versão de cada fonte, mas não remontar o dado antigo.
+Limite: o banco só guarda as versões fechadas por 30 dias (retenção, `infra/retencao.yaml`). Depois de 30 dias dá para saber qual era a versão de cada fonte, mas não remontar o dado antigo.

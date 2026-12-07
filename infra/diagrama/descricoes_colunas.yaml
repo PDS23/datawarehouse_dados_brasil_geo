@@ -3,7 +3,7 @@
 # diagrama (`gerar_diagrama_banco.py`) lê os comentários do catálogo: o balão ao passar o mouse e o painel de detalhe mostram este texto.
 #
 # Regras: `padrao` vale para toda coluna com esse nome que não tenha texto próprio na tabela; o texto da tabela vence o padrão.
-# `_tabela` (opcional) substitui o comentário da tabela. Para tabela nova: acrescente aqui e rode o aplicador (ver CLAUDE.md).
+# `_tabela` (opcional) substitui o comentário da tabela. Para tabela nova: acrescente aqui e rode o aplicador.
 
 padrao:
   id: "Identificador interno da linha (gerado pelo banco)."

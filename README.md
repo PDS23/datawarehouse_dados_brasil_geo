@@ -1,107 +1,172 @@
-# Data warehouse GIS — dados geoespaciais abertos do Brasil, coletados e atualizados por pipelines
+# Data Warehouse GIS Brasil
 
-Um data warehouse geoespacial em **PostgreSQL 18 + PostGIS 3.6**, alimentado por pipelines Python que coletam **direto das fontes oficiais**
-(SICAR, PRODES, MapBiomas Alerta, IBGE/SIDRA, INCRA…), servido por **GeoServer** (WFS/WMS/WCS). Tudo roda em Docker e pode ser reconstruído do zero a partir deste repositório.
+Data warehouse geoespacial de dados públicos do Brasil em **PostgreSQL 18 + PostGIS 3.6**, alimentado por pipelines Python que coletam
+direto das fontes oficiais, publicado pelo **GeoServer** (WFS/WMS/WCS) e consultável por **IA** por meio de um servidor **MCP**.
+Tudo roda em Docker.
 
-> Projeto de portfólio na transição de **analista GIS para engenharia de dados geoespaciais**. A ideia não é só ter os dados: é ter uma base
-> **reprodutível, rastreável e auditável**, em que cada número tem fonte, data de coleta e método, e em que a atualização é rodar de novo o mesmo comando.
-
-## O que há no banco hoje
-
-| Fonte | Tabela | Volume | Como se mantém |
-|---|---|---|---|
-| SICAR (Cadastro Ambiental Rural) | `vetorial.sicar_imoveis` | 8,5 milhões de imóveis, 27 UFs | espelho versionado, atualizado do WFS público do CAR |
-| PRODES (INPE) | `vetorial.prodes_desmatamento` | 6,9 milhões de polígonos, 6 biomas | espelho versionado, por edição publicada no TerraBrasilis |
-| PRODES marco UE (INPE, supressão até 31/12/2020) | `vetorial.prodes_marco_ue` | 7,0 milhões de polígonos, 6 biomas | espelho versionado, por edição; só baixa se a edição mudou |
-| Sisema (Minas Gerais, áreas embargadas) | `vetorial.sisema_mg_areas_embargadas` | 11,5 mil polígonos (sem situação; CPF mascarado) | espelho versionado, WFS aberto; só baixa se a fonte mudou |
-| IDAF (Espírito Santo, áreas com embargo) | `vetorial.idaf_es_areas_embargadas` | 11,4 mil polígonos (sem autuado nem situação) | espelho versionado, WFS aberto; só baixa se a fonte mudou |
-| MapBiomas Alerta | `vetorial.mapbiomas_alerta` | 543 mil alertas de desmatamento (2018 a 2026) | espelho versionado, WFS aberto do MapBiomas |
-| DETER (INPE) | `vetorial.deter_alertas` | 600 mil alertas de desmatamento, Amazônia e Cerrado (2016 a 2026) | espelho versionado, WFS aberto do TerraBrasilis |
-| ANA (hidrografia, BHO 1:250.000, versão 02_03) | `vetorial.ana_bho_trechos_drenagem`, `ana_bho_cursos_dagua`, `ana_bho_linha_costa`, `ana_bho_bacias_otto` | 1,6 milhão de trechos, 807 mil cursos d'água, 25 trechos de costa, 23,6 mil bacias | espelho versionado, GeoPackages do catálogo da ANA, 100% automático |
-| IBGE (territórios quilombolas oficialmente delimitados, edição 2022) | `vetorial.ibge_territorios_quilombolas` | 495 territórios em 25 UFs (escape enquanto o INCRA está fora do ar) | espelho versionado, WFS aberto do IBGE, 100% automático |
-| IBGE (BDiA: geologia, geomorfologia, pedologia, vegetação; 1:250.000) | `vetorial.ibge_geologia`, `ibge_geomorfologia`, `ibge_pedologia`, `ibge_vegetacao` | 131.547, 120.218, 114.658 e 145.458 polígonos, edição 2026 | espelho versionado, download direto do servidor de arquivos do IBGE, 100% automático |
-| MMA (áreas prioritárias para a conservação) | `vetorial.mma_areas_prioritarias` | 2.081 áreas em 7 shapefiles, 2ª atualização (2022) | espelho versionado, CKAN do MMA, 100% automático |
-| MMA (unidades de conservação, CNUC) | `vetorial.mma_unidades_conservacao` | 3.576 UCs (3.406 com polígono), edição 2026_07 | espelho versionado; **carga manual autorizada** (shapefile recente só em SharePoint) |
-| SEMA-MT (áreas embargadas e desembargadas) | `vetorial.sema_mt_areas_embargadas`, `vetorial.sema_mt_areas_desembargadas` | 8.357 e 4.729 polígonos (Mato Grosso) | espelho versionado, WFS do Geoportal; CPF só como hash |
-| MTE (Cadastro de Empregadores, lista suja) | `tabular.mte_cadastro_empregadores` | 508 empregadores | espelho versionado, CSV oficial; CPF só como hash |
-| ICMBio (áreas embargadas) | `vetorial.icmbio_areas_embargadas` | 14.779 polígonos, camada editada em 06/10/2026 | espelho versionado, API pública do ArcGIS Online; CPF só como hash |
-| SFB (florestas públicas, CNFP) | `vetorial.sfb_florestas_publicas` | 12.874 polígonos (assentamentos, UCs, terras indígenas, glebas), edição 2025 | espelho versionado, baixado direto do portal do SFB (CKAN → shapefile ZIP) |
-| IBAMA (termos de embargo) | `vetorial.ibama_embargos` | 117 mil embargos (1997 a 2026), 60 mil com polígono | espelho versionado, CSV diário dos dados abertos; CPF só como hash |
-| IBAMA e ICMBio (autos de infração) | `vetorial.ibama_autos_infracao`, `vetorial.icmbio_autos_infracao` | 714 mil e 42 mil autos | espelho versionado (zip diário dos dados abertos; camada pública do ArcGIS Online); CPF só como hash, mesma chave dos embargos |
-| FUNAI (terras indígenas) | `vetorial.funai_terras_indigenas` | 665 terras, 117 milhões de ha | espelho versionado, WFS aberto da FUNAI |
-| IBGE (malhas, domínios naturais) | `dim.municipios`, `dim.estados`, `dim.biomas`, `vetorial.ibge_*` | 5.573 municípios, 27 UFs | carga por script |
-| IBGE/SIDRA (Censo Agropecuário, PAM) | `tabular.sidra_valor` (camada genérica), `tabular.ibge_pam` | por demanda | **sob demanda**, por tabela e recorte |
-| INCRA (assentamentos) | `vetorial.incra_assentamentos` | 7,5 mil polígonos | pipeline (servidor do INCRA fora do ar no momento) |
-| Rasters (MapBiomas uso do solo, TOPODATA) | servidos pelo GeoServer (COG) | fora do banco | scripts de conversão |
-
-O banco tem 17 GB, 32 tabelas e 16 datasets catalogados. O esquema completo, gerado do catálogo do PostgreSQL, está em
-[`infra/diagrama/modelo_banco.svg`](infra/diagrama/modelo_banco.svg) (e numa página interativa com explicação de cada coluna em
-`infra/diagrama/modelo_banco_pagina.html`).
+- **Pipelines reexecutáveis:** cada fonte tem um pipeline que baixa do órgão produtor e grava no banco; atualizar é rodar o mesmo comando.
+- **Histórico das fontes:** fontes vivas são espelhadas com versões (`vigente_desde` / `vigente_ate`), então é possível ver o que a fonte dizia em outra data.
+- **Rastreabilidade:** toda carga, coleta e versão fica em `catalogo.*`; todo dado aponta para a sua fonte.
+- **Menor privilégio:** papéis separados para carga, leitura e consulta por IA; dado pessoal nunca é exposto.
+- **Consulta por IA (MCP):** qualquer IA compatível descobre as fontes, lê a documentação, escreve o SQL e responde com fonte e data da coleta.
 
 ![Esquema do banco](infra/diagrama/modelo_banco.svg)
 
-## Decisões de engenharia que valem a leitura
+O esquema acima é gerado do catálogo do PostgreSQL; a versão interativa, com a descrição de cada coluna, é
+[`infra/diagrama/modelo_banco_pagina.html`](infra/diagrama/modelo_banco_pagina.html).
 
-- **Espelho versionado (SCD2) das fontes vivas.** Registro novo entra; alterado fecha a versão antiga (`vigente_ate`) e insere a nova; o que a fonte
-  retirou tem a versão fechada, nunca apagada na coleta; o que some e volta idêntico é *reaberto*. Há trava de segurança contra carga parcial
-  (não grava se a fonte entregar mais de 10% a menos do que o banco tem). Uma rotina de retenção apaga as versões fechadas depois de 30 dias.
-  Detalhes: [`ARQUITETURA.md`](ARQUITETURA.md), seção "Espelhos versionados".
-- **Camada genérica do SIDRA.** O Censo Agropecuário tem 1.407 tabelas no SIDRA; uma tabela tipada por tabela não escala. Uma única tabela de valores,
-  particionada por tabela do SIDRA, com **ids em vez de texto** (variável, categoria, unidade, situação) e dimensões que dizem o que cada id
-  significa; views tipadas entregam o formato amigável ao analista. Uma tabela nova do SIDRA entra só com configuração, sem DDL.
-  Detalhes: [`ibge/sidra/LEIAME_sidra.md`](ibge/sidra/LEIAME_sidra.md).
-- **Uma fonte e uma metodologia por tabela.** Nada de misturar origens na mesma tabela; resultados derivados (ex.: desmatamento por imóvel) são
-  calculados sob demanda e guardam o id da versão usada.
-- **Rastreabilidade.** Cada carga fica em `catalogo.cargas`; cada coleta em `catalogo.coletas` (origem, método, quanto veio); o nome do campo na fonte
-  × nome da coluna no banco em `catalogo.mapa_colunas`; todo dado aponta para sua fonte (`id_fonte`). O dado bruto guarda data e SHA-256.
-- **Menor privilégio.** O banco escuta só em `localhost` por padrão; o papel de serviço (`etl`) só faz DML nas tabelas que alimenta, sem criar nem apagar
-  objetos, e a criação das partições do SIDRA passa por uma função com os direitos do administrador.
-- **Sob demanda, por padrão.** Pipelines carregam só o que foi pedido (o SIDRA nunca carrega "tudo"). As fontes vivas são atualizadas por uma rotina
-  agendada, com backup antes e depois (`infra/scripts/atualizar_fontes.ps1`).
-- **Consulta por IA, sem IA própria.** Um servidor MCP (protocolo aberto) deixa qualquer IA compatível consultar o banco: descobre as fontes, lê a
-  documentação, escreve o SQL e responde com fonte e data da coleta. Papel próprio só de leitura, com permissão **coluna a coluna** que deixa o dado
-  pessoal de fora (falha fechada: coluna nova só aparece depois de liberada), SQL embrulhado em subconsulta somente leitura, custo conferido pelo
-  `EXPLAIN` antes de rodar e 32 testes, incluindo os ataques que precisam ser barrados. Detalhes: [`servicos/consulta_ia/LEIAME_consulta_ia.md`](servicos/consulta_ia/LEIAME_consulta_ia.md).
-- **Estrutura de pastas idêntica por fonte:** `<órgão>/<fonte>/` com `LEIAME`, `HISTORICO.md`, `config.yaml`, `sql/`, `scripts/` e `bruto/`.
+## Consulta por IA (servidor MCP)
 
-## Como o repositório está organizado
+O [servidor MCP](servicos/consulta_ia/LEIAME_consulta_ia.md) deixa a IA que você já usa (Claude, Gemini, Copilot, Cursor ou outro cliente
+MCP) consultar o banco em linguagem natural, somente leitura e sem dado pessoal. Não há modelo nem chave de API no projeto: o servidor
+entrega as ferramentas e as regras do banco, e o cliente de IA decide quando usá-las.
+
+**Exemplo.** Pergunta: *"Quantos alertas do DETER foram vistos em 2025?"*
+
+| Passo | Ferramenta chamada pela IA | Resultado |
+|---|---|---|
+| 1 | `listar_fontes(fonte="deter")` | `vetorial.deter_alertas`, cobertura (biomas Amazônia e Cerrado) e data da última coleta |
+| 2 | `descrever_tabela("vetorial.deter_alertas")` | colunas com descrição, chaves, índices e o aviso de que a tabela é versionada |
+| 3 | `consultar(sql)` | a contagem, com as tabelas lidas e a data da coleta de cada uma |
+
+```sql
+SELECT count(*) AS alertas
+FROM vetorial.deter_alertas
+WHERE vigente_ate IS NULL                       -- só a versão vigente de cada registro
+  AND view_date >= DATE '2025-01-01' AND view_date < DATE '2026-01-01';
+-- 41.744  (fonte: vetorial.deter_alertas, coleta de 07/12/2026)
+```
+
+| Ferramenta | O que faz |
+|---|---|
+| `listar_fontes` | datasets do catálogo: órgão, última coleta, cobertura real (UFs e biomas) e tamanho |
+| `listar_tabelas` | tabelas e views liberadas, com descrição e se são versionadas ou espaciais |
+| `descrever_tabela` | colunas, tipos, descrições, chaves estrangeiras, índices, geometria e colunas ocultas |
+| `ler_documentacao` | LEIAMEs das fontes e guias, por documento e por seção |
+| `consultar` | um `SELECT` somente leitura, com proveniência e avisos |
+
+**Segurança, em camadas** (detalhes e testes no [LEIAME do servidor](servicos/consulta_ia/LEIAME_consulta_ia.md)):
+
+1. **Privilégio no banco:** papel próprio com `SELECT` coluna a coluna; as colunas de dado pessoal ficam de fora e uma coluna nova só aparece
+   depois de liberada (falha fechada).
+2. **Cada chamada** roda em transação somente leitura, com o SQL embrulhado em subconsulta (um comando por chamada), tempo e linhas limitados,
+   custo conferido pelo `EXPLAIN` antes de executar e geometria resumida.
+3. **Contêiner** sem root e com o repositório montado somente leitura; cada chamada é registrada (inclusive quem chamou, no modo HTTP).
+4. **Testes:** 42 testes automáticos, entre eles os ataques que precisam ser barrados (escrita, vários comandos, coluna pessoal, leitura de
+   arquivo, consulta cara).
+
+**Ligar a uma IA** (modo local, por stdio; troque `<repo>` pelo caminho do repositório):
+
+```bash
+claude mcp add consulta-dw -- docker compose -f <repo>/infra/docker-compose.stack.yml -f <repo>/infra/docker-compose.consulta_ia.yml run --rm -T consulta_ia
+```
+
+Para outros clientes (Claude Desktop, Antigravity, Gemini CLI, VS Code, Cursor) e para o **modo equipe**, em que o mesmo servidor atende por
+HTTP numa rede privada (Tailscale) com a identidade de cada pessoa no registro, veja o [guia do servidor](servicos/consulta_ia/LEIAME_consulta_ia.md).
+
+## Fontes de dados
+
+| Órgão | Dados | Atualização |
+|---|---|---|
+| CAR / SICAR | imóveis rurais de todas as UFs | espelho versionado, WFS público |
+| INPE | PRODES (desmatamento, incluindo o marco da UE), DETER (alertas) | espelho versionado, por edição ou diário |
+| MapBiomas | alertas de desmatamento validados; cobertura e uso do solo (raster) | espelho versionado; COG |
+| IBAMA, ICMBio | termos de embargo e autos de infração | espelho versionado, dados abertos; CPF só como hash |
+| SEMA-MT, Sisema-MG, IDAF-ES | áreas embargadas estaduais | espelho versionado, WFS aberto |
+| MTE | Cadastro de Empregadores | espelho versionado, CSV oficial; CPF só como hash |
+| FUNAI, INCRA, IBGE | terras indígenas, assentamentos, territórios quilombolas | espelho versionado |
+| MMA, SFB | unidades de conservação, áreas prioritárias, florestas públicas | por edição |
+| IBGE | malhas territoriais, domínios naturais, geologia, geomorfologia, pedologia, vegetação | por edição |
+| IBGE / SIDRA | Censo Agropecuário, Produção Agrícola Municipal | sob demanda, por tabela e recorte |
+| ANA | hidrografia (BHO 1:250.000) | por edição |
+| INPE | altitude e declividade (TOPODATA, raster) | por demanda |
+
+A lista completa de tabelas, com órgão, URL, licença e data da última coleta de cada uma, está em `catalogo.datasets` e na ferramenta
+`listar_fontes` do MCP. Cada fonte tem o seu `LEIAME_<fonte>.md` com origem, método, campos e limitações.
+
+## Instalação
+
+**Requisitos:** Docker com Compose v2 e PowerShell (os scripts de orquestração são `.ps1`; os pipelines são Python e rodam num contêiner).
+
+1. **Configurar as senhas.** Copie o modelo e preencha (o `.env` nunca vai para o repositório):
+
+   ```powershell
+   Copy-Item infra\.env.example infra\.env
+   ```
+
+2. **Subir o banco e o GeoServer** (a partir de `infra/`):
+
+   ```powershell
+   docker compose -f docker-compose.stack.yml up -d
+   ```
+
+3. **Criar o papel de serviço** dos pipelines, que só escreve nas tabelas que alimenta (a senha é gerada e não é exibida):
+
+   ```powershell
+   Get-Content infra\postgres\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+   .\infra\scripts\criar_papel_etl.ps1
+   ```
+
+4. **Carregar uma fonte.** Rode o `sql/` dela como administrador e depois o pipeline, sempre começando por `--simular` (faz tudo numa transação
+   que é desfeita, sem gravar nada):
+
+   ```powershell
+   .\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
+   .\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py
+   ```
+
+5. **(Opcional) Habilitar o servidor MCP:** crie o papel `consulta_ia` e as permissões por coluna, seguindo
+   "Instalação" no [LEIAME do servidor](servicos/consulta_ia/LEIAME_consulta_ia.md#instalação-uma-vez-como-administrador-do-banco).
+
+## Configuração
+
+| O quê | Onde |
+|---|---|
+| Senhas, portas e endereços de escuta | `infra/.env` (modelo em `infra/.env.example`); por padrão tudo escuta só em `127.0.0.1` |
+| Parâmetros de cada fonte (URL, tolerâncias, tabelas de destino) | `<órgão>/<fonte>/config.yaml` |
+| Prazo de retenção das versões fechadas | `infra/retencao.yaml` |
+| Limites do servidor MCP (tempo, linhas, custo, conexões) | `servicos/consulta_ia/config.yaml` |
+| Quais colunas são dado pessoal (ficam fora do MCP e do GeoServer) | `infra/diagrama/descricoes_colunas.yaml`, seção `colunas_pessoais` |
+
+## Uso no dia a dia
+
+`infra/scripts/dw.ps1` reúne os comandos:
+
+```powershell
+.\infra\scripts\dw.ps1 status                                   # contêineres e últimas cargas
+.\infra\scripts\dw.ps1 consulta -Sql "SELECT * FROM catalogo.versao_banco_atual()"   # SQL somente leitura
+.\infra\scripts\dw.ps1 etl <fonte>/scripts/<pipeline>.py        # roda um pipeline (aceita --simular)
+.\infra\scripts\dw.ps1 backup                                   # backup conferido do banco
+.\infra\scripts\atualizar_fontes.ps1                            # atualização das fontes vivas (agendável)
+```
+
+Para consultar o banco (versão vigente, `ST_MakeValid`, áreas em hectares, armadilhas por fonte), veja o [`GUIA_DE_USO.md`](GUIA_DE_USO.md).
+O guia de como escrever um pipeline novo está em [`scripts_comuns/LEIAME_pipelines.md`](scripts_comuns/LEIAME_pipelines.md).
+
+## Estrutura do repositório
 
 ```
 .
-├── ARQUITETURA.md · ROADMAP.md · CLAUDE.md      arquitetura e convenções, o que falta fazer, regras de trabalho com o assistente de IA
-├── <órgão>/<fonte>/                              uma pasta por fonte: sicar/imoveis, prodes/desmatamento, mapbiomas/alerta,
-│   ├── LEIAME_<fonte>.md · HISTORICO.md          ibge/{municipios,sidra,PAM}, incra/assentamentos, elevacao/topodata...
-│   ├── config.yaml · sql/ · scripts/ · bruto/    (bruto/ fica fora do git)
-├── analises/                                     resultados derivados sob demanda (desmatamento por imóvel, PRODES x município)
-├── servicos/consulta_ia/                         servidor MCP: a IA do analista consulta o banco (só leitura, sem dado pessoal)
-├── scripts_comuns/dwlib/                         biblioteca dos pipelines: banco, HTTP com retentativa, WFS, SIDRA, catálogo de cargas
-└── infra/                                        Docker (PostGIS, GeoServer, contêiner de ETL), backup, retenção,
-                                                  atualização agendada, diagrama do banco, publicação do GeoServer
+├── <órgão>/<fonte>/                uma pasta por fonte, sempre com a mesma estrutura:
+│   ├── LEIAME_<fonte>.md           origem, método, tabelas, como rodar e limites conhecidos
+│   ├── config.yaml · sql/ · scripts/
+│   └── bruto/                      dado baixado como veio (fora do git)
+├── analises/                       resultados derivados, calculados sob demanda (ex.: desmatamento por imóvel)
+├── servicos/consulta_ia/           servidor MCP de consulta por IA
+├── scripts_comuns/dwlib/           biblioteca dos pipelines: banco, HTTP com retentativa, WFS, SIDRA, catálogo de cargas
+├── infra/                          Docker (PostGIS, GeoServer, ETL), SQL de administração, backup, retenção, diagrama do banco
+├── ARQUITETURA.md                  convenções: schemas, nomes, versionamento, estrutura de uma fonte
+└── GUIA_DE_USO.md                  como consultar o banco
 ```
 
-## Como reproduzir
+## Dados e licenças
 
-Pré-requisitos: Docker (Compose v2) e PowerShell no Windows (os scripts de orquestração são `.ps1`; os pipelines são Python e rodam no contêiner `etl`).
+Este repositório guarda **código, SQL e configuração**, não os dados. Cada fonte tem os seus termos de uso (por exemplo, o servidor de mapas
+do INCRA veda uso comercial): confira o LEIAME da fonte e `catalogo.datasets.licenca` antes de redistribuir qualquer dado derivado. As
+fontes públicas mudam sem aviso: os pipelines têm travas contra carga parcial (não gravam se a fonte entregar bem menos do que o banco já tem) e registram toda falha.
 
-1. `Copy-Item infra\.env.example infra\.env` e preencher as senhas (o `.env` nunca vai para o repositório).
-2. Subir o banco e o GeoServer: `docker compose -f infra/docker-compose.stack.yml up -d` (a partir de `infra/`).
-3. Criar o papel de serviço: `infra\postgres\etl_base.sql` e `infra\scripts\criar_papel_etl.ps1` (gera a senha aleatória sem exibi-la).
-4. Para cada fonte, rodar o `sql/` dela como administrador e depois o pipeline, sempre começando por `--simular` (faz tudo numa transação desfeita):
-
-```powershell
-.\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
-.\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py
-```
-
-**Para consultar o banco (versão vigente, `ST_MakeValid`, áreas, armadilhas por fonte): [`GUIA_DE_USO.md`](GUIA_DE_USO.md).** `infra/scripts/dw.ps1` reúne os comandos do dia a dia (`consulta` somente leitura, `psql`, `etl`, `backup`, `sync-drive`, `status`).
-O guia dos pipelines está em [`scripts_comuns/LEIAME_pipelines.md`](scripts_comuns/LEIAME_pipelines.md).
-
-## Limites e licenças dos dados
-
-Este repositório guarda **código, SQL e configuração**, não os dados. Cada fonte tem os seus termos de uso (por exemplo, o servidor de mapas do INCRA veda
-uso comercial); confira o LEIAME de cada fonte antes de redistribuir qualquer dado derivado. As fontes públicas mudam sem aviso: o servidor do
-Acervo Fundiário do INCRA saiu do ar em outubro de 2026 e o SIGEF depende dele (ver `ROADMAP.md`, item 11).
+O código é distribuído sob a licença [MIT](LICENSE).
 
 ## Tecnologias
 
-PostgreSQL 18 · PostGIS 3.6 · GeoServer · Docker · Python 3.13 (psycopg, requests) · GDAL (conversão de rasters) · PowerShell · QGIS (cartografia e estilos).
+PostgreSQL 18 · PostGIS 3.6 · GeoServer · Docker · Python 3.13 (psycopg, requests) · MCP (SDK oficial) · GDAL · PowerShell · QGIS (estilos).

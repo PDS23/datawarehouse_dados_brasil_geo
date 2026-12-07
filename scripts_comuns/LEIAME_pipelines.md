@@ -29,8 +29,8 @@ em `catalogo.tentativas_fonte` para a tabela do `config.yaml` da fonte (`destino
 já era registrada pela `Carga`; a de antes (o servidor da fonte recusou a primeira consulta) não deixava rastro no banco até 03/12/2026.
 
 Todo pipeline aceita `--simular` (faz tudo numa transação desfeita: não grava nada). Use sempre antes
-de uma carga nova. **Nunca use `--remove-orphans`** nesse compose: o contêiner `dw-tailscale` é de outro
-arquivo e seria removido (defina `COMPOSE_IGNORE_ORPHANS=true` para silenciar o aviso).
+de uma carga nova. **Nunca use `--remove-orphans`** nesse compose: contêineres de outros arquivos do compose (como o do Tailscale, se você usar o modo equipe do MCP)
+seriam removidos (defina `COMPOSE_IGNORE_ORPHANS=true` para silenciar o aviso).
 
 ## Montagem do ambiente do zero (para quem clona o repositório)
 

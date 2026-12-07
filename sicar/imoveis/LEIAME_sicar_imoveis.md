@@ -10,20 +10,18 @@ O dado é baixado pelo serviço WFS público do CAR (ver "Como baixa"); WFS é s
 ```
 sicar/imoveis/
 ├── LEIAME_sicar_imoveis.md      este arquivo
-├── HISTORICO.md                 métodos anteriores (carga por GeoPackage, 2026-09) e mudanças de método
 ├── config.yaml                  URL, camada por UF, agentes, tolerâncias, caixa do Brasil
 ├── sql/01_tabela.sql            tabela (em sicar_novo), catalogo.coletas, coletas_duplicados, mapa_colunas
 ├── sql/02_indices_chaves.sql    índices e chaves estrangeiras depois da carga
 ├── sql/03_troca_unica.sql       a troca feita em 20/10 (nova assume o nome; antiga guardada); não se repete
 ├── scripts/atualizar_imoveis_sicar.py
-└── bruto/                       logs e dados baixados (fora do git e do Drive)
+└── bruto/                       logs e dados baixados (fora do git)
 ```
 
 ## Estado em 2026-10-20
 
 - **8.547.089 imóveis** em 27 UFs (AT 7.567.002; PE 756.167; **CA cancelados 165.202**; SU 58.717; RE 1), 8,0 GB.
-- A carga antiga (pacotes GeoPackage por estado, `sicar_imoveis_gpkg_antiga`, 12 GB) foi **apagada em 2026-10-20** com
-  aprovação do usuário. Backup de retorno: `20261020-164457-pre-troca-sicar-wfs` (D: e Drive).
+- A carga antiga (pacotes GeoPackage por estado, `sicar_imoveis_gpkg_antiga`, 12 GB) foi **apagada em 2026-10-20**, depois de um backup de retorno (`20261020-164457-pre-troca-sicar-wfs`).
 - As tabelas `resultados.desmatamento_imovel` e `..._controle` foram **apagadas na troca** (apontavam para os ids antigos):
   recriar com `analises/desmatamento_imovel/scripts/desmatamento_imovel.ps1 -UF XX` (metodologia em `analises/desmatamento_imovel/LEIAME_desmatamento_imovel.md`).
 - Camada do GeoServer `dw:sicar_imoveis` recriada (`publicar_geoserver.py --recriar sicar_imoveis`); os filtros de sempre
@@ -98,11 +96,10 @@ Depois de reconciliar uma UF, recalcule o desmatamento dos pendentes: `analises\
 
 `sicar/scripts/importar_estados.py`, `infra/postgres/anomalias_geometria.sql`, `infra/postgres/quarentena_geometria.sql`,
 `sicar/imoveis/sql/01_permissoes.sql` (nome antigo) e a tabela `vetorial.sicar_imoveis_gpkg_antiga`. Anomalias de geometria agora são
-tratadas na própria coleta. Se for preciso consultar o método antigo, está em `HISTORICO.md` (nesta pasta) e no backup
-`20261020-164457-pre-troca-sicar-wfs`.
+tratadas na própria coleta. O método antigo só existe no backup `20261020-164457-pre-troca-sicar-wfs`.
 Em 2026-10-21 foi apagada também `catalogo.anomalias_geometria` (2 linhas: o texto original, da carga antiga, dos 2 imóveis anômalos de MA e SE).
 Hoje esses imóveis têm `geom_anomala = true` e o texto como o WFS entrega em `geom_origem_texto`, na própria tabela; o original antigo está
-nos backups de 20/10 e 21/10 e as coordenadas no `HISTORICO.md`.
+nos backups de 20/10 e 21/10.
 
 Licença: dados abertos do CAR; confirmar os termos antes de redistribuir. **Frequência de atualização: a decidir** (semanal,
 quinzenal ou mensal; as 27 UFs levam uns 25 min).

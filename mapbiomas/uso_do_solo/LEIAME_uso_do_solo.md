@@ -1,12 +1,11 @@
 # mapbiomas/uso_do_solo — MapBiomas Coleção 11: cobertura e uso do solo (raster, Brasil inteiro, um arquivo por ano)
 
-> **Documento restaurado em 2026-10-20** a partir do texto do notebook (escrito em 2026-10-01; era o LEIAME de todo o
-> `mapbiomas/`, por isso cita também `pastagem_vigor`, que não está neste repositório). Estado em relação ao padrão de
+> **Estado em relação ao padrão de
 > fontes (ARQUITETURA.md): a conversão para COG foi feita por comando solto (abaixo) e **ainda não virou script em
 > `scripts/` nem há `config.yaml`**; MapBiomas é fonte **por edição** (coleção) e **por ano de mapa**: o ano fica no nome do
 > arquivo e em `catalogo.datasets.ano_referencia`, não em pasta. Os COG de `processado/` são montados no GeoServer
 > (`infra/docker-compose.stack.yml`) e citados em `catalogo.datasets` pelo caminho `mapbiomas/uso_do_solo/processado/...`:
-> **não mover sem ajustar os dois**. `processado/` não está no git; está no Drive para a equipe.
+> **não mover sem ajustar os dois**. `processado/` não está no git.
 
 ## Organização
 

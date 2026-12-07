@@ -194,7 +194,7 @@ def main():
             if not args.simular:
                 criar_em.parent.mkdir(parents=True, exist_ok=True)
                 criar_em.write_text(chave.decode("utf-8"), encoding="utf-8")
-                log(f"  chave do hash de CPF criada em {criar_em.relative_to(RAIZ.parents[1])} (fora do git e do Drive; GUARDE uma copia segura)")
+                log(f"  chave do hash de CPF criada em {criar_em.relative_to(RAIZ.parents[1])} (fora do git; GUARDE uma copia segura)")
         fonte = db.id_fonte(conn, CFG["fonte"])
         with Carga(conn, "ibama_embargos", dataset=T, parametros=vars(args), simular=args.simular) as carga:
             cur = conn.cursor()
@@ -295,7 +295,7 @@ def main():
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 with open(csv_local, "rb") as a, gzip.open(destino, "wb", compresslevel=6) as b:
                     shutil.copyfileobj(a, b)
-                log(f"  bruto guardado em {destino.name} (ATENCAO: traz CPF completo; a pasta bruto/ fica fora do git e do Drive)")
+                log(f"  bruto guardado em {destino.name} (ATENCAO: traz CPF completo; a pasta bruto/ fica fora do git)")
             log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']:,} versoes inseridas, {stats['reabertos']:,} reabertas, "
                 f"{stats['ausentes']:,} fechadas por ausencia)".replace(",", "."))
             return 0

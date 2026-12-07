@@ -15,7 +15,7 @@ infra/
 ├── estilos/                   estilos SLD do GeoServer (gerados dos .qml do QGIS)
 ├── diagrama/                  esquema do banco GERADO do catálogo do PostgreSQL + descricoes_colunas.yaml (texto do balão de cada coluna)
 └── scripts/
-    ├── dw.ps1                         comandos do dia a dia: consulta (somente leitura), psql, etl, backup, sync-drive, status
+    ├── dw.ps1                         comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status
     ├── atualizar_fontes.ps1           atualização periódica das fontes vivas (backup antes, PRODES, MapBiomas, SICAR, retenção, backup depois)
     ├── registrar_tarefa_atualizacao.ps1   registra essa rotina no Agendador de Tarefas do Windows (domingos alternados, 00:10)
     ├── backup_banco.ps1               pg_dump em formato de diretório, conferido, com retenção e cópia externa opcional
@@ -96,8 +96,7 @@ Testado em 2026-10-06 contra o GeoServer em uso: rodar tudo não alterou
 nenhum valor configurado (comparação antes/depois dos limites), e a criação
 de camada vetorial e de workspace foi exercitada com objetos temporários
 (criados, consultados por WFS e apagados). **Não testado ainda:** criação do
-store PostGIS a partir do zero (exige a senha do papel); será exercitado na
-migração para o desktop.
+store PostGIS a partir do zero (exige a senha do papel); ainda não foi exercitado.
 
 Pegadinhas da API REST pra camadas vetoriais:
 
@@ -110,7 +109,7 @@ Pegadinhas da API REST pra camadas vetoriais:
 - O log do contêiner (`docker logs dw-geoserver`) mostra linhas `ERROR ...
   No such workspace/style` ao rodar o script num GeoServer vazio: são os
   404 das checagens de existência que o script faz antes de criar cada
-  objeto, não falhas. Medido no desktop (2026-10-06): 25 linhas, todas desse
+  objeto, não falhas. Medido em 2026-10-06: 25 linhas, todas desse
   tipo. Falha de verdade aparece como `ERRO ... HTTP` na saída do script e
   como código de saída diferente de 0.
 - Regravar as configurações de serviço faz o GeoServer preencher campos

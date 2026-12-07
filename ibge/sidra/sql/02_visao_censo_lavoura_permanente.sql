@@ -1,6 +1,6 @@
 -- Visao tipada do Censo Agropecuario 2017 (SIDRA 6956) sobre a camada generica: mesmas colunas da tabela
 -- tabular.ibge_censoagro2017_estab_lavoura_perm (menos o `id`, que nao faz sentido numa visao), so valores vigentes.
--- Substituiu a tabela de mesmo nome em 2026-10-23 (ver ibge/sidra/HISTORICO.md). Rodar como postgres:
+-- Substituiu a tabela de mesmo nome em 2026-10-23. Rodar como postgres:
 --   .\infra\scripts\dw.ps1 psql -Arquivo ibge\sidra\sql\02_visao_censo_lavoura_permanente.sql
 -- Idempotente. So ASCII de proposito.
 --

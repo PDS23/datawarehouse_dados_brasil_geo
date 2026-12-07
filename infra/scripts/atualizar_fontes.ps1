@@ -1,4 +1,4 @@
-# Atualizacao periodica das fontes vivas do data warehouse (decidida em 2026-10-23: a cada 15 dias; ver ROADMAP, item 13).
+# Atualizacao periodica das fontes vivas do data warehouse (decidida em 2026-10-23: a cada 15 dias).
 #
 # Roda em sequencia (decidido em 2026-10-23: backup antes e depois):
 #   0. BACKUP ANTES (backup_banco.ps1, so local), SALVO se ja existe backup completo de menos de 24 h (reaproveita, ex.: o das 00:10). Se falhar, NADA e atualizado.
@@ -14,7 +14,7 @@
 #   5. BACKUP DEPOIS (backup_banco.ps1 com copia para o Drive). Como acontece no domingo, o backup agendado das 03:00 (DW-Backup-Domingo-3h)
 #      usa -PularSeRecenteHoras 6 e nao duplica. Backups sem etiqueta seguem a retencao (-Manter) do backup_banco.ps1.
 # O SIDRA NAO entra: so roda sob demanda, por produto pedido. INCRA (assentamentos e SIGEF) fica de fora enquanto o servidor
-# do Acervo Fundiario nao voltar (ROADMAP, item 11).
+# do Acervo Fundiario nao voltar.
 #
 # Uma fonte que falha NAO derruba as outras: o erro vai para catalogo.cargas (status 'falhou') e para o log, e o codigo de saida
 # final e 1. O ANALYZE de cada tabela ja roda ao fim de cada pipeline (dwlib.catalogo.Carga). Nao usa --aceitar-queda: se uma
@@ -148,7 +148,7 @@ try {
         Passo "Retencao de versoes fechadas" (@("etl", "infra/scripts/limpar_versoes_fechadas.py") + $apagar)
     }
 
-    # versao do banco: fecha uma versao nova SO se alguma fonte mudou desde a ultima (catalogo.versoes_banco; ROADMAP item 19)
+    # versao do banco: fecha uma versao nova SO se alguma fonte mudou desde a ultima (catalogo.versoes_banco)
     if (-not $Simular) {
         $v = & $Dw psql -Papel etl -Sql "SELECT 'versao do banco: ' || catalogo.fechar_versao_banco('atualizacao das fontes em ' || to_char(now(), 'YYYY-MM-DD HH24:MI'));"  6>&1 2>&1
         if ($LASTEXITCODE -eq 0) { Escrever "--- versao do banco fechada (consulte: SELECT * FROM catalogo.versao_banco_atual())" } else { Escrever "AVISO: nao consegui fechar a versao do banco (codigo $LASTEXITCODE)"; $script:falhas += "Versao do banco" }

@@ -12,7 +12,7 @@ mapbiomas/alerta/
 ├── sql/01_tabela.sql                tabela, mapa de colunas e permissões (rodar como postgres)
 ├── sql/02_indices_chaves.sql        índices e chave estrangeira, depois da primeira carga
 ├── scripts/mapbiomas_alerta.py      baixa em fatias, em paralelo, e reconcilia
-└── bruto/wfs/                       fatias baixadas (SHAPE-ZIP), fora do git e do Drive
+└── bruto/wfs/                       fatias baixadas (SHAPE-ZIP), fora do git
 ```
 
 ```powershell
@@ -25,7 +25,7 @@ docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm et
 
 ## É o mesmo arquivo do dashboard?
 
-Comparado em 2026-10-21 com `dashboard_alerts-shapefile.shp` (Drive, exportado em 03/03/2026): **mesma estrutura**. Polígonos, SIRGAS 2000 (EPSG:4674),
+Comparado em 2026-10-21 com `dashboard_alerts-shapefile.shp` (exportado em 03/03/2026): **mesma estrutura**. Polígonos, SIRGAS 2000 (EPSG:4674),
 e os 9 campos do arquivo existem na camada, com nomes em inglês; a camada traz campos a mais. O conteúdo é mais novo, como esperado (arquivo: 506.846
 alertas, nenhum de 2026; servidor em 2026-10-21: 543.378).
 

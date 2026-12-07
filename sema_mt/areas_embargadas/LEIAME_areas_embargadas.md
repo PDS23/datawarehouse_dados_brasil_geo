@@ -13,7 +13,7 @@ tem a versão **fechada** (nada é apagado); o que sumiu e voltou **idêntico** 
 
 ```
 sema_mt/areas_embargadas/
-├── LEIAME_areas_embargadas.md · HISTORICO.md
+├── LEIAME_areas_embargadas.md
 ├── config.yaml                          catálogo, camadas, campos esperados, limites de sanidade
 ├── sql/01_tabela.sql                    fonte em dim.fontes, as duas tabelas, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/areas_embargadas.py          lê o link do catálogo, baixa o SHAPE-ZIP de cada camada e reconcilia (usa dwlib/espelho.py e dwlib/documento.py)

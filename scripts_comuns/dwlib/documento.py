@@ -4,7 +4,7 @@ Regra do projeto (IBAMA, ICMBio, ...): o dado entra como a fonte publica, EXCETO
 com uma chave fora do banco e do git. A mesma chave vale para todas as fontes, entao um CPF consultado casa com o mesmo hash em qualquer tabela.
 CNPJ (pessoa juridica) e texto que nao e documento entram como vem.
 
-A chave: variavel DW_CHAVE_HASH_CPF, ou o arquivo ibama/embargos/segredo/chave_hash_cpf.key (fora do git e do Drive). Nunca e impressa nem registrada.
+A chave: variavel DW_CHAVE_HASH_CPF, ou o arquivo ibama/embargos/segredo/chave_hash_cpf.key (fora do git). Nunca e impressa nem registrada.
 """
 import hashlib
 import hmac

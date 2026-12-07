@@ -8,7 +8,7 @@ nova não traz tem a versão **fechada** (nada é apagado); o que sumiu e voltou
 ## O que é o CNFP
 
 Um único mapa das áreas **públicas com floresta** (ou potencial florestal), de qualquer esfera, em categorias que no resto do banco estão em fontes separadas ou ainda faltam:
-**assentamentos do INCRA** (PA, PAE, PDS, PCA... ≈ 7,6 mil polígonos; o WFS do INCRA está fora do ar, ver ROADMAP), unidades de conservação federais, estaduais e municipais, terras
+**assentamentos do INCRA** (PA, PAE, PDS, PCA... ≈ 7,6 mil polígonos; o WFS do INCRA está fora do ar), unidades de conservação federais, estaduais e municipais, terras
 indígenas, glebas arrecadadas sem destinação (`TIPO B`), áreas militares, quilombolas. Cada polígono diz a categoria, o órgão, o ato legal, o bioma e os municípios.
 **Não substitui** as fontes próprias (FUNAI para terras indígenas, CNUC para UCs): é a visão consolidada do SFB, com o recorte de floresta pública.
 
@@ -16,7 +16,7 @@ indígenas, glebas arrecadadas sem destinação (`TIPO B`), áreas militares, qu
 
 ```
 sfb/florestas_publicas/
-├── LEIAME_florestas_publicas.md · HISTORICO.md
+├── LEIAME_florestas_publicas.md
 ├── config.yaml                          CKAN, padrão do recurso, URL do download, campos esperados, chave, limites de sanidade
 ├── sql/01_tabela.sql                    fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/florestas_publicas.py        CKAN -> escolhe a edição -> baixa o zip -> reconcilia (usa dwlib/espelho.py)
@@ -33,7 +33,7 @@ em área temporária e reconcilia. **Edição nova no CKAN = carga automática d
 ```
 
 `--edicao AAAA` carrega outra edição (o CKAN tem de 2009 a 2025; ver "Edições"); `--guardar-bruto` guarda o zip em `bruto/` (padrão: não guarda). Fica **fora** da atualização
-agendada até o usuário decidir (regra 7 do projeto); o SFB publica uma edição por ano.
+agendada (carga só sob demanda); o SFB publica uma edição por ano.
 
 ## Particularidades
 

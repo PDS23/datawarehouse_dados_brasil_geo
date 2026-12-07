@@ -7,7 +7,7 @@ antiga e insere a nova; auto que a camada deixou de publicar tem a versão **fec
 
 ```
 icmbio/autos_infracao/
-├── LEIAME_autos_infracao.md · HISTORICO.md
+├── LEIAME_autos_infracao.md
 ├── config.yaml                  URL da camada, campos esperados, limites de sanidade
 ├── sql/01_tabela.sql            tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/autos_infracao.py    lê a camada e reconcilia
@@ -43,4 +43,4 @@ Nome do autuado (`autuado`) entra como a fonte publica; **CPF de pessoa física 
 
 ## Retenção e agenda
 
-Retenção de 30 dias das versões fechadas em `infra/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (decisão do usuário; passo `ibama_autos`/`icmbio_autos` de `infra/scripts/atualizar_fontes.ps1`, domingos alternados às 00:10).
+Retenção de 30 dias das versões fechadas em `infra/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (passo `ibama_autos`/`icmbio_autos` de `infra/scripts/atualizar_fontes.ps1`, domingos alternados às 00:10).

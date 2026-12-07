@@ -8,11 +8,11 @@ versão **reaberta**. Vigente = `vigente_ate IS NULL`.
 
 ```
 ibama/embargos/
-├── LEIAME_embargos.md · HISTORICO.md
+├── LEIAME_embargos.md
 ├── config.yaml                  URL do CSV, limites de sanidade, caixa do Brasil, caminho da chave do hash
 ├── sql/01_tabela.sql            fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/embargos.py          baixa o CSV e reconcilia (usa dwlib/espelho.py)
-└── segredo/chave_hash_cpf.key   chave do hash do CPF (criada na 1ª carga; fora do git e do Drive)
+└── segredo/chave_hash_cpf.key   chave do hash do CPF (criada na 1ª carga; fora do git)
 ```
 
 ```powershell
@@ -29,7 +29,7 @@ como a fonte publica, exceto o CPF de pessoa física**, que é guardado só como
 - O CPF de 11 dígitos **não é guardado**: `cpf_embargado_hash` = HMAC-SHA256 do CPF com uma chave secreta (`segredo/chave_hash_cpf.key`, ou a variável `DW_CHAVE_HASH_CPF`). Serve para
   contar embargos por pessoa sem expor o número. (Um hash simples seria reversível por força bruta, pois há só ~10⁹ CPFs; por isso a chave.)
 - **Guarde uma cópia da chave** fora do repositório. Se ela se perder, o pipeline se recusa a criar outra enquanto houver hashes no banco (criar outra mudaria o hash de todo mundo).
-- `bruto/` não guarda o CSV por padrão (ele traz o CPF completo); `--guardar-bruto` guarda em `bruto/`, fora do git e do Drive.
+- `bruto/` não guarda o CSV por padrão (ele traz o CPF completo); `--guardar-bruto` guarda em `bruto/`, fora do git.
 - O papel `analistas` e o `geoserver` têm `SELECT` na tabela como nas demais; **não publique `vetorial.ibama_embargos` no GeoServer sem tirar `nome_embargado`**.
 
 ## Como baixamos (e o que o arquivo tem de particular)

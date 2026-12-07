@@ -1,17 +1,17 @@
 # ibge/sidra — SIDRA (IBGE): camada genérica de valores
 
 Um pipeline e uma tabela de valores para **qualquer tabela do SIDRA** (Censo Agropecuário, PAM, LSPA e as próximas pesquisas), em vez de uma
-tabela tipada por tabela. Desenho aprovado em 2026-10-21 (ROADMAP, item 12). **Roda somente sob demanda**: uma tabela, as categorias que alguém
+tabela tipada por tabela. Desenho aprovado em 2026-10-21. **Roda somente sob demanda**: uma tabela, as categorias que alguém
 pediu, os períodos pedidos (o Censo Agropecuário tem 1.407 tabelas e até bilhões de células: carregar tudo é inviável e inútil).
 
 ```
 ibge/sidra/
-├── LEIAME_sidra.md · HISTORICO.md
+├── LEIAME_sidra.md
 ├── config.yaml                           uma entrada por tabela do SIDRA (classificações, variáveis, períodos, regras)
 ├── sql/01_camada_generica.sql            dimensões, tabular.sidra_valor (particionada), função de partição, permissões
 ├── sql/02_visao_censo_lavoura_permanente.sql   visão tipada do Censo (mesmas colunas da tabela antiga)
 ├── scripts/sidra.py                      coleta, grava dimensões, reconcilia versões
-└── bruto/sidra_<tabela>/                 recortes baixados (jsonl.gz + manifesto), fora do git e do Drive
+└── bruto/sidra_<tabela>/                 recortes baixados (jsonl.gz + manifesto), fora do git
 ```
 
 ## Modelo (ids em vez de texto)
@@ -87,13 +87,13 @@ e o arquivo bruto ganha o recorte no nome. `catalogo.sidra_recorte.filtros` regi
 
 Só edite `config.yaml` (sem SQL novo): número da tabela, pesquisa, períodos, variáveis e a lista de classificações na ordem que virará
 `id_cat1`, `id_cat2`… (`pedido`, `todas` ou `fixa`; ver o cabeçalho do arquivo). Nomes, categorias, unidades e variáveis são lidos da própria API.
-Se a tabela precisar de mais de 6 classificações ou de um nível além de Brasil/UF/município, o desenho muda (ver ROADMAP).
+Se a tabela precisar de mais de 6 classificações ou de um nível além de Brasil/UF/município, o desenho muda.
 
 ## Tabelas em uso
 
 | Tabela SIDRA | Conteúdo | Estado |
 |---|---|---|
-| 6956 | Censo Agropecuário 2017: estabelecimentos com lavoura permanente (municípios) | em uso: `tabular.ibge_censoagro2017_estab_lavoura_perm` é a visão tipada (sql/02); ver HISTORICO.md |
+| 6956 | Censo Agropecuário 2017: estabelecimentos com lavoura permanente (municípios) | em uso: `tabular.ibge_censoagro2017_estab_lavoura_perm` é a visão tipada (sql/02) |
 | 202, 9923 | Censo Demográfico 2010 e 2022: população residente por situação do domicílio | carregadas em 2026-10-27 (municípios, UF e Brasil), sob demanda |
 | 9515 | Censo 2022: razão de sexo (tabela sem classificações: carrega sem `--cat`) | idem |
 | 10268, 10299, 10261 | Censo 2022: ocupação 10+, rendimento 14+ por sexo, posição na ocupação (formal/informal) | idem |

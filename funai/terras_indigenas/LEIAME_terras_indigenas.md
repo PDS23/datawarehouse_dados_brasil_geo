@@ -8,11 +8,11 @@ periódica (`infra/scripts/atualizar_fontes.ps1`).
 
 ```
 funai/terras_indigenas/
-├── LEIAME_terras_indigenas.md · HISTORICO.md
+├── LEIAME_terras_indigenas.md
 ├── config.yaml                       servidor, camada, count, tolerâncias
 ├── sql/01_tabela.sql                 fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/terras_indigenas.py       baixa a camada inteira e reconcilia (usa dwlib/espelho.py)
-└── bruto/wfs/tis_poligonais.jsonl.gz a camada em GeoJSON, uma feição por linha (fora do git e do Drive)
+└── bruto/wfs/tis_poligonais.jsonl.gz a camada em GeoJSON, uma feição por linha (fora do git)
 ```
 
 ```powershell

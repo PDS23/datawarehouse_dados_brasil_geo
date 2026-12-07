@@ -32,9 +32,9 @@ Pipeline `scripts/localidades.py` (ver `scripts_comuns/LEIAME_pipelines.md`): ma
 ## Atualizar a malha inteira (`--atualizar-geometria`) — criado e APLICADO em 2026-10-20
 
 **Aplicado em 20/10/2026** (depois do backup `pre-malha-2025`): 2.429 geometrias substituídas (as antigas foram arquivadas em
-`dim.malha_anterior`, **tabela retirada em 30/10/2026** por decisão do usuário; cópia em `D:\backups\data_warehouse\malha_anterior_2026-10-30.dump`, fora do Drive e do git); os 5.573 municípios e as 27 UFs passaram a ter `ano_malha = 2025`; 0 geometrias inválidas.
+`dim.malha_anterior`, **tabela retirada em 30/10/2026**; há uma cópia em backup, fora do git); os 5.573 municípios e as 27 UFs passaram a ter `ano_malha = 2025`; 0 geometrias inválidas.
 A ponte PRODES foi refeita inteira em seguida (`analises/ponte_prodes_municipio/scripts/refazer_ponte_municipio.ps1`): 7.027.719 pares (eram
-7.028.540); a antiga ficou guardada em `resultados.prodes_municipio_malha_antiga` até o usuário decidir apagá-la.
+7.028.540); a antiga ficou guardada em `resultados.prodes_municipio_malha_antiga` até a retirada ser confirmada.
 `vetorial.sicar_imoveis.id_municipio` **não** foi recalculado: numa amostra de ~100 mil imóveis, 1,7% têm o município
 gravado diferente do município onde o imóvel está pela malha 2025; o dado gravado é o do CAR (atributo do cadastro),
 não derivado da nossa geometria.

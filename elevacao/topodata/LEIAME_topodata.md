@@ -1,11 +1,11 @@
 # elevacao/topodata — TOPODATA (INPE): altitude e declividade, via BDC/STAC
 
-> **Documento restaurado em 2026-10-20** a partir do texto do notebook (escrito em 2026-09/10). Estado em relação ao
+> **Estado em relação ao
 > padrão de fontes (ARQUITETURA.md): o download tem script (`scripts/baixar_topodata_*.py`); o processamento (mosaico,
 > declividade, COG) foi feito por comandos soltos descritos abaixo e **ainda não virou script reexecutável nem há
 > `config.yaml`**. Os rasters de `processado/` são montados no GeoServer (`infra/docker-compose.stack.yml`) e citados em
 > `catalogo.datasets` pelo caminho `elevacao/topodata/processado/...`: **não mover essa pasta sem ajustar os dois**.
-> O `bruto/` e o `processado/` não estão no git; o `processado/` está no Drive para compartilhar com a equipe.
+> O `bruto/` e o `processado/` não estão no git.
 
 ## Fonte atual (2026)
 
@@ -69,8 +69,7 @@ topodata/
 
 Padrão pra novas regiões/produtos: `bruto/<regiao>/<produto>/` pros arquivos
 originais, `processado/<regiao>/` pros derivados (mosaico, reprojeção,
-declividade, recortes por faixa). Isso é o mesmo padrão que o
-[ROADMAP.md](../../ROADMAP.md) prevê generalizar pro resto do data warehouse
+declividade, recortes por faixa). Esse é o padrão a generalizar para o resto do data warehouse
 conforme mais datasets forem entrando.
 
 ## O que está baixado hoje

@@ -22,6 +22,7 @@ backups/
 *.prj
 *.cpg
 *.zip
+**/*.xlsx
 
 # Python
 __pycache__/
@@ -34,47 +35,14 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Historico e relatorios do monitor (gerados localmente)
-infra/monitoramento/
-
-# Logs e relatorios gerados localmente
+# Logs, histórico do monitor e relatórios gerados localmente
 infra/logs/
+infra/monitoramento/
 *.log
 
-# Aplicações para clientes (projetos/): uso interno, NUNCA versionar — dados, listas de produtores, CAR, resultados e scripts de cada pedido
-# (decisão de 2026-11-13: o data warehouse é o projeto; as aplicações dele para clientes são outra coisa)
-projetos/
-
-# Material interno, pessoal ou de clientes: fica fora do repositorio publico (decisao de 2026-10-23; revisar antes do primeiro commit)
-HANDOFF_DESKTOP.md
-DICAS_DESENVOLVIMENTO_VAGAS.md
-infra/MIGRACAO_DESKTOP.md
-infra/migracao/
-**/*.xlsx
-pam_soja_2015_2025.sql
-
-# Politicas reais do Tailscale (e-mail e IPs da tailnet): o repositorio traz so o exemplo sanitizado
-infra/tailscale/politica_acesso.hujson
-infra/tailscale/politica_acesso_desktop.hujson
-
-# Configuracao local do assistente
-.claude/settings.local.json
+# SQL gerado pelos scripts (rode o gerador para recriar)
 infra/diagrama/descricoes_colunas.sql
 servicos/consulta_ia/sql/permissoes_consulta_ia.sql
 
-# Infraestrutura de acesso em equipe (rede Tailscale, Colab, papeis de analistas, pg_hba): nao faz parte do case publico
-# (decisao de 2026-10-23: o foco do portfolio e o conteiner Docker e os pipelines que baixam da fonte e gravam no banco)
+# Política de acesso e configuração de rede da instalação (contêm e-mails e endereços privados)
 infra/tailscale/
-infra/colab/
-infra/docker-compose.tailscale.yml
-infra/docker-compose.notebook.yml
-infra/postgres/pg_hba.conf
-infra/postgres/pg_hba.conf.original
-infra/postgres/LEIAME_pg_hba.md
-infra/postgres/analistas_setup.sql
-infra/postgres/novo_analista.sql
-infra/scripts/monitorar_docker_tailscale.ps1
-.claude/skills/
-
-# Configuracao local do assistente de IA (permissoes de comando desta maquina)
-.claude/

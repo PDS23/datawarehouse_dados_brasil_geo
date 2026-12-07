@@ -7,17 +7,17 @@ não traz tem a versão **fechada** (nada é apagado); UC que sumiu e voltou **i
 
 ## Esta fonte é uma CARGA MANUAL AUTORIZADA
 
-O projeto só carrega dado por pipeline que baixa direto da fonte (regra 8). **Esta é a exceção**, autorizada pelo usuário em 2026-10-27: o MMA publica o shapefile do CNUC mais
+O projeto só carrega dado por pipeline que baixa direto da fonte (regra 8). **Esta é a exceção**, autorizada em 2026-10-27: o MMA publica o shapefile do CNUC mais
 recente (2026_03 e 2026_07) apenas em links do **SharePoint** (com token, instáveis), que não se baixam por script; o CKAN só traz o shapefile até 2025_08. Como o dado
-atualizado importa mais que a automação total, o usuário baixa o zip e o coloca em `bruto/`.
+atualizado importa mais que a automação total, quem opera o banco baixa o zip e o coloca em `bruto/`.
 
 ```
 mma/unidades_conservacao/
-├── LEIAME_unidades_conservacao.md · HISTORICO.md
+├── LEIAME_unidades_conservacao.md
 ├── config.yaml                          CKAN, campos esperados, limites de sanidade, caixa do Brasil
 ├── sql/01_tabela.sql                    fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 ├── scripts/unidades_conservacao.py      lê o zip de bruto/ e reconcilia (usa dwlib/espelho.py); --verificar consulta o CKAN
-└── bruto/cnuc_AAAA_MM.zip               zip baixado à mão (fora do git e do Drive); o SHA-256 fica em catalogo.coletas
+└── bruto/cnuc_AAAA_MM.zip               zip baixado à mão (fora do git); o SHA-256 fica em catalogo.coletas
 ```
 
 **Para atualizar** (quando o MMA publicar uma edição nova): baixe o zip (SharePoint da página do dataset), coloque em `bruto/` **sem alterar nada** (o nome `cnuc_AAAA_MM.zip` dá a edição) e rode:

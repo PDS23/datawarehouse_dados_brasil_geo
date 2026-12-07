@@ -7,7 +7,7 @@ publicar tem a versão **fechada** (nada é apagado); o que sumiu e voltou **id�
 
 ```
 icmbio/areas_embargadas/
-├── LEIAME_areas_embargadas.md · HISTORICO.md
+├── LEIAME_areas_embargadas.md
 ├── config.yaml                          URL da camada, campos esperados, limites de sanidade
 ├── sql/01_tabela.sql                    fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
 └── scripts/areas_embargadas.py          baixa a camada (paginada) e reconcilia (usa dwlib/espelho.py e dwlib/documento.py)

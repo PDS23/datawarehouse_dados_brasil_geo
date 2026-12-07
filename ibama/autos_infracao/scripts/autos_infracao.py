@@ -344,7 +344,7 @@ def main():
                 destino = RAIZ / "bruto" / "auto_infracao_csv.zip"
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(zip_local, destino)
-                log(f"  bruto guardado em {destino.name} (ATENCAO: traz CPF completo; a pasta bruto/ fica fora do git e do Drive)")
+                log(f"  bruto guardado em {destino.name} (ATENCAO: traz CPF completo; a pasta bruto/ fica fora do git)")
             log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']:,} versoes inseridas, {stats['reabertos']:,} reabertas, "
                 f"{stats['ausentes']:,} fechadas por ausencia)".replace(",", "."))
             return 0

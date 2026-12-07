@@ -26,5 +26,5 @@ $config = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatter
     -ExecutionTimeLimit (New-TimeSpan -Hours 8) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName $nome -Action $acao -Trigger $gatilho -Settings $config -Principal $principal `
-    -Description "Atualiza PRODES, MapBiomas Alerta e SICAR e aplica a retencao de 30 dias (data warehouse GIS). ROADMAP, item 13." -Force | Out-Null
+    -Description "Atualiza PRODES, MapBiomas Alerta e SICAR e aplica a retencao de 30 dias (data warehouse GIS)." -Force | Out-Null
 Get-ScheduledTask -TaskName $nome | Get-ScheduledTaskInfo | Select-Object @{n="Tarefa";e={$nome}}, NextRunTime | Format-List
