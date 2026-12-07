@@ -466,7 +466,7 @@ def ler_documentacao(nome=None, secao=None):
     docs = _documentos()
     if not nome:
         registrar("ler_documentacao", {"nome": None}, inicio, True)
-        return {"documentos": docs, "nota": "Passe o caminho (ou parte dele, ex.: 'sicar', 'ibge/sidra') para ler um documento."}
+        return {"documentos": docs, "nota": "Passe o caminho (ou parte dele, ex.: 'sicar', 'fontes/ibge/sidra') para ler um documento."}
     termo = nome.strip().lower().replace("\\", "/")
     exato = [d for d in docs if d.lower() == termo]
     candidatos = exato or [d for d in docs if termo in d.lower()]

@@ -85,8 +85,8 @@ services:
     volumes:
       - geoserver_data:/opt/geoserver_data
       # Rasters lidos direto do disco, somente leitura.
-      - ../mapbiomas/uso_do_solo/processado:/rasters/mapbiomas:ro
-      - ../elevacao/topodata/processado:/rasters/topodata:ro
+      - ../fontes/mapbiomas/uso_do_solo/processado:/rasters/mapbiomas:ro
+      - ../fontes/elevacao/topodata/processado:/rasters/topodata:ro
     # Nesta stack o GeoServer fala com o banco pelo nome do servico
     # ("postgis"): GEOSERVER_DB_HOST=postgis no .env.
 

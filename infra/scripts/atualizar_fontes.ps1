@@ -128,21 +128,21 @@ try {
         }
     }
 
-    if ($Fontes -contains "prodes")    { Passo "PRODES"            (@("etl", "prodes/desmatamento/scripts/prodes_desmatamento.py") + $sim) @("vetorial.prodes_desmatamento") }
-    if ($Fontes -contains "marco_ue")  { Passo "PRODES marco UE" (@("etl", "prodes/marco_ue/scripts/marco_ue.py") + $sim) @("vetorial.prodes_marco_ue") }   # le a edicao do INPE e so baixa (~7 GB) se mudou
-    if ($Fontes -contains "mapbiomas") { Passo "MapBiomas Alerta" (@("etl", "mapbiomas/alerta/scripts/mapbiomas_alerta.py") + $sim) @("vetorial.mapbiomas_alerta") }
-    if ($Fontes -contains "funai")     { Passo "FUNAI (terras indigenas)" (@("etl", "funai/terras_indigenas/scripts/terras_indigenas.py") + $sim) @("vetorial.funai_terras_indigenas") }
-    if ($Fontes -contains "deter")     { Passo "DETER (alertas)" (@("etl", "deter/alertas/scripts/deter_alertas.py", "--paralelo", "2") + $sim) @("vetorial.deter_alertas") }   # 2 (nao 4): o INPE devolve 429 a 4 ao mesmo tempo (09/11/2026)
-    if ($Fontes -contains "ibama")     { Passo "IBAMA (embargos)" (@("etl", "ibama/embargos/scripts/embargos.py") + $sim) @("vetorial.ibama_embargos") }
-    if ($Fontes -contains "ibama_autos") { Passo "IBAMA (autos de infracao)" (@("etl", "ibama/autos_infracao/scripts/autos_infracao.py") + $sim) @("vetorial.ibama_autos_infracao") }   # zip regerado todo dia: o download (~10 s) e a leitura previa
-    if ($Fontes -contains "icmbio")    { Passo "ICMBio (areas embargadas)" (@("etl", "icmbio/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.icmbio_areas_embargadas") }
-    if ($Fontes -contains "icmbio_autos") { Passo "ICMBio (autos de infracao)" (@("etl", "icmbio/autos_infracao/scripts/autos_infracao.py") + $sim) @("vetorial.icmbio_autos_infracao") }   # le total + data de edicao da camada e so baixa se mudou
-    if ($Fontes -contains "sema")      { Passo "SEMA-MT (areas embargadas e desembargadas)" (@("etl", "sema_mt/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sema_mt_areas_embargadas", "vetorial.sema_mt_areas_desembargadas") }
-    if ($Fontes -contains "mte")       { Passo "MTE (cadastro de empregadores)" (@("etl", "mte/cadastro_empregadores/scripts/cadastro_empregadores.py") + $sim) @("tabular.mte_cadastro_empregadores") }
-    if ($Fontes -contains "sisema_mg") { Passo "Sisema-MG (areas embargadas)" (@("etl", "sisema_mg/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sisema_mg_areas_embargadas") }
-    if ($Fontes -contains "idaf_es")   { Passo "IDAF-ES (areas com embargo)" (@("etl", "idaf_es/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.idaf_es_areas_embargadas") }
-    if ($Fontes -contains "quilombolas") { Passo "IBGE (territorios quilombolas)" (@("etl", "ibge/territorios_quilombolas/scripts/territorios_quilombolas.py") + $sim) @("vetorial.ibge_territorios_quilombolas") }
-    if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) @("vetorial.sicar_imoveis") }
+    if ($Fontes -contains "prodes")    { Passo "PRODES"            (@("etl", "fontes/prodes/desmatamento/scripts/prodes_desmatamento.py") + $sim) @("vetorial.prodes_desmatamento") }
+    if ($Fontes -contains "marco_ue")  { Passo "PRODES marco UE" (@("etl", "fontes/prodes/marco_ue/scripts/marco_ue.py") + $sim) @("vetorial.prodes_marco_ue") }   # le a edicao do INPE e so baixa (~7 GB) se mudou
+    if ($Fontes -contains "mapbiomas") { Passo "MapBiomas Alerta" (@("etl", "fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py") + $sim) @("vetorial.mapbiomas_alerta") }
+    if ($Fontes -contains "funai")     { Passo "FUNAI (terras indigenas)" (@("etl", "fontes/funai/terras_indigenas/scripts/terras_indigenas.py") + $sim) @("vetorial.funai_terras_indigenas") }
+    if ($Fontes -contains "deter")     { Passo "DETER (alertas)" (@("etl", "fontes/deter/alertas/scripts/deter_alertas.py", "--paralelo", "2") + $sim) @("vetorial.deter_alertas") }   # 2 (nao 4): o INPE devolve 429 a 4 ao mesmo tempo (09/11/2026)
+    if ($Fontes -contains "ibama")     { Passo "IBAMA (embargos)" (@("etl", "fontes/ibama/embargos/scripts/embargos.py") + $sim) @("vetorial.ibama_embargos") }
+    if ($Fontes -contains "ibama_autos") { Passo "IBAMA (autos de infracao)" (@("etl", "fontes/ibama/autos_infracao/scripts/autos_infracao.py") + $sim) @("vetorial.ibama_autos_infracao") }   # zip regerado todo dia: o download (~10 s) e a leitura previa
+    if ($Fontes -contains "icmbio")    { Passo "ICMBio (areas embargadas)" (@("etl", "fontes/icmbio/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.icmbio_areas_embargadas") }
+    if ($Fontes -contains "icmbio_autos") { Passo "ICMBio (autos de infracao)" (@("etl", "fontes/icmbio/autos_infracao/scripts/autos_infracao.py") + $sim) @("vetorial.icmbio_autos_infracao") }   # le total + data de edicao da camada e so baixa se mudou
+    if ($Fontes -contains "sema")      { Passo "SEMA-MT (areas embargadas e desembargadas)" (@("etl", "fontes/sema_mt/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sema_mt_areas_embargadas", "vetorial.sema_mt_areas_desembargadas") }
+    if ($Fontes -contains "mte")       { Passo "MTE (cadastro de empregadores)" (@("etl", "fontes/mte/cadastro_empregadores/scripts/cadastro_empregadores.py") + $sim) @("tabular.mte_cadastro_empregadores") }
+    if ($Fontes -contains "sisema_mg") { Passo "Sisema-MG (areas embargadas)" (@("etl", "fontes/sisema_mg/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sisema_mg_areas_embargadas") }
+    if ($Fontes -contains "idaf_es")   { Passo "IDAF-ES (areas com embargo)" (@("etl", "fontes/idaf_es/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.idaf_es_areas_embargadas") }
+    if ($Fontes -contains "quilombolas") { Passo "IBGE (territorios quilombolas)" (@("etl", "fontes/ibge/territorios_quilombolas/scripts/territorios_quilombolas.py") + $sim) @("vetorial.ibge_territorios_quilombolas") }
+    if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "fontes/sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) @("vetorial.sicar_imoveis") }
     if ($Fontes -contains "retencao") {
         $apagar = if ($Simular) { @() } else { @("--apagar") }
         Passo "Retencao de versoes fechadas" (@("etl", "infra/scripts/limpar_versoes_fechadas.py") + $apagar)

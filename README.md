@@ -116,8 +116,8 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
    que é desfeita, sem gravar nada):
 
    ```powershell
-   .\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
-   .\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py
+   .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
+   .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py
    ```
 
 5. **(Opcional) Habilitar o servidor MCP:** crie o papel `consulta_ia` e as permissões por coluna, seguindo
@@ -146,7 +146,7 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 ```
 
 Para consultar o banco (versão vigente, `ST_MakeValid`, áreas em hectares, armadilhas por fonte), veja o [`GUIA_DE_USO.md`](GUIA_DE_USO.md).
-O guia de como escrever um pipeline novo está em [`scripts_comuns/LEIAME_pipelines.md`](scripts_comuns/LEIAME_pipelines.md).
+O guia de como escrever um pipeline novo está em [`pipelines/LEIAME_pipelines.md`](pipelines/LEIAME_pipelines.md).
 
 ## Estrutura do repositório
 
@@ -158,7 +158,7 @@ O guia de como escrever um pipeline novo está em [`scripts_comuns/LEIAME_pipeli
 │   └── bruto/                      dado baixado como veio (fora do git)
 ├── analises/                       resultados derivados, calculados sob demanda (ex.: desmatamento por imóvel)
 ├── servicos/consulta_ia/           servidor MCP de consulta por IA
-├── scripts_comuns/dwlib/           biblioteca dos pipelines: banco, HTTP com retentativa, WFS, SIDRA, catálogo de cargas
+├── pipelines/dwlib/           biblioteca dos pipelines: banco, HTTP com retentativa, WFS, SIDRA, catálogo de cargas
 ├── infra/                          Docker (PostGIS, GeoServer, ETL), SQL de administração, backup, retenção, diagrama do banco
 ├── ARQUITETURA.md                  convenções: schemas, nomes, versionamento, estrutura de uma fonte
 └── GUIA_DE_USO.md                  como consultar o banco

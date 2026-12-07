@@ -3,8 +3,8 @@
 # Uso, a partir de infra/ (o servico so existe sob o perfil "etl" e nao sobe com o "up"):
 #   docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl <script.py> [argumentos]
 # Exemplos:
-#   ... run --rm etl ibge/municipios/scripts/localidades.py --simular
-#   ... run --rm etl ibge/PAM/scripts/pam.py --desde 2023
+#   ... run --rm etl fontes/ibge/municipios/scripts/localidades.py --simular
+#   ... run --rm etl fontes/ibge/PAM/scripts/pam.py --desde 2023
 # A primeira vez constroi a imagem (infra/etl/Dockerfile).
 #
 # Banco: conecta como o papel de servico "etl" (so DML nas tabelas que alimenta), com a senha
@@ -24,7 +24,7 @@ services:
       PGDATABASE: data_warehouse
       PGUSER: etl
       PGPASSWORD: ${ETL_PASSWORD:?defina ETL_PASSWORD no .env (rode infra/scripts/criar_papel_etl.ps1)}
-      PYTHONPATH: /app/scripts_comuns
+      PYTHONPATH: /app/pipelines
       TZ: America/Sao_Paulo
     volumes:
       - ..:/app

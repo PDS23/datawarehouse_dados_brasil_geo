@@ -114,7 +114,7 @@ O banco não guarda CPF de pessoa física, só o hash. Para consultar sem expor 
 .\infra\scripts\dw.ps1 etl infra/scripts/consultar_documento.py 123.456.789-09
 ```
 
-Sem a chave do projeto (`ibama/embargos/segredo/`) não há como buscar CPF; CNPJ não depende dela.
+Sem a chave do projeto (`fontes/ibama/embargos/segredo/`) não há como buscar CPF; CNPJ não depende dela.
 
 ## 6. Desempenho em duas linhas
 

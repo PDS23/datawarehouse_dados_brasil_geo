@@ -35,7 +35,7 @@ docker compose -f docker-compose.stack.yml logs -f    # esperar "Server startup"
 ```
 
 Os pipelines rodam no contêiner `etl` (`docker-compose.etl.yml`), de preferência pelo atalho `scripts/dw.ps1 etl <script> [opções]`; o guia está em
-[`scripts_comuns/LEIAME_pipelines.md`](../scripts_comuns/LEIAME_pipelines.md). Painel do GeoServer (usuário e senha do `.env`):
+[`pipelines/LEIAME_pipelines.md`](../pipelines/LEIAME_pipelines.md). Painel do GeoServer (usuário e senha do `.env`):
 `http://localhost:8080/geoserver` (as portas ficam presas em `127.0.0.1` por padrão).
 
 ## Publicar o catálogo (GeoServer já no ar)

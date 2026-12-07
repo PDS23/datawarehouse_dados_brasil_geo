@@ -29,7 +29,7 @@ def main():
     if tipo == "CPF":
         chave = documento.chave()
         if chave is None:
-            raise SystemExit("sem a chave do HMAC (DW_CHAVE_HASH_CPF ou ibama/embargos/segredo/chave_hash_cpf.key): nao da para buscar CPF")
+            raise SystemExit("sem a chave do HMAC (DW_CHAVE_HASH_CPF ou fontes/ibama/embargos/segredo/chave_hash_cpf.key): nao da para buscar CPF")
         h = documento.hash_cpf(digitos, chave)
         filtro_ibama, filtro_icmbio, filtro_sema, filtro_mte, par = "cpf_embargado_hash = %s", "cpf_autuado_hash = %s", "cpf_embargado_hash = %s", "cpf_empregador_hash = %s", h
     else:

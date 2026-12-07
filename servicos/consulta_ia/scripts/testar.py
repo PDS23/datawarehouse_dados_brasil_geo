@@ -76,7 +76,7 @@ def t_rodada3():
     esperadas = {"vetorial.ibama_embargos", "vetorial.icmbio_areas_embargadas", "vetorial.sema_mt_areas_embargadas",
                  "vetorial.sisema_mg_areas_embargadas", "vetorial.idaf_es_areas_embargadas"}
     assert esperadas <= tabelas, esperadas - tabelas
-    sumario = c.ler_documentacao("prodes/desmatamento")["sumario"]
+    sumario = c.ler_documentacao("fontes/prodes/desmatamento")["sumario"]
     assert not any("a partir de" in x["secao"] for x in sumario), [x["secao"] for x in sumario]
     partidas = [t["tabela"] for t in c.listar_tabelas()["tabelas"]
                 if t.get("descricao") and t["descricao"].count("(") != t["descricao"].count(")") and not t["descricao"].endswith("…")]

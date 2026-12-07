@@ -238,7 +238,7 @@ tabelas:
     nome_regiao_natural: "Nome da região natural."
     tipo_regiao_natural: "Tipo da região natural."
   vetorial.ibge_territorios_quilombolas:
-    _tabela: "Territórios quilombolas oficialmente delimitados, em polígono, do IBGE (camada CGMAT qg_AAAA_620_territorioquilombola do servidor de mapas do IBGE; edição 2022). Não é a base do INCRA. Espelho versionado: vigente = vigente_ate IS NULL. Ver ibge/territorios_quilombolas/LEIAME_territorios_quilombolas.md."
+    _tabela: "Territórios quilombolas oficialmente delimitados, em polígono, do IBGE (camada CGMAT qg_AAAA_620_territorioquilombola do servidor de mapas do IBGE; edição 2022). Não é a base do INCRA. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/ibge/territorios_quilombolas/LEIAME_territorios_quilombolas.md."
     cd_recorte: "Código do recorte no IBGE (quadro + código do território, ex.: 6200055). Chave estável; uma versão vigente por território."
     cd_tq: "Código do território quilombola no IBGE."
     nm_tq: "Nome do território quilombola."
@@ -252,7 +252,7 @@ tabelas:
     geom_anomala: "Verdadeiro se a geometria veio fora da caixa do Brasil ou ausente; nesse caso geom fica NULL."
     geom_origem_texto: "Geometria original em EWKT, só quando geom_anomala."
   vetorial.sisema_mg_areas_embargadas:
-    _tabela: "Áreas embargadas pelo Sisema (Minas Gerais), polígonos da camada IDE:ide_2304_mg_areas_embargadas_sisema_pol da IDE-Sisema. Camada estadual: só vale para imóveis de MG. A fonte não informa situação nem desembargo (versão fechada = saiu da lista). Dado pessoal: o Sisema já publica o CPF mascarado e o nome de pessoa física só com iniciais. Espelho versionado. Ver sisema_mg/areas_embargadas/LEIAME_areas_embargadas.md."
+    _tabela: "Áreas embargadas pelo Sisema (Minas Gerais), polígonos da camada IDE:ide_2304_mg_areas_embargadas_sisema_pol da IDE-Sisema. Camada estadual: só vale para imóveis de MG. A fonte não informa situação nem desembargo (versão fechada = saiu da lista). Dado pessoal: o Sisema já publica o CPF mascarado e o nome de pessoa física só com iniciais. Espelho versionado. Ver fontes/sisema_mg/areas_embargadas/LEIAME_areas_embargadas.md."
     chave_linha: "Derivado: identidade do registro = auto de infração + enquadramento + documento + impressão da geometria (mais ordinal nos idênticos); a camada não tem id estável."
     id_fonte_camada: "Número da feição na camada (campo id); pode mudar entre publicações, não é chave."
     num_ai: "Número do auto de infração (um auto pode ter vários polígonos)."
@@ -284,7 +284,7 @@ tabelas:
     geom_anomala: "Verdadeiro se a geometria veio fora da caixa de MG ou ausente; nesse caso geom fica NULL."
     geom_origem_texto: "Geometria original em EWKT, só quando geom_anomala."
   vetorial.idaf_es_areas_embargadas:
-    _tabela: "Áreas com embargo do IDAF (Espírito Santo): polígonos da camada geonode:idaf_gelcof_fiscalizacao_area com n_iuf_embg preenchido. Camada estadual: só vale para imóveis do ES. Sem autuado, documento nem situação do embargo: serve ao cruzamento por polígono. Espelho versionado. Ver idaf_es/areas_embargadas/LEIAME_areas_embargadas.md."
+    _tabela: "Áreas com embargo do IDAF (Espírito Santo): polígonos da camada geonode:idaf_gelcof_fiscalizacao_area com n_iuf_embg preenchido. Camada estadual: só vale para imóveis do ES. Sem autuado, documento nem situação do embargo: serve ao cruzamento por polígono. Espelho versionado. Ver fontes/idaf_es/areas_embargadas/LEIAME_areas_embargadas.md."
     chave_linha: "Derivado: identidade do registro = processo + auto de embargo + código + impressão da geometria (mais ordinal nos idênticos)."
     fid_camada: "Número da feição na camada (campo fid); não é chave."
     projeto: "Número do projeto no IDAF."
@@ -316,7 +316,7 @@ tabelas:
     geom_anomala: "Verdadeiro se a geometria veio fora da caixa do ES ou ausente; nesse caso geom fica NULL."
     geom_origem_texto: "Geometria original em EWKT, só quando geom_anomala."
   vetorial.prodes_marco_ue:
-    _tabela: "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver prodes/marco_ue/LEIAME_marco_ue.md."
+    _tabela: "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/prodes/marco_ue/LEIAME_marco_ue.md."
     uuid: "Identificador do polígono no INPE; com bioma e camada identifica a feição."
     bioma: "Bioma do arquivo de origem (amazonia, caatinga, cerrado, mata_atlantica, pampa, pantanal)."
     camada_origem: "Camada do GeoPackage: marco_eu_deforestation (o marco), accumulated_deforestation_2000_marco (acumulado até 2000) ou residual_marco (resíduos)."
@@ -336,7 +336,7 @@ tabelas:
     sensor: "Sensor."
     edicao: "Versão (vAAAAMMDD) do GeoPackage do INPE em que esta versão do polígono entrou."
   vetorial.funai_terras_indigenas:
-    _tabela: "Terras indígenas (poligonais) da FUNAI, camada Funai:tis_poligonais do servidor de mapas da FUNAI. Espelho versionado: vigente = vigente_ate IS NULL. Ver funai/terras_indigenas/LEIAME_terras_indigenas.md."
+    _tabela: "Terras indígenas (poligonais) da FUNAI, camada Funai:tis_poligonais do servidor de mapas da FUNAI. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/funai/terras_indigenas/LEIAME_terras_indigenas.md."
     terrai_codigo: "Código da terra indígena na FUNAI. Chave estável; uma versão vigente por terra."
     terrai_nome: "Nome da terra indígena."
     etnia_nome: "Etnia(s) da terra indígena, como a FUNAI escreve."
@@ -355,7 +355,7 @@ tabelas:
     dominio_uniao: "true = domínio da União."
     data_atualizacao: "Data da última atualização do registro na FUNAI."
   vetorial.deter_alertas:
-    _tabela: "DETER (INPE): alertas de desmatamento e degradação quase em tempo real, Amazônia e Cerrado, do servidor de mapas do TerraBrasilis. Espelho versionado: vigente = vigente_ate IS NULL. É um sistema de alerta, não o dado oficial de desmatamento (PRODES). Ver deter/alertas/LEIAME_deter_alertas.md."
+    _tabela: "DETER (INPE): alertas de desmatamento e degradação quase em tempo real, Amazônia e Cerrado, do servidor de mapas do TerraBrasilis. Espelho versionado: vigente = vigente_ate IS NULL. É um sistema de alerta, não o dado oficial de desmatamento (PRODES). Ver fontes/deter/alertas/LEIAME_deter_alertas.md."
     id_bioma: "Bioma da camada de origem (1 Amazônia, 3 Cerrado)."
     gid: "Identificador que o INPE dá à linha (sufixo _hist = histórico consolidado, _curr = mês corrente). NÃO é único: repete entre os municípios que um polígono cruza e é reutilizado por alertas diferentes."
     chave_linha: "Derivado: município | data da imagem | classe | área no município. Com id_bioma e gid identifica a linha, porque a fonte não traz identificador único."
@@ -377,7 +377,7 @@ tabelas:
     id_municipio: "Município (dim.municipios), derivado de mun_geocod; NULL no Cerrado, onde a fonte só traz o nome."
     publish_month: "Mês de publicação do alerta (dia 1)."
   vetorial.ibama_embargos:
-    _tabela: "Termos de embargo do IBAMA, do CSV dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do embargado e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash. Ver ibama/embargos/LEIAME_embargos.md."
+    _tabela: "Termos de embargo do IBAMA, do CSV dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do embargado e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash. Ver fontes/ibama/embargos/LEIAME_embargos.md."
     chave_tad: "Derivado: número do termo | série | sequência (NUM_TAD, SER_TAD, SEQ_TAD). A fonte não tem identificador único; os três juntos são únicos."
     seq_tad: "Sequência interna do termo no IBAMA (vazia em cerca de 3 mil termos)."
     des_status_formulario: "Situação do termo: Lavrado, Cancelado, Excluído, Substituído por outro."
@@ -413,7 +413,7 @@ tabelas:
     geom: "Polígono da área embargada (WKT do IBAMA, tratado como SIRGAS 2000). Só cerca de 51% dos termos têm polígono."
     geom_ponto: "Derivado: ponto da latitude/longitude do termo."
   vetorial.mma_unidades_conservacao:
-    _tabela: "Unidades de conservação do CNUC (Ministério do Meio Ambiente): 3.406 com polígono e 170 só com ponto esquemático (edição 2026_07). Espelho versionado; carga manual autorizada (o shapefile recente só existe em SharePoint). Ver mma/unidades_conservacao/LEIAME_unidades_conservacao.md."
+    _tabela: "Unidades de conservação do CNUC (Ministério do Meio Ambiente): 3.406 com polígono e 170 só com ponto esquemático (edição 2026_07). Espelho versionado; carga manual autorizada (o shapefile recente só existe em SharePoint). Ver fontes/mma/unidades_conservacao/LEIAME_unidades_conservacao.md."
     cd_cnuc: "Código da UC no CNUC. Chave estável; uma versão vigente por UC."
     camada_origem: "Derivado: poligonos (UC com limite) ou pontos (UC sem polígono na edição; só um ponto esquemático)."
     docleg_id: "Identificador do documento legal da UC no CNUC (só polígonos)."
@@ -503,7 +503,7 @@ tabelas:
     satellite: "Satélite."
     sensor: "Sensor."
   vetorial.sicar_imoveis:
-    _tabela: "Imóveis do SICAR (CAR), coletados do WFS público do CAR, cancelados inclusive. Espelho versionado: vigente = vigente_ate IS NULL. Ver sicar/imoveis/LEIAME_sicar_imoveis.md."
+    _tabela: "Imóveis do SICAR (CAR), coletados do WFS público do CAR, cancelados inclusive. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/sicar/imoveis/LEIAME_sicar_imoveis.md."
     municipio: "Município em texto, como o CAR escreve."
   vetorial.v_prodes_municipio:
     _tabela: "View: polígonos do PRODES vigentes com o município que cada um cruza (lê resultados.prodes_municipio)."
@@ -517,7 +517,7 @@ tabelas:
     geom: "Geometria do polígono do PRODES."
 
   vetorial.sfb_florestas_publicas:
-    _tabela: "Cadastro Nacional de Florestas Públicas (Serviço Florestal Brasileiro): assentamentos, unidades de conservação, terras indígenas, glebas e áreas militares com floresta pública; edição 2025. Espelho versionado, baixado direto do portal do SFB. Ver sfb/florestas_publicas/LEIAME_florestas_publicas.md."
+    _tabela: "Cadastro Nacional de Florestas Públicas (Serviço Florestal Brasileiro): assentamentos, unidades de conservação, terras indígenas, glebas e áreas militares com floresta pública; edição 2025. Espelho versionado, baixado direto do portal do SFB. Ver fontes/sfb/florestas_publicas/LEIAME_florestas_publicas.md."
     chave_linha: "Derivado: o shapefile não tem id; identidade do registro = nome, categoria, classe, UF, códigos IBGE, ato legal, ano de criação e órgão (mais ordinal nos 4 casos idênticos)."
     nome: "Nome da área (assentamento, UC, gleba, terra indígena...)."
     categoria: "Sigla da categoria (PA, TI, APA, PARNA, FLONA, GLEBA ARRECADADA...); 'A / B' quando a área tem dupla afetação."
@@ -546,7 +546,7 @@ tabelas:
     edicao: "Derivado: edição do CNFP (ano) em que esta versão entrou."
 
   vetorial.icmbio_areas_embargadas:
-    _tabela: "Áreas embargadas do ICMBio (camada pública do ArcGIS Online do ICMBio): uma linha por polígono; 14.779 na carga de 27/10/2026. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome do autuado como a fonte publica. Ver icmbio/areas_embargadas/LEIAME_areas_embargadas.md."
+    _tabela: "Áreas embargadas do ICMBio (camada pública do ArcGIS Online do ICMBio): uma linha por polígono; 14.779 na carga de 27/10/2026. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome do autuado como a fonte publica. Ver fontes/icmbio/areas_embargadas/LEIAME_areas_embargadas.md."
     chave_linha: "Derivado: a camada não tem id único; identidade do polígono = número do embargo, série, auto de infração, documento, UC, município, UF, data e processo (mais ordinal nos idênticos)."
     objectid: "OBJECTID da camada na origem; não é estável entre republicações e não entra na comparação."
     vw_num_emb: "Sequencial da visão de origem; não entra na comparação."
@@ -586,7 +586,7 @@ tabelas:
     geom_origem_texto: "Controle: geometria original em texto quando anômala."
 
   vetorial.sema_mt_areas_embargadas:
-    _tabela: "Áreas embargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo vigente. Ver sema_mt/areas_embargadas/LEIAME_areas_embargadas.md."
+    _tabela: "Áreas embargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md."
     chave_linha: "Derivado: a camada não tem id único; identidade = termo de embargo, processo, auto de infração, documento, propriedade, data de lavratura e ano do desmatamento (mais ordinal nos idênticos)."
     objectid: "OBJECTID da camada na origem; não entra na comparação."
     nome: "Nome do embargado como a fonte publica (dado pessoal)."
@@ -612,7 +612,7 @@ tabelas:
     geom_origem_texto: "Controle: geometria original em texto quando anômala."
 
   vetorial.sema_mt_areas_desembargadas:
-    _tabela: "Áreas desembargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo ENCERRADO: não conta como embargo vigente. Ver sema_mt/areas_embargadas/LEIAME_areas_embargadas.md."
+    _tabela: "Áreas desembargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo ENCERRADO: não conta como embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md."
     chave_linha: "Derivado: a camada não tem id único; identidade = termo de embargo, processo, auto de infração, documento, propriedade, data de lavratura e ano do desmatamento (mais ordinal nos idênticos)."
     objectid: "OBJECTID da camada na origem; não entra na comparação."
     nome: "Nome do embargado como a fonte publica (dado pessoal)."
@@ -638,7 +638,7 @@ tabelas:
     geom_origem_texto: "Controle: geometria original em texto quando anômala."
 
   tabular.mte_cadastro_empregadores:
-    _tabela: "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md."
+    _tabela: "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver fontes/mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md."
     chave_linha: "Derivado: o ID do arquivo muda a cada edição; identidade = documento (hash do CPF ou CNPJ), ano da ação fiscal e estabelecimento (mais ordinal nos idênticos)."
     id_arquivo: "ID da linha no arquivo da edição; não entra na comparação."
     ano_acao_fiscal: "Ano da ação fiscal que flagrou o trabalho análogo ao de escravo."
@@ -658,7 +658,7 @@ tabelas:
     inclusao_cadastro_data: "Derivado: última data encontrada em inclusao_cadastro."
 
   vetorial.mma_areas_prioritarias:
-    _tabela: "Áreas Prioritárias para a Conservação da Biodiversidade (MMA), 2ª atualização (2022): 2.081 áreas em 7 shapefiles com esquemas diferentes, colunas comuns harmonizadas e todos os campos em atributos_originais. Espelho versionado. Ver mma/areas_prioritarias/LEIAME_areas_prioritarias.md."
+    _tabela: "Áreas Prioritárias para a Conservação da Biodiversidade (MMA), 2ª atualização (2022): 2.081 áreas em 7 shapefiles com esquemas diferentes, colunas comuns harmonizadas e todos os campos em atributos_originais. Espelho versionado. Ver fontes/mma/areas_prioritarias/LEIAME_areas_prioritarias.md."
     camada_origem: "Derivado: arquivo do MMA de onde a área veio (amazonia, caatinga, cerrado_pantanal, mata_atlantica, pampa, zona_costeira_marinha, areas_hibridas). A chave é camada_origem + cod_area."
     cod_area: "Código da área na camada (COD_area; ID_AP na zona costeira e marinha)."
     nome_area: "Nome da área, só nas camadas que o trazem."
@@ -676,7 +676,7 @@ tabelas:
     edicao: "Derivado: edição do MMA (do nome do arquivo, ex.: 2a atualizacao)."
 
   vetorial.ibge_geologia:
-    _tabela: "Geologia do BDiA (IBGE), escala 1:250.000: Mapa geológico do Brasil (litoestratigrafia) do BDiA, 1:250.000: uma feição por unidade geológica mapeada. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/geologia/LEIAME_geologia.md."
+    _tabela: "Geologia do BDiA (IBGE), escala 1:250.000: Mapa geológico do Brasil (litoestratigrafia) do BDiA, 1:250.000: uma feição por unidade geológica mapeada. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/geologia/LEIAME_geologia.md."
     id1: "ID da feição no shapefile do IBGE (a chave; único dentro da edição)."
     ordem: "Número de ordem da unidade na legenda."
     cd_fcim: "Código da folha da Carta Internacional do Mundo ao Milionésimo (CIM) em que a feição está."
@@ -702,7 +702,7 @@ tabelas:
     edicao: "Derivado: edição do BDiA (ano da pasta versao_AAAA) em que esta versão entrou."
 
   vetorial.ibge_geomorfologia:
-    _tabela: "Geomorfologia do BDiA (IBGE), escala 1:250.000: Mapa geomorfológico do Brasil (unidades do relevo) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/geomorfologia/LEIAME_geomorfologia.md."
+    _tabela: "Geomorfologia do BDiA (IBGE), escala 1:250.000: Mapa geomorfológico do Brasil (unidades do relevo) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/geomorfologia/LEIAME_geomorfologia.md."
     id1: "ID da feição no shapefile do IBGE (a chave; único dentro da edição)."
     cd_fcim: "Código da folha da Carta Internacional do Mundo ao Milionésimo (CIM) em que a feição está."
     leg_carga: "Código da unidade na legenda da carga original."
@@ -732,7 +732,7 @@ tabelas:
     edicao: "Derivado: edição do BDiA (ano da pasta versao_AAAA) em que esta versão entrou."
 
   vetorial.ibge_pedologia:
-    _tabela: "Pedologia do BDiA (IBGE), escala 1:250.000: Mapa de solos do Brasil (pedologia) do BDiA, 1:250.000: associações de solos por polígono. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/pedologia/LEIAME_pedologia.md."
+    _tabela: "Pedologia do BDiA (IBGE), escala 1:250.000: Mapa de solos do Brasil (pedologia) do BDiA, 1:250.000: associações de solos por polígono. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/pedologia/LEIAME_pedologia.md."
     id1: "ID da feição no shapefile do IBGE (a chave; único dentro da edição)."
     cd_fcim: "Código da folha da Carta Internacional do Mundo ao Milionésimo (CIM) em que a feição está."
     nom_unidad: "Nome (símbolo) da unidade de mapeamento de solos."
@@ -767,7 +767,7 @@ tabelas:
     edicao: "Derivado: edição do BDiA (ano da pasta versao_AAAA) em que esta versão entrou."
 
   vetorial.ibge_vegetacao:
-    _tabela: "Vegetação do BDiA (IBGE), escala 1:250.000: Mapa de vegetação do Brasil (cobertura vegetal natural e usos antrópicos) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/vegetacao/LEIAME_vegetacao.md."
+    _tabela: "Vegetação do BDiA (IBGE), escala 1:250.000: Mapa de vegetação do Brasil (cobertura vegetal natural e usos antrópicos) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/vegetacao/LEIAME_vegetacao.md."
     id1: "ID da feição no shapefile do IBGE (a chave; único dentro da edição)."
     cd_fcim: "Código da folha da Carta Internacional do Mundo ao Milionésimo (CIM) em que a feição está."
     leg_carga: "Código da unidade na legenda da carga original."
@@ -799,7 +799,7 @@ tabelas:
     edicao: "Derivado: edição do BDiA (ano da pasta versao_AAAA) em que esta versão entrou."
 
   vetorial.ana_bho_trechos_drenagem:
-    _tabela: "Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000: a rede de rios em linhas, cada trecho com o código da ottobacia e do curso d'água. Espelho versionado. Ver ana/bho/LEIAME_bho.md."
+    _tabela: "Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000: a rede de rios em linhas, cada trecho com o código da ottobacia e do curso d'água. Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md."
     chave_linha: "Derivado: chave da feição (campos da chave separados por |); '#2', '#3' nas repetições que a própria fonte traz."
     drn_pk: "Identificador do registro no banco da ANA."
     cotrecho: "Código do trecho de drenagem (chave)."
@@ -834,7 +834,7 @@ tabelas:
     edicao: "Derivado: versão da BHO (ex.: 02_03) em que esta versão entrou."
 
   vetorial.ana_bho_cursos_dagua:
-    _tabela: "Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000: cada rio inteiro como uma linha (vários trechos de drenagem formam um curso d'água). Espelho versionado. Ver ana/bho/LEIAME_bho.md."
+    _tabela: "Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000: cada rio inteiro como uma linha (vários trechos de drenagem formam um curso d'água). Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md."
     chave_linha: "Derivado: chave da feição (campos da chave separados por |); '#2', '#3' nas repetições que a própria fonte traz."
     wtc_pk: "Identificador do registro no banco da ANA."
     idcda: "Identificador do curso d'água (chave)."
@@ -853,7 +853,7 @@ tabelas:
     edicao: "Derivado: versão da BHO (ex.: 02_03) em que esta versão entrou."
 
   vetorial.ana_bho_linha_costa:
-    _tabela: "Linha de costa da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Linha de costa usada pela Base Hidrográfica Ottocodificada 1:250.000. Espelho versionado. Ver ana/bho/LEIAME_bho.md."
+    _tabela: "Linha de costa da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Linha de costa usada pela Base Hidrográfica Ottocodificada 1:250.000. Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md."
     chave_linha: "Derivado: chave da feição (campos da chave separados por |); '#2', '#3' nas repetições que a própria fonte traz."
     colinhacosta: "Código do segmento da linha de costa (chave)."
     nooriginal: "Nome original na base cartográfica."
@@ -863,7 +863,7 @@ tabelas:
     edicao: "Derivado: versão da BHO (ex.: 02_03) em que esta versão entrou."
 
   vetorial.ana_bho_bacias_otto:
-    _tabela: "Bacias hidrográficas Otto (níveis 1 a 6) da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Bacias hidrográficas ottocodificadas (Pfafstetter) agregadas por nível de 1 a 6 da Base Hidrográfica 1:250.000, numa tabela só (o nível está em wts_cd_pfafstetterbasincodelevel). Espelho versionado. Ver ana/bho/LEIAME_bho.md."
+    _tabela: "Bacias hidrográficas Otto (níveis 1 a 6) da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Bacias hidrográficas ottocodificadas (Pfafstetter) agregadas por nível de 1 a 6 da Base Hidrográfica 1:250.000, numa tabela só (o nível está em wts_cd_pfafstetterbasincodelevel). Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md."
     chave_linha: "Derivado: chave da feição (campos da chave separados por |); '#2', '#3' nas repetições que a própria fonte traz."
     wts_pk: "Identificador do registro no banco da ANA (único só dentro do nível)."
     wts_cd_pfafstetterbasin: "Código da bacia (Otto Pfafstetter)."
@@ -874,7 +874,7 @@ tabelas:
     geom_origem_texto: "Controle: geometria original em texto quando anômala."
     edicao: "Derivado: versão da BHO (ex.: 02_03) em que esta versão entrou."
   vetorial.ibama_autos_infracao:
-    _tabela: "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver ibama/autos_infracao/LEIAME_autos_infracao.md."
+    _tabela: "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver fontes/ibama/autos_infracao/LEIAME_autos_infracao.md."
     chave_auto: "Derivado: seq_auto_infracao; nos autos do aplicativo AI-e (sem ele) AIE|número|série|origem|processo."
     seq_auto_infracao: "Identificador sequencial do auto no IBAMA (SEQ_AUTO_INFRACAO). Vazio nos cerca de 7,3 mil autos do aplicativo AI-e."
     des_status_formulario: "Situação do formulário do auto de infração no sistema."
@@ -967,7 +967,7 @@ tabelas:
     geom: "Área autuada (WKT_GE_AREA_AUTUADA), em SIRGAS 2000; só cerca de 0,5% dos autos a têm. NULL quando ausente ou anômala."
     geom_ponto: "Derivado: ponto do auto a partir de longitude/latitude, só quando caem no Brasil."
   vetorial.icmbio_autos_infracao:
-    _tabela: "Autos de infração do ICMBio, da camada pública do ArcGIS Online do ICMBio (um ponto por auto). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do autuado como a fonte publica; CPF de pessoa física só como hash (a mesma chave do IBAMA). Ver icmbio/autos_infracao/LEIAME_autos_infracao.md."
+    _tabela: "Autos de infração do ICMBio, da camada pública do ArcGIS Online do ICMBio (um ponto por auto). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do autuado como a fonte publica; CPF de pessoa física só como hash (a mesma chave do IBAMA). Ver fontes/icmbio/autos_infracao/LEIAME_autos_infracao.md."
     chave_auto: "Derivado: numero_ai | serie | origem. O número do auto sozinho repete; os três juntos são únicos."
     objectid: "OBJECTID da camada (não é estável entre republicações; não entra na comparação)."
     vw_num_aut: "Sequencial da visão de origem (não entra na comparação)."

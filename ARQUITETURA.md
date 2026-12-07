@@ -172,7 +172,7 @@ CREATE TABLE catalogo.datasets (
 **Toda fonte tem a mesma estrutura**, e ela cresce sempre do mesmo jeito. Quem entende uma fonte entende todas. Antes de criar uma fonte nova, copie este padrão; não invente.
 
 ```
-<orgao>/<fonte>/                  ex.: sicar/imoveis, incra/assentamentos, ibge/PAM, prodes/desmatamento
+<orgao>/<fonte>/                  ex.: fontes/sicar/imoveis, fontes/incra/assentamentos, fontes/ibge/PAM, fontes/prodes/desmatamento
 ├── LEIAME_<fonte>.md             o que é, origem, tabela(s), método, como rodar, limites conhecidos
 ├── config.yaml                   URL, parâmetros e tolerâncias (nada fixo no código)
 ├── sql/                          NN_*.sql numerados na ordem de execução
@@ -196,13 +196,13 @@ Regras:
    esqueleto acima.
 5. **Análises derivadas** (cruzamentos entre fontes, ex.: desmatamento por imóvel) ficam fora da pasta de qualquer fonte e seguem o
    mesmo esqueleto internamente.
-6. **Código compartilhado** fica em `scripts_comuns/dwlib`; configuração de infraestrutura em `infra/`.
+6. **Código compartilhado** fica em `pipelines/dwlib`; configuração de infraestrutura em `infra/`.
 
-**Lacunas conhecidas** (fontes que ainda não cumprem o padrão por falta de pipeline reexecutável): `prodes/desmatamento`
-(só o download é script; falta `config.yaml`, `sql/` e carga), `elevacao/topodata` e `mapbiomas/uso_do_solo` (processamento
+**Lacunas conhecidas** (fontes que ainda não cumprem o padrão por falta de pipeline reexecutável): `fontes/prodes/desmatamento`
+(só o download é script; falta `config.yaml`, `sql/` e carga), `fontes/elevacao/topodata` e `fontes/mapbiomas/uso_do_solo` (processamento
 feito por comandos soltos documentados no LEIAME; falta script). Os rasters ficam onde estão: GeoServer e
 `catalogo.datasets` apontam para esses caminhos. Em `ibge/`, `municipios/` e `PAM/` ainda têm sobras fora do padrão
-(o teste de regressão do PAM fica em `ibge/PAM/scripts/`).
+(o teste de regressão do PAM fica em `fontes/ibge/PAM/scripts/`).
 
 **Decisão explícita**: a raiz do repositório é organizada **por fonte**,
 não por tipo de dado (`vetorial/`, `raster/` como pastas físicas) — essa
@@ -255,7 +255,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   diferirem exatamente pela quantidade de caracteres acentuados, o UTF-8
   está correto.
 - **Conflito de `PROJ_LIB`** entre o QGIS e o PostGIS Bundle — ver
-  [LEIAME_prodes_desmatamento.md](prodes/desmatamento/LEIAME_prodes_desmatamento.md) (seção do erro de PROJ). Vale
+  [LEIAME_prodes_desmatamento.md](fontes/prodes/desmatamento/LEIAME_prodes_desmatamento.md) (seção do erro de PROJ). Vale
   pra qualquer import via `ogr2ogr` do QGIS, não só PRODES.
 - **`UPDATE` num retrofit de FK numa tabela grande pode competir com
   autovacuum na mesma tabela.** Um `UPDATE` que reescreve milhões de linhas
@@ -284,7 +284,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   colunas de texto com `\d schema.tabela` logo depois do primeiro import —
   se vier estreita demais (`varchar(2)`, `varchar(3)`), alargar pra `text`
   antes de acumular mais dado.
-- **(Automatizado em 2026-10-22: a classe `Carga` de `scripts_comuns/dwlib/catalogo.py` roda `ANALYZE` na tabela do dataset ao fim de todo pipeline que termina bem; o papel `etl` tem `MAINTAIN`, ver `infra/postgres/manutencao.sql`. A regra abaixo vale para cargas feitas fora dos pipelines.)**
+- **(Automatizado em 2026-10-22: a classe `Carga` de `pipelines/dwlib/catalogo.py` roda `ANALYZE` na tabela do dataset ao fim de todo pipeline que termina bem; o papel `etl` tem `MAINTAIN`, ver `infra/postgres/manutencao.sql`. A regra abaixo vale para cargas feitas fora dos pipelines.)**
 - **Rodar `ANALYZE <tabela>` manualmente depois de qualquer carga ou
   atualização em massa (import inicial, retrofit de FK, etc.), não confiar
   só no autovacuum.** Descoberto em 2026-10-01: nenhuma tabela do projeto

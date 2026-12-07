@@ -5,7 +5,7 @@
 #   .\infra\scripts\dw.ps1 psql -Sql "create table ..."                                  # SQL que escreve, como postgres
 #   .\infra\scripts\dw.ps1 psql -Arquivo caminho\arquivo.sql                              # SQL de arquivo (acentos, varias linhas)
 #   .\infra\scripts\dw.ps1 psql -Papel etl -Sql "..."                                     # outro papel (padrao: postgres)
-#   .\infra\scripts\dw.ps1 etl mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular     # pipeline no conteiner etl
+#   .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular     # pipeline no conteiner etl
 #   .\infra\scripts\dw.ps1 backup pos-carga                                               # backup com etiqueta (backup_banco.ps1)
 #   .\infra\scripts\dw.ps1 sync-drive [-Simular]                                          # D: -> Drive (so codigo e documentacao)
 #   .\infra\scripts\dw.ps1 status                                                         # conteineres e ultimas cargas
@@ -63,7 +63,7 @@ switch ($Comando) {
         exit $codigo
     }
     "etl" {
-        if (-not $Resto) { Write-Error "etl exige o caminho do script (ex.: prodes/desmatamento/scripts/prodes_desmatamento.py)"; exit 2 }
+        if (-not $Resto) { Write-Error "etl exige o caminho do script (ex.: fontes/prodes/desmatamento/scripts/prodes_desmatamento.py)"; exit 2 }
         Push-Location (Join-Path $Raiz "infra")
         try {
             $argumentos = @("compose", "-f", "docker-compose.stack.yml", "-f", "docker-compose.etl.yml", "run", "--rm", "etl") + $Resto

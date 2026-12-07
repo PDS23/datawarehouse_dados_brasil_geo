@@ -80,7 +80,7 @@ def descrever_tabela(ctx: Context, tabela: str) -> dict:
 @servidor.tool(annotations=SO_LEITURA)
 def ler_documentacao(ctx: Context, nome: str | None = None, secao: str | None = None) -> dict:
     """Lê a documentação do projeto. Use para metodologia, cobertura, limitações e decisões de cada fonte.
-    Sem nome: lista os documentos. Com nome (caminho ou parte dele, ex.: 'sicar', 'ibge/sidra', 'ARQUITETURA'): documento curto vem
+    Sem nome: lista os documentos. Com nome (caminho ou parte dele, ex.: 'sicar', 'fontes/ibge/sidra', 'ARQUITETURA'): documento curto vem
     inteiro; documento longo vem só o início e o sumário das seções.
     secao (opcional): lê uma seção do documento, pelo título (ou parte dele) ou pelo número n do sumário."""
     return _chamar(ctx, consulta.ler_documentacao, nome, secao)

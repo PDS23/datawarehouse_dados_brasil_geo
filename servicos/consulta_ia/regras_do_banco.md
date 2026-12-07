@@ -63,4 +63,4 @@ MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, INCRA, MMA, SFB, ANA, MTE e os ór
 
 ## SIDRA (IBGE, dados tabulares)
 - `tabular.sidra_valor` é uma camada genérica com ids (variável, categoria, unidade); o significado de cada id está nas tabelas `dim.sidra_*`.
-  Leia `ler_documentacao('ibge/sidra')` antes de consultar.
+  Leia `ler_documentacao('fontes/ibge/sidra')` antes de consultar.

@@ -47,7 +47,7 @@ Antes de gravar uma UF grande, faça backup com etiqueta (`backup_banco.ps1 -Eti
 
 ## Situação em 2026-10-20 (depois da troca do SICAR pelo WFS)
 
-`vetorial.sicar_imoveis` foi reconstruída do zero pelo WFS do CAR (ids novos; ver `sicar/imoveis/LEIAME_sicar_imoveis.md`).
+`vetorial.sicar_imoveis` foi reconstruída do zero pelo WFS do CAR (ids novos; ver `fontes/sicar/imoveis/LEIAME_sicar_imoveis.md`).
 As tabelas `desmatamento_imovel` e `desmatamento_imovel_controle` foram **apagadas** nessa troca e **estão vazias/inexistentes
 até serem recriadas**: rode `desmatamento_imovel.ps1 -UF XX` por UF (o script recria a estrutura sozinho). O script serve na
 tabela nova sem mudanças (usa `id`, `cod_imovel`, `cod_estado`, `vigente_ate`, `geom` e `num_area`, que continuam existindo).

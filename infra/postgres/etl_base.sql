@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS catalogo.cargas (
     linhas_rejeitadas bigint,
     mensagem          text
 );
-COMMENT ON TABLE catalogo.cargas IS 'Uma linha por execucao de pipeline de coleta automatizada (scripts_comuns/dwlib).';
+COMMENT ON TABLE catalogo.cargas IS 'Uma linha por execucao de pipeline de coleta automatizada (pipelines/dwlib).';
 GRANT SELECT, INSERT, UPDATE ON catalogo.cargas TO etl;
 GRANT USAGE ON SEQUENCE catalogo.cargas_id_seq TO etl;
 
