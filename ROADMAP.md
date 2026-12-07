@@ -1056,8 +1056,9 @@ erDiagram
     - ✅ **Fase 1 feita em 2026-11-19:** servidor MCP somente leitura, sem dado pessoal, stdio, só nesta máquina
       ([LEIAME](servicos/consulta_ia/LEIAME_consulta_ia.md)). Papel `consulta_ia` com permissão por coluna gerada de `colunas_pessoais`
       (`infra/diagrama/descricoes_colunas.yaml`); 5 ferramentas; 32 testes passando.
-    - **Fase 2 (a aprovar):** transporte HTTP pela tailnet, atrás do Tailscale Serve, com a identidade do Tailscale no registro. Exige regra nova na
-      política do Tailscale.
+    - ✅ **Fase 2 feita em 2026-12-07 (0.3.0):** o mesmo servidor por HTTP na tailnet (porta 8765, Tailscale Serve), sempre ligado, com o login do
+      Tailscale de cada pessoa no registro, porteiro que recusa acesso sem identidade e limite de chamadas simultâneas por pessoa. Falta o usuário
+      aplicar no painel a regra `tcp:8765` para `autogroup:shared` e passar a URL às colegas (guia por cliente no LEIAME).
     - **Próximas etapas da visão (decididas, sem desenho ainda):**
       - schema próprio por analista para gravar análises (as fontes continuam só leitura);
       - gravar resultado com a versão das fontes usada (liga ao item 19);

@@ -19,12 +19,15 @@ DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'consulta_ia') THEN
         -- nasce SEM SENHA (não entra até rodar senha_papel_servico.ps1)
-        CREATE ROLE consulta_ia LOGIN NOINHERIT NOCREATEDB NOCREATEROLE CONNECTION LIMIT 5;
+        CREATE ROLE consulta_ia LOGIN NOINHERIT NOCREATEDB NOCREATEROLE CONNECTION LIMIT 10;
     END IF;
 END $$;
 
 COMMENT ON ROLE consulta_ia IS 'Servidor MCP de consulta (servicos/consulta_ia): só leitura, sem colunas de dado pessoal. Permissões geradas por gerar_permissoes.py.';
 
+-- 10 conexões (eram 5 até 2026-12-07): cada chamada de ferramenta abre uma; o servidor HTTP da tailnet usa até 8 ao mesmo tempo
+-- (config.yaml, http.simultaneas_total) e sobram 2 para o stdio desta máquina.
+ALTER ROLE consulta_ia CONNECTION LIMIT 10;
 ALTER ROLE consulta_ia SET default_transaction_read_only = on;
 ALTER ROLE consulta_ia SET statement_timeout = '120s';
 ALTER ROLE consulta_ia SET idle_in_transaction_session_timeout = '60s';

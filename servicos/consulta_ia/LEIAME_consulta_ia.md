@@ -8,7 +8,8 @@ Por que MCP e não "uma IA nossa": o MCP é um protocolo aberto. O servidor é e
 projeto não mantém modelo, chave de API nem interface de chat. O que é específico do projeto (as regras do banco, as proteções, o
 catálogo) fica aqui, versionado, e vale para todas as IAs.
 
-Estado: **fase 1** (2026-11-19). Roda só nesta máquina, pelo transporte stdio. A fase 2 (equipe, pela tailnet) está no fim deste documento.
+Estado: **fase 2** (2026-12-07, versão 0.3.0). O mesmo servidor atende de dois jeitos: por **stdio**, nesta máquina (fase 1, 2026-11-19), e
+por **HTTP na tailnet**, para a equipe, com a identidade de cada pessoa vinda do Tailscale. Ver "Fase 2" no fim deste documento.
 
 ## Como o MCP funciona, em uma página
 
@@ -18,6 +19,8 @@ Estado: **fase 1** (2026-11-19). Roda só nesta máquina, pelo transporte stdio.
   (documentos legíveis). Aqui os três carregam `regras_do_banco.md`.
 - **Transporte stdio:** o cliente inicia o processo (aqui, um contêiner) e troca mensagens JSON-RPC pela entrada e saída padrão. Regra de
   ouro: nada pode ir para a saída padrão além do protocolo; avisos vão para a saída de erro.
+- **Transporte Streamable HTTP:** as mesmas mensagens JSON-RPC, em `POST` para uma URL (`/mcp`). O servidor fica ligado o tempo todo e várias
+  pessoas o usam ao mesmo tempo; o cliente só precisa da URL. O texto que chega à IA é o mesmo nos dois transportes.
 - A lógica fica em `scripts/consulta.py`, funções Python comuns testáveis sem MCP. O `servidor.py` só as expõe (SDK oficial `mcp`, versão 2.3.0:
   no 2.x a classe se chama `MCPServer`; o `FastMCP` dos tutoriais antigos é o 1.x).
 
@@ -45,7 +48,8 @@ território pelos códigos IBGE, **ausência de dado só vale dentro da cobertur
      aparece para a IA depois de rodar o gerador de novo: o erro possível é a IA não ver um dado, nunca ver um dado pessoal por esquecimento.
      O gerador avisa se uma coluna listada não existe (erro de digitação) e se alguma coluna liberada tem cara de dado pessoal.
    - Lê **todas as versões** (vigentes e fechadas): o histórico é o diferencial do banco. O papel `leitura` não serve aqui: ele lê tudo.
-2. **Limites do papel:** sessão somente leitura, `statement_timeout` de 120 s, `temp_file_limit` de 5 GB, no máximo 5 conexões.
+2. **Limites do papel:** sessão somente leitura, `statement_timeout` de 120 s, `temp_file_limit` de 5 GB, no máximo 10 conexões (eram 5
+   até a fase 2).
 3. **O servidor** (`scripts/consulta.py`):
    - uma conexão nova por chamada, em transação `READ ONLY` que termina em `ROLLBACK`: nada do que a consulta fizer sobrevive à chamada,
      nem um `set_config`;
@@ -58,7 +62,7 @@ território pelos códigos IBGE, **ausência de dado só vale dentro da cobertur
    - avisos quando a consulta lê tabela versionada sem filtrar a versão, ou usa `ST_Area` em graus.
 4. **Contêiner:** repositório montado **somente leitura**, processo sem root; a única pasta com escrita é o registro.
 5. **Registro:** cada chamada vira uma linha JSONL em `infra/logs/consulta_ia/AAAA-MM.jsonl`, fora do git: ferramenta, SQL, ok ou erro, tempo,
-   linhas, tabelas lidas, origem e usuário (na fase 2).
+   linhas, tabelas lidas, versão do servidor, origem (`stdio` ou `tailnet`) e, na tailnet, o login do Tailscale de quem chamou.
 
 ## Instalação (uma vez, como administrador do banco)
 
@@ -96,13 +100,30 @@ claude mcp add consulta-dw -- docker compose -f D:/data_warehouse/infra/docker-c
 
 Outros clientes MCP usam o mesmo comando. O `-T` é obrigatório: sem ele o Docker abre um terminal virtual e mistura caracteres no protocolo.
 
+**Pela tailnet (colegas, de qualquer máquina com o Tailscale e o nó do servidor compartilhado):** a URL é
+`http://datawarehouse.<nome-da-tailnet>.ts.net:8765/mcp`, sempre com o **nome completo** do nó. Pelo IP não funciona, porque o Tailscale
+Serve atende pelo nome. O nome curto só resolve para quem é membro da tailnet. Não há senha nem chave: quem a política deixa chegar na
+porta 8765 entra, identificado pelo login do Tailscale.
+
+| Cliente | Onde | Configuração |
+|---|---|---|
+| Claude Code | terminal | `claude mcp add --transport http consulta-dw <URL>` |
+| Antigravity | `%USERPROFILE%\.gemini\config\mcp_config.json` | `"consulta-dw": {"serverUrl": "<URL>"}` dentro de `"mcpServers"` |
+| Gemini CLI | `~/.gemini/settings.json` | `"consulta-dw": {"httpUrl": "<URL>"}` dentro de `"mcpServers"` |
+| VS Code (Copilot) | `.vscode/mcp.json` | `"consulta-dw": {"type": "http", "url": "<URL>"}` dentro de `"servers"` |
+| Cursor | `~/.cursor/mcp.json` | `"consulta-dw": {"url": "<URL>"}` dentro de `"mcpServers"` |
+| Claude Desktop | `claude_desktop_config.json` | ainda não liga direto em URL HTTP local: use a ponte `mcp-remote` (precisa do Node.js): `"consulta-dw": {"command": "npx", "args": ["-y", "mcp-remote", "<URL>", "--allow-http"]}` |
+
+Os chats na web (claude.ai, gemini.google.com, chatgpt.com) **não alcançam a tailnet**: rodam nos servidores do provedor, não na máquina da
+pessoa. Depois de ligar, peça à IA "liste as fontes do banco": `listar_fontes` responde com `servidor: consulta-dw 0.3.0`.
+
 ## Testes
 
 ```bash
 docker compose -f infra/docker-compose.stack.yml -f infra/docker-compose.consulta_ia.yml run --rm -T --entrypoint python consulta_ia servicos/consulta_ia/scripts/testar.py
 ```
 
-O `scripts/testar.py` roda 40 testes (entre eles: cobertura real, permissões e estatísticas em dia com o banco, proveniência de tabela particionada e três chamadas paralelas sem fila), sem IA, e sai com código 1 se algum falhar:
+O `scripts/testar.py` roda 42 testes (entre eles: cobertura real, permissões e estatísticas em dia com o banco, proveniência de tabela particionada, três chamadas paralelas sem fila e o modo HTTP), sem IA, e sai com código 1 se algum falhar:
 - **as ferramentas**;
 - **os ataques que precisam ser barrados:**
   - coluna pessoal, `SELECT *` em tabela com dado pessoal, hash de CPF;
@@ -116,9 +137,11 @@ O `scripts/testar.py` roda 40 testes (entre eles: cobertura real, permissões e 
 - **as perguntas de referência** (`perguntas_referencia.yaml`): o SQL que uma IA bem orientada deveria escrever e a faixa esperada do
   resultado. Servem também para avaliar uma IA: faça a pergunta e compare;
 - **o protocolo MCP de ponta a ponta:** sobe o servidor por stdio, como o Claude Desktop, lista as ferramentas, chama uma e confere o erro
-  legível.
+  legível;
+- **o modo HTTP:** sobe o mesmo app HTTP em 127.0.0.1 e confere o porteiro (sem identidade, navegador e Host de fora são recusados), uma
+  sessão MCP com o cabeçalho que o Tailscale acrescenta (e o login no registro) e o limite de chamadas simultâneas por pessoa.
 
-Em 2026-11-19, os 32 passaram.
+Em 2026-12-07, os 42 passaram.
 
 ## Calibração do limite de custo (2026-11-19)
 
@@ -149,8 +172,60 @@ que o custo não prevê. Os dois valores estão em `config.yaml`.
 - O schema temporário (`CREATE TEMP TABLE`) continua possível, porque o PostgreSQL o concede a todos (`PUBLIC`). Não toca em dado nenhum; o
   `statement_timeout` limita o tamanho.
 
-## Fase 2: equipe pela tailnet (a fazer, depende de aprovação)
+## Fase 2: equipe pela tailnet (2026-12-07)
 
-- Transporte HTTP (Streamable HTTP do MCP) atrás do Tailscale Serve que já existe no `dw-tailscale`.
-- O Tailscale repassa quem está acessando (`Tailscale-User-Login`); isso vai para o registro e dá identidade sem senha na aplicação.
-- Exige uma regra nova na política do Tailscale. Fica para depois da fase 1 validada no uso.
+```
+IA da colega (Claude Code, Antigravity...)            desktop do servidor (Docker)
+   │  HTTP POST /mcp, dentro do túnel WireGuard    ┌───────────────────────────────────────────────────────────────┐
+   └──────── tailnet (porta 8765) ──────────────▶  │ dw-tailscale: Tailscale Serve                                 │
+                                                   │   a política da tailnet já decidiu se ela chega na 8765;      │
+                                                   │   apaga Tailscale-User-* forjado e põe o login verdadeiro     │
+                                                   │   └▶ proxy para 127.0.0.1:8000 (rede DO MESMO contêiner)      │
+                                                   │        dw-consulta-ia-http: porteiro ▶ ferramentas ▶ PostGIS  │
+                                                   └───────────────────────────────────────────────────────────────┘
+```
+
+- **Transporte:** Streamable HTTP do MCP, `servidor.py --http`, serviço `consulta_ia_http` em `infra/docker-compose.consulta_ia.yml`, sempre
+  ligado (`restart: unless-stopped`). Ele usa a **rede do contêiner `dw-tailscale`** (`network_mode: container:`) e escuta só em
+  `127.0.0.1:8000`: não aparece nas portas do Windows nem na rede do compose (os outros contêineres não o alcançam).
+- **Por que dentro do contêiner do Tailscale:** o Tailscale Serve só acrescenta os cabeçalhos de identidade quando o proxy aponta para
+  `127.0.0.1`. Na porta da tailnet ele publica `HTTP` (sem TLS): o tráfego já vai cifrado pelo WireGuard da tailnet, e o certificado HTTPS
+  publicaria o nome do nó nos registros públicos de certificados (Certificate Transparency).
+- **Identidade sem senha:** o Serve põe `Tailscale-User-Login` em cada requisição (também para quem recebeu o nó compartilhado) e apaga esse
+  cabeçalho se vier forjado do cliente (testado em 2026-12-07). O login vai para cada linha do registro.
+- **Porteiro** (`servidor.py`, falha fechada): recusa requisição **sem identidade** (403; dispositivo com etiqueta, como o do Colab, não tem
+  identidade), **com `Origin`** (403; navegador, contra uma página maliciosa usando o navegador da colega) e com **Host fora da tailnet**
+  (421).
+- **Limites por pessoa** (`config.yaml`, seção `http`): até 3 chamadas simultâneas por pessoa e 8 no total (o papel tem 10 conexões; sobram 2
+  para o stdio desta máquina). Chamada além do limite espera até 60 s por uma vaga e depois volta um erro que explica à IA o que fazer.
+- **Quem chega na porta 8765** é a política de acesso da tailnet, aplicada no painel do Tailscale: os convidados do nó compartilhado
+  (`autogroup:shared`) ganham `tcp:8765`, e o teste da política garante que `tag:colab` **não** chega. A configuração do Serve
+  (`infra/tailscale/serve/serve.json`) e a política ficam fora do git, como o resto da rede.
+- **Operação:**
+  - subir ou atualizar: `docker compose -f infra/docker-compose.stack.yml -f infra/docker-compose.consulta_ia.yml up -d consulta_ia_http`;
+  - **código novo:** `docker restart dw-consulta-ia-http`, porque o processo fica vivo e o código é montado, não copiado. Confira a versão
+    em `listar_fontes.servidor` ou no campo `versao` do registro;
+  - **se o `dw-tailscale` reiniciar ou for recriado**, a rede dele muda: `docker restart dw-consulta-ia-http`;
+  - **mudou o `serve.json`:** o Tailscale do contêiner não percebe a edição, porque a pasta montada do Docker Desktop não avisa mudança.
+    Carregue com `docker exec -i dw-tailscale tailscale serve set-raw < infra/tailscale/serve/serve.json` (rodar no `cmd`) ou reinicie o
+    `dw-tailscale`.
+- **Custo:** os tokens são de quem usa a IA, na assinatura ou chave dela. Aqui o custo é CPU e conexões do banco, que os limites acima
+  seguram.
+
+Configuração da rede, com o nome da tailnet trocado por `<tailnet>`. O `serve.json` ganha a porta 8765 e o proxy:
+
+```json
+{
+  "TCP": { "8080": { "TCPForward": "geoserver:8080" }, "5432": { "TCPForward": "postgis:5432" }, "8765": { "HTTP": true } },
+  "Web": { "datawarehouse.<tailnet>.ts.net:8765": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:8000" } } } }
+}
+```
+
+Na política de acesso, a regra dos convidados e os testes:
+
+```hujson
+{"src": ["autogroup:shared"], "dst": ["datawarehouse"], "ip": ["tcp:8080", "tcp:5432", "tcp:8765"]},
+// em "tests": o dono chega na 8765; o Colab (tag:colab) não
+{"src": "<dono>", "accept": ["datawarehouse:8080", "datawarehouse:5432", "datawarehouse:8765"]},
+{"src": "tag:colab", "accept": ["datawarehouse:5432"], "deny": ["datawarehouse:8080", "datawarehouse:22", "datawarehouse:8765"]},
+```

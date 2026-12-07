@@ -12,6 +12,8 @@ MapBiomas Alerta, IBGE, IBAMA, ICMBio, FUNAI, INCRA, MMA, SFB, ANA, MTE e os ór
    planejador, que costuma subestimar junções espaciais: passar por ele não garante que a consulta caiba no tempo (60 s). Para um
    cruzamento grande, comece por um município e aumente o recorte.
 4. Na resposta, sempre diga **a fonte, a tabela, a data da última coleta** (vem em `proveniencia`) e mostre o SQL usado.
+5. O servidor é compartilhado pela equipe: no máximo **3 chamadas ao mesmo tempo** por pessoa. Prefira uma consulta que agrega tudo a
+   várias consultas paralelas.
 
 ## Versões (o histórico é o diferencial deste banco)
 - As tabelas das fontes vivas são **espelhos versionados**: cada linha tem `vigente_desde` e `vigente_ate`. A fonte mudou um registro: a versão

@@ -50,3 +50,15 @@ documentacao:
 
 registro:
   pasta: infra/logs/consulta_ia          # um arquivo JSONL por mês (fora do git)
+
+# Fase 2: o mesmo servidor por HTTP (Streamable HTTP do MCP), para as colegas pela tailnet. O processo escuta só em 127.0.0.1, dentro do
+# contêiner do Tailscale; quem o alcança é o proxy do Tailscale Serve, que acrescenta a identidade de quem chamou (Tailscale-User-Login).
+http:
+  porta_interna: 8000                    # 127.0.0.1:8000 no contêiner dw-tailscale; na tailnet o Serve publica a porta 8765
+  caminho: /mcp                          # URL das colegas: http://<nó do servidor>:8765/mcp
+  # O papel consulta_ia tem CONNECTION LIMIT 10 e cada chamada abre uma conexão: 8 para o HTTP, sobram 2 para o stdio desta máquina.
+  simultaneas_total: 8
+  simultaneas_por_usuario: 3             # uma IA que dispara muitas chamadas paralelas não toma a vez das outras pessoas
+  espera_vaga_s: 60                      # chamada além do limite espera até isto por uma vaga; depois volta erro explicando
+  # Cabeçalho Host aceito (além de 127.0.0.1/localhost): nomes MagicDNS da tailnet. Requisição com Origin (navegador) é recusada.
+  sufixo_host: .ts.net

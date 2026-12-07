@@ -6,6 +6,15 @@
 # Teste das ferramentas e das perguntas de referência (sem IA):
 #   docker compose -f docker-compose.stack.yml -f docker-compose.consulta_ia.yml run --rm -T --entrypoint python consulta_ia servicos/consulta_ia/scripts/testar.py
 #
+# Fase 2 (colegas pela tailnet): serviço consulta_ia_http, sempre ligado, o mesmo servidor em Streamable HTTP. Ele mora na REDE DO
+# CONTÊINER dw-tailscale (network_mode), escutando só em 127.0.0.1:8000: nada nas portas do Windows, nada na rede do compose. Quem o
+# alcança é o Tailscale Serve (infra/tailscale/serve/serve.json, porta 8765 da tailnet), que acrescenta Tailscale-User-Login; a política
+# de acesso da tailnet diz quem chega na 8765. Subir ou atualizar (a partir de infra/):
+#   docker compose -f docker-compose.stack.yml -f docker-compose.consulta_ia.yml up -d consulta_ia_http
+# Se o dw-tailscale for recriado ou reiniciado, a rede dele muda e este serviço precisa reiniciar junto:
+#   docker restart dw-consulta-ia-http
+# Código novo (o repositório é montado, não copiado): também basta reiniciar.
+#
 # Banco: papel consulta_ia (servicos/consulta_ia/sql/papel_consulta_ia.sql), senha CONSULTA_IA_PASSWORD do .env
 # (gerada por infra/scripts/senha_papel_servico.ps1), por "postgis":5432.
 services:
@@ -29,4 +38,27 @@ services:
     volumes:
       - ..:/app:ro                                        # código e documentação: o servidor não altera nada no repositório
       - ./logs/consulta_ia:/app/infra/logs/consulta_ia    # único lugar com escrita: o registro das chamadas (fora do git)
+    working_dir: /app
+
+  consulta_ia_http:
+    image: dw-consulta-ia:local                           # a mesma imagem do stdio (construída pelo serviço acima)
+    container_name: dw-consulta-ia-http
+    profiles: ["consulta_ia_http"]                        # sobe só quando nomeado no comando acima; depois o restart o mantém
+    restart: unless-stopped
+    network_mode: "container:dw-tailscale"                # 127.0.0.1 aqui é o do contêiner do Tailscale (alvo do Serve)
+    command: ["--http"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      PGHOST: postgis                                     # o dw-tailscale está na rede do compose: o nome resolve igual
+      PGPORT: "5432"
+      PGDATABASE: data_warehouse
+      PGUSER: consulta_ia
+      PGPASSWORD: ${CONSULTA_IA_PASSWORD:?defina CONSULTA_IA_PASSWORD no .env (rode infra/scripts/senha_papel_servico.ps1)}
+      CONSULTA_IA_ORIGEM: tailnet
+      TZ: America/Sao_Paulo
+    volumes:
+      - ..:/app:ro
+      - ./logs/consulta_ia:/app/infra/logs/consulta_ia
     working_dir: /app

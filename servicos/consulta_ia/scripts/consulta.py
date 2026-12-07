@@ -8,12 +8,15 @@ fizer (nem um set_config) sobrevive à chamada. Proteções do `consultar`, alé
   - linhas e texto limitados; geometria resumida (tipo, área, comprimento, centroide) em vez do WKB;
   - avisos quando a consulta lê tabela versionada sem filtrar a versão, ou mede área em graus.
 """
+import contextlib
+import contextvars
 import datetime as dt
 import decimal
 import fnmatch
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
 import uuid
@@ -23,7 +26,7 @@ import psycopg
 import yaml
 from psycopg import sql
 
-VERSAO = "0.2.2"   # vai no serverInfo do MCP, em listar_fontes e em cada linha do registro: diz qual código respondeu
+VERSAO = "0.3.0"   # vai no serverInfo do MCP, em listar_fontes e em cada linha do registro: diz qual código respondeu
 RAIZ = Path(__file__).resolve().parents[3]
 PASTA = RAIZ / "servicos" / "consulta_ia"
 CFG = yaml.safe_load((PASTA / "config.yaml").read_text(encoding="utf-8"))
@@ -69,6 +72,42 @@ def _ler(consulta, params=None):
     return linhas
 
 
+# Quem pediu (login do Tailscale no modo HTTP; vazio no stdio, onde o processo é de uma pessoa só). Vai em cada linha do registro.
+USUARIO = contextvars.ContextVar("usuario", default=None)
+_TRAVA = threading.Lock()
+_VAGAS = {}     # usuário -> semáforo; "*" = todas as pessoas juntas
+
+
+def _vaga(chave, n):
+    with _TRAVA:
+        if chave not in _VAGAS:
+            _VAGAS[chave] = threading.BoundedSemaphore(n)
+        return _VAGAS[chave]
+
+
+@contextlib.contextmanager
+def vez(usuario=None):
+    """Uma chamada de ferramenta: marca quem pediu e, no modo HTTP (usuario preenchido), respeita os limites de chamadas simultâneas
+    (por pessoa e no total; config.yaml, seção http). Cada chamada abre uma conexão, e o papel tem CONNECTION LIMIT: sem este limite,
+    uma IA disparando dez consultas em paralelo tomaria todas as conexões e as colegas receberiam erro do banco."""
+    marca = USUARIO.set(usuario)
+    pegas = []
+    try:
+        if usuario:
+            lim = CFG["http"]
+            for chave, n, quem in ((usuario, lim["simultaneas_por_usuario"], "suas"), ("*", lim["simultaneas_total"], "de todos")):
+                vaga = _vaga(chave, n)
+                if not vaga.acquire(timeout=lim["espera_vaga_s"]):
+                    raise ErroConsulta(f"servidor ocupado: já há {n} chamadas {quem} em andamento e nenhuma terminou em "
+                                       f"{lim['espera_vaga_s']} s. Espere as anteriores terminarem e mande menos chamadas ao mesmo tempo.")
+                pegas.append(vaga)
+        yield
+    finally:
+        for vaga in reversed(pegas):
+            vaga.release()
+        USUARIO.reset(marca)
+
+
 def registrar(ferramenta, argumentos, inicio, ok, erro=None, extra=None):
     """Uma linha JSONL por chamada em infra/logs/consulta_ia/AAAA-MM.jsonl. Falha ao gravar o log não derruba a ferramenta."""
     try:
@@ -77,7 +116,8 @@ def registrar(ferramenta, argumentos, inicio, ok, erro=None, extra=None):
         agora = dt.datetime.now().astimezone()
         linha = {"em": agora.isoformat(timespec="seconds"), "versao": VERSAO, "ferramenta": ferramenta, "argumentos": argumentos,
                  "ok": ok, "erro": erro, "tempo_ms": round((time.monotonic() - inicio) * 1000),
-                 "origem": os.environ.get("CONSULTA_IA_ORIGEM", "local"), "usuario": os.environ.get("CONSULTA_IA_USUARIO")}
+                 "origem": os.environ.get("CONSULTA_IA_ORIGEM", "local"),
+                 "usuario": USUARIO.get() or os.environ.get("CONSULTA_IA_USUARIO")}
         linha.update(extra or {})
         with open(pasta / f"{agora:%Y-%m}.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(linha, ensure_ascii=False, default=str) + "\n")

@@ -259,6 +259,105 @@ def t_paralelo():
     return asyncio.run(rodar())
 
 
+def t_vez_limites():
+    """Modo HTTP: a mesma pessoa não passa do limite de chamadas simultâneas (espera e, sem vaga, recebe erro claro); outra pessoa
+    não é afetada; no stdio (sem usuário) não há limite."""
+    import threading
+    velho = dict(c.CFG["http"])
+    c.CFG["http"].update(simultaneas_por_usuario=1, simultaneas_total=8, espera_vaga_s=0.3)
+    try:
+        dentro, solta = threading.Event(), threading.Event()
+
+        def segura():
+            with c.vez("teste-limite-a@exemplo"):
+                dentro.set()
+                solta.wait(5)
+        t = threading.Thread(target=segura)
+        t.start()
+        dentro.wait(5)
+        try:
+            with c.vez("teste-limite-a@exemplo"):
+                raise AssertionError("a segunda chamada simultânea da mesma pessoa passou")
+        except c.ErroConsulta as e:
+            assert "servidor ocupado" in str(e), e
+        with c.vez("teste-limite-b@exemplo"):
+            assert c.USUARIO.get() == "teste-limite-b@exemplo"
+        with c.vez(None), c.vez(None):
+            pass
+        solta.set()
+        t.join(5)
+        with c.vez("teste-limite-a@exemplo"):
+            pass
+        assert c.USUARIO.get() is None
+        return "2ª chamada da mesma pessoa recusada após a espera; outra pessoa e o stdio livres"
+    finally:
+        c.CFG["http"].clear()
+        c.CFG["http"].update(velho)
+
+
+def t_http():
+    """Modo HTTP de ponta a ponta, sem a tailnet: sobe o mesmo app ASGI do servidor em 127.0.0.1 e confere o porteiro (sem identidade,
+    navegador, Host de fora) e uma sessão MCP com o cabeçalho que o Tailscale Serve acrescenta, que vai para o registro."""
+    import json
+    import socket
+    import threading
+    import time
+    import urllib.error
+    import urllib.request
+
+    import httpx2
+    import uvicorn
+    from mcp import Client
+    from mcp.client.streamable_http import streamable_http_client
+
+    import servidor
+
+    with socket.socket() as so:
+        so.bind(("127.0.0.1", 0))
+        porta = so.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(servidor.app_http(), host="127.0.0.1", port=porta, log_level="error"))
+    fio = threading.Thread(target=srv.run, daemon=True)
+    fio.start()
+    for _ in range(100):
+        if srv.started:
+            break
+        time.sleep(0.05)
+    url = f"http://127.0.0.1:{porta}{c.CFG['http']['caminho']}"
+    try:
+        def status(cab):
+            corpo = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode()
+            req = urllib.request.Request(url, data=corpo, method="POST", headers={
+                "Content-Type": "application/json", "Accept": "application/json, text/event-stream", **cab})
+            try:
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    return r.status
+            except urllib.error.HTTPError as e:
+                return e.code
+        assert status({}) == 403, "sem identidade passou"
+        assert status({"Tailscale-User-Login": "x@exemplo", "Origin": "http://evil.example"}) == 403, "navegador passou"
+        assert status({"Tailscale-User-Login": "x@exemplo", "Host": "evil.example:8765"}) == 421, "Host de fora passou"
+
+        login = f"teste-http-{os.getpid()}@exemplo"
+
+        async def sessao():
+            http = httpx2.AsyncClient(headers={"Tailscale-User-Login": login, "Host": "datawarehouse.exemplo.ts.net:8765"})
+            async with http, Client(streamable_http_client(url, http_client=http)) as cliente:
+                nomes = sorted(t.name for t in (await cliente.list_tools()).tools)
+                r = await cliente.call_tool("consultar", {"sql": "SELECT 1 AS um"})
+                assert not r.is_error, r
+                return nomes
+        nomes = asyncio.run(sessao())
+        assert nomes == ["consultar", "descrever_tabela", "ler_documentacao", "listar_fontes", "listar_tabelas"], nomes
+        assert "ctx" not in str(servidor.servidor._tool_manager.get_tool("consultar").parameters), "ctx vazou para o esquema"
+        log = sorted((c.RAIZ / c.CFG["registro"]["pasta"]).glob("*.jsonl"))[-1].read_text(encoding="utf-8").splitlines()
+        minhas = [json.loads(x) for x in log if login in x]
+        assert any(x["ferramenta"] == "consultar" and x["ok"] for x in minhas), "chamada não registrada com o login"
+        return f"porteiro barra 3 casos; sessão MCP por HTTP com {len(nomes)} ferramentas; login no registro"
+    finally:
+        srv.should_exit = True
+        fio.join(10)
+
+
 def main():
     caso("listar_fontes (enxuto, cobertura real)", t_listar_fontes)
     caso("listar_fontes: filtro e detalhado", t_listar_fontes_filtro)
@@ -300,6 +399,8 @@ def main():
         caso(f"ref: {p['pergunta']}", pergunta(p))
     caso("protocolo MCP por stdio", t_protocolo)
     caso("chamadas paralelas sem fila", t_paralelo)
+    caso("modo HTTP: limite de chamadas simultâneas", t_vez_limites)
+    caso("modo HTTP: porteiro e sessão MCP", t_http)
 
     falhas = [r for r in RESULTADOS if not r[0]]
     for ok, nome, detalhe in RESULTADOS:

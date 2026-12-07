@@ -67,3 +67,17 @@
 - **2026-12-04 (tarde)** — rodada 3 da Gemini com o servidor reiniciado: tudo das rodadas 1 e 2 confirmado na 0.2.1. 0.2.2 com os três ajustes
   finos que ela achou: sumário ignora blocos de código; filtro de `listar_fontes` pelo radical e sem acento; resumo de descrição corta só em
   `. ` fora de parênteses. Testes: 40 de 40.
+- **2026-12-07** — 0.3.0, **fase 2: a equipe pela tailnet** (desenho aprovado pelo usuário no mesmo dia).
+  - Mesmo servidor em Streamable HTTP (`servidor.py --http`), serviço `consulta_ia_http` sempre ligado, na rede do contêiner `dw-tailscale`,
+    escutando só em `127.0.0.1:8000`. O Tailscale Serve publica a porta 8765 na tailnet (HTTP sem TLS: o WireGuard já cifra, e o certificado
+    poria o nome do nó nos registros públicos de certificados).
+  - Identidade sem senha: o Serve acrescenta `Tailscale-User-Login`, que vai para cada linha do registro. Testado pela tailnet: um
+    `Tailscale-User-Login` forjado pelo cliente foi trocado pelo login verdadeiro.
+  - Porteiro (falha fechada): recusa sem identidade (403), com `Origin` de navegador (403) e com Host fora da tailnet (421).
+  - Limites: 3 chamadas simultâneas por pessoa e 8 no total; além disso, espera até 60 s e volta erro explicando. `CONNECTION LIMIT` do papel
+    `consulta_ia` de 5 para 10.
+  - Política da tailnet (aplicada pelo usuário no painel): `autogroup:shared` ganha `tcp:8765`; teste garante que `tag:colab` não chega.
+  - Achado: o Tailscale do contêiner não percebe edição no `serve.json` (pasta montada do Docker Desktop não avisa mudança); carregar com
+    `tailscale serve set-raw`. Pelo IP o Serve devolve 404: a URL usa o nome completo do nó.
+  - Guia de conexão por cliente no LEIAME (Claude Code, Antigravity, Gemini CLI, VS Code, Cursor; Claude Desktop pela ponte `mcp-remote`).
+  - Testes: 42 de 42 (novos: porteiro e sessão MCP por HTTP; limite por pessoa).
