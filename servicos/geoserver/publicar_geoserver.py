@@ -32,7 +32,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-INFRA = Path(__file__).resolve().parent.parent
+PASTA = Path(__file__).resolve().parent                # servicos/geoserver
+INFRA = PASTA.parents[1] / "infra"                      # compose e .env
 WORKSPACE = "dw"
 NAMESPACE_URI = "http://dw.local"
 JSON = "application/json"
@@ -43,7 +44,7 @@ SLD = "application/vnd.ogc.sld+xml"
 # no caso do PRODES) e o GeoServer so precisa de um retangulo aproximado.
 BBOX_BRASIL = {"minx": -73.99, "miny": -33.75, "maxx": -28.83, "maxy": 5.28}
 
-# (nome no GeoServer, arquivo em infra/estilos/)
+# (nome no GeoServer, arquivo em servicos/geoserver/estilos/)
 ESTILOS = [
     ("mapbiomas_uso_solo", "mapbiomas_uso_solo.sld"),
     ("declividade_graus", "declividade_graus.sld"),
@@ -100,8 +101,8 @@ VETORIAIS = [
                "cruza a divisa aparece uma vez por município. Filtre por "
                "id_municipio (código IBGE) para consultas leves.",
      "estilo": "prodes_desmatamento"},
-    # Fontes novas (2026-10-27): sempre por VIEW (infra/postgres/views_geoserver.sql), so a versao vigente. As de embargo NAO trazem nome nem documento do
-    # embargado: o titular se obtem com infra/scripts/consultar_embargo.py (quem tem acesso ao banco).
+    # Fontes novas (2026-10-27): sempre por VIEW (db/esquema/views_geoserver.sql), so a versao vigente. As de embargo NAO trazem nome nem documento do
+    # embargado: o titular se obtem com pipelines/consultar_embargo.py (quem tem acesso ao banco).
     {"store": "dw_vetorial", "nome": "v_funai_terras_indigenas", "titulo": "FUNAI - Terras indígenas",
      "resumo": "665 terras indígenas da FUNAI (WFS da FUNAI), versão vigente. fase_ti diz a fase do processo (declarada, homologada, regularizada...).",
      "estilo": "terra_indigena"},
@@ -163,21 +164,21 @@ VETORIAIS = [
      "estilo": "alerta_desmatamento"},
     {"store": "dw_vetorial", "nome": "v_ibama_embargos_poligonos", "titulo": "IBAMA - Termos de embargo (com polígono)",
      "resumo": "Termos de embargo do IBAMA que têm polígono (~60 mil), versão vigente, INCLUSIVE os já desembargados (veja sit_desembargo e sit_cancelado). Sem nome nem documento do "
-               "embargado: use o identificador chave_tad (ou num_auto_infracao, num_processo) com infra/scripts/consultar_embargo.py para saber o titular. Desenha só em escala maior que 1:2.000.000.",
+               "embargado: use o identificador chave_tad (ou num_auto_infracao, num_processo) com pipelines/consultar_embargo.py para saber o titular. Desenha só em escala maior que 1:2.000.000.",
      "estilo": "embargo"},
     {"store": "dw_vetorial", "nome": "v_ibama_embargos_pontos", "titulo": "IBAMA - Termos de embargo (só ponto)",
      "resumo": "Termos de embargo do IBAMA SEM polígono, só com o ponto (latitude/longitude do termo): o ponto indica o lugar, não a área embargada. Sem nome nem documento do embargado: "
-               "use chave_tad com infra/scripts/consultar_embargo.py. Há ainda cerca de 15 mil termos sem geometria nenhuma, que só aparecem na busca por documento.",
+               "use chave_tad com pipelines/consultar_embargo.py. Há ainda cerca de 15 mil termos sem geometria nenhuma, que só aparecem na busca por documento.",
      "estilo": "embargo_ponto"},
     {"store": "dw_vetorial", "nome": "v_icmbio_areas_embargadas", "titulo": "ICMBio - Áreas embargadas",
      "resumo": "Áreas embargadas pelo ICMBio (~14,5 mil polígonos), versão vigente. Um embargo (numero_emb) tem vários polígonos. Sem nome nem documento do autuado: use numero_emb "
-               "(ou numero_ai, processo) com infra/scripts/consultar_embargo.py. area_texto é texto livre da fonte, não a área do polígono.",
+               "(ou numero_ai, processo) com pipelines/consultar_embargo.py. area_texto é texto livre da fonte, não a área do polígono.",
      "estilo": "embargo"},
     {"store": "dw_vetorial", "nome": "v_sema_mt_areas_embargadas", "titulo": "SEMA-MT - Áreas embargadas (Mato Grosso)",
-     "resumo": "Áreas embargadas pela SEMA-MT (Mato Grosso), embargo vigente, versão vigente. Sem nome nem documento: use t_embargo com infra/scripts/consultar_embargo.py.",
+     "resumo": "Áreas embargadas pela SEMA-MT (Mato Grosso), embargo vigente, versão vigente. Sem nome nem documento: use t_embargo com pipelines/consultar_embargo.py.",
      "estilo": "embargo"},
     {"store": "dw_vetorial", "nome": "v_sema_mt_areas_desembargadas", "titulo": "SEMA-MT - Áreas desembargadas (Mato Grosso, embargo encerrado)",
-     "resumo": "Áreas cujo embargo pela SEMA-MT foi ENCERRADO: não contam como embargo vigente. Sem nome nem documento: use t_embargo com infra/scripts/consultar_embargo.py.",
+     "resumo": "Áreas cujo embargo pela SEMA-MT foi ENCERRADO: não contam como embargo vigente. Sem nome nem documento: use t_embargo com pipelines/consultar_embargo.py.",
      "estilo": "embargo_encerrado"},
 ]
 
@@ -306,7 +307,7 @@ def garantir_workspace(gs, env):
 
 def publicar_estilos(gs, env):
     for nome, arquivo in ESTILOS:
-        sld = (INFRA / "estilos" / arquivo).read_bytes()
+        sld = (PASTA / "estilos" / arquivo).read_bytes()
         if gs.existe(f"workspaces/{WORKSPACE}/styles/{nome}.json"):
             status, corpo = gs.pedir("PUT", f"workspaces/{WORKSPACE}/styles/{nome}", sld, SLD)
             acao = "atualizado"

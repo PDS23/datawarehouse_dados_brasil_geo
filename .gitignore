@@ -41,7 +41,7 @@ infra/monitoramento/
 *.log
 
 # SQL gerado pelos scripts (rode o gerador para recriar)
-infra/diagrama/descricoes_colunas.sql
+db/diagrama/descricoes_colunas.sql
 servicos/consulta_ia/sql/permissoes_consulta_ia.sql
 
 # Política de acesso e configuração de rede da instalação (contêm e-mails e endereços privados)

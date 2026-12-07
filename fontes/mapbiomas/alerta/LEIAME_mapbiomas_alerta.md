@@ -57,6 +57,6 @@ alertas, nenhum de 2026; servidor em 2026-10-21: 543.378).
 
 **Carga completa feita em 2026-10-21:** 543.378 alertas (2018 a 2026; 2.947 cancelados), todos vigentes, 865 MB com índices; download em 323 s e gravação em 362 s no total
 (28 fatias, 6 ao mesmo tempo). Por ano: 2018 1.941 | 2019 56.822 | 2020 99.394 | 2021 91.741 | 2022 85.798 | 2023 85.088 | 2024 61.147 | 2025 46.350 | 2026 15.097.
-Reexecutar atualiza só o que mudou (teste em faixa: repetição sem regravar nada). Retenção das versões fechadas: `infra/retencao.yaml` (30 dias desde 2026-10-23; era 1 ano), aplicada no fim da atualização agendada.
+Reexecutar atualiza só o que mudou (teste em faixa: repetição sem regravar nada). Retenção das versões fechadas: `db/retencao.yaml` (30 dias desde 2026-10-23; era 1 ano), aplicada no fim da atualização agendada.
 
 Licença: dados abertos do MapBiomas Alerta; confirmar os termos de uso e a citação antes de redistribuir.

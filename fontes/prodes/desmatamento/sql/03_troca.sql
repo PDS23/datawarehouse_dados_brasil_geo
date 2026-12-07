@@ -3,7 +3,7 @@
 -- Rodar como postgres, UMA vez, DEPOIS do backup e com a ponte nova ja construida e validada (refazer_ponte_municipio.ps1):
 --   Get-Content fontes/prodes\desmatamento\sql\03_troca.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 -- Em seguida: refazer_ponte_municipio.ps1 -Trocar -SufixoAntiga carga_manual_antiga  (troca a ponte e recria a view v_prodes_municipio
--- so com os vigentes), infra/postgres/retencao.sql (DELETE do etl na tabela movida) e publicar_geoserver.py --recriar v_prodes_municipio.
+-- so com os vigentes), db/esquema/retencao.sql (DELETE do etl na tabela movida) e publicar_geoserver.py --recriar v_prodes_municipio.
 -- Uma transacao: ou troca tudo, ou nada. So ASCII de proposito.
 BEGIN;
 

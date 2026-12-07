@@ -196,7 +196,7 @@ Regras:
    esqueleto acima.
 5. **Análises derivadas** (cruzamentos entre fontes, ex.: desmatamento por imóvel) ficam fora da pasta de qualquer fonte e seguem o
    mesmo esqueleto internamente.
-6. **Código compartilhado** fica em `pipelines/dwlib`; configuração de infraestrutura em `infra/`.
+6. **Código compartilhado** fica em `pipelines/dwlib`; o banco (SQL, esquema, retenção, backup) em `db/`; implantação (Docker) em `infra/`.
 
 **Lacunas conhecidas** (fontes que ainda não cumprem o padrão por falta de pipeline reexecutável): `fontes/prodes/desmatamento`
 (só o download é script; falta `config.yaml`, `sql/` e carga), `fontes/elevacao/topodata` e `fontes/mapbiomas/uso_do_solo` (processamento
@@ -213,9 +213,9 @@ lugar pra rebaixar, reprocessar, documentar).
 
 ## Diagrama do banco (gerado, não desenhado à mão)
 
-[`infra/diagrama/modelo_banco.svg`](infra/diagrama/modelo_banco.svg) mostra as tabelas, as colunas principais e as chaves estrangeiras; a
-versão interativa (clique numa tabela para ver todas as colunas) é `infra/diagrama/modelo_banco_pagina.html`. Os dois são **gerados a partir do
-catálogo do PostgreSQL** por `infra/scripts/gerar_diagrama_banco.py` (rode de novo sempre que o esquema mudar; não há desenho manual para
+[`db/diagrama/modelo_banco.svg`](../db/diagrama/modelo_banco.svg) mostra as tabelas, as colunas principais e as chaves estrangeiras; a
+versão interativa (clique numa tabela para ver todas as colunas) é `db/diagrama/modelo_banco_pagina.html`. Os dois são **gerados a partir do
+catálogo do PostgreSQL** por `db/manutencao/gerar_diagrama_banco.py` (rode de novo sempre que o esquema mudar; não há desenho manual para
 desatualizar). `id_fonte → dim.fontes` existe em quase toda tabela e aparece como a etiqueta `fonte`, sem linha, para o desenho não virar um novelo.
 
 ## Espelhos versionados (regra de 2026-10-21; SICAR e PRODES)
@@ -231,7 +231,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   (ficaria desatualizada); o status vem do cruzamento com a origem. Cada resultado registra de que edição das fontes depende, para
   ser recalculado quando ela mudar, e as **views `v_*_vigente`** mostram só o que ainda vale.
 - **Retenção:** versões fechadas de registros que a origem retirou e não voltaram são apagadas, com os resultados dependentes,
-  depois de um prazo (padrão 365 dias; `infra/retencao.yaml`) pela rotina `infra/scripts/limpar_versoes_fechadas.py`. Só relata
+  depois de um prazo (padrão 365 dias; `db/retencao.yaml`) pela rotina `db/manutencao/limpar_versoes_fechadas.py`. Só relata
   sem `--apagar`; o agendamento é opcional. O prazo é também a janela em que uma retirada pode ser revertida por reabertura.
 
 ## Pegadinhas / lições aprendidas (pra não repetir)
@@ -255,7 +255,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   diferirem exatamente pela quantidade de caracteres acentuados, o UTF-8
   está correto.
 - **Conflito de `PROJ_LIB`** entre o QGIS e o PostGIS Bundle — ver
-  [LEIAME_prodes_desmatamento.md](fontes/prodes/desmatamento/LEIAME_prodes_desmatamento.md) (seção do erro de PROJ). Vale
+  [LEIAME_prodes_desmatamento.md](../fontes/prodes/desmatamento/LEIAME_prodes_desmatamento.md) (seção do erro de PROJ). Vale
   pra qualquer import via `ogr2ogr` do QGIS, não só PRODES.
 - **`UPDATE` num retrofit de FK numa tabela grande pode competir com
   autovacuum na mesma tabela.** Um `UPDATE` que reescreve milhões de linhas
@@ -284,7 +284,7 @@ sumirem de uma vez, a carga não grava. Cada coleta fica em `catalogo.coletas` (
   colunas de texto com `\d schema.tabela` logo depois do primeiro import —
   se vier estreita demais (`varchar(2)`, `varchar(3)`), alargar pra `text`
   antes de acumular mais dado.
-- **(Automatizado em 2026-10-22: a classe `Carga` de `pipelines/dwlib/catalogo.py` roda `ANALYZE` na tabela do dataset ao fim de todo pipeline que termina bem; o papel `etl` tem `MAINTAIN`, ver `infra/postgres/manutencao.sql`. A regra abaixo vale para cargas feitas fora dos pipelines.)**
+- **(Automatizado em 2026-10-22: a classe `Carga` de `pipelines/dwlib/catalogo.py` roda `ANALYZE` na tabela do dataset ao fim de todo pipeline que termina bem; o papel `etl` tem `MAINTAIN`, ver `db/esquema/manutencao.sql`. A regra abaixo vale para cargas feitas fora dos pipelines.)**
 - **Rodar `ANALYZE <tabela>` manualmente depois de qualquer carga ou
   atualização em massa (import inicial, retrofit de FK, etc.), não confiar
   só no autovacuum.** Descoberto em 2026-10-01: nenhuma tabela do projeto
@@ -353,7 +353,7 @@ tocado, com `UNIQUE (id_prodes, id_municipio)` e as duas FKs; mais uma
 `id_municipio` como coluna comum. O `id` da ponte é o identificador único
 que o GeoServer precisa. Resultado: filtro por chave em ~0,2 s, em qualquer
 cliente, sem `viewparams`. SQL completo em
-[construir_ponte_municipio.sql](analises/ponte_prodes_municipio/scripts/construir_ponte_municipio.sql).
+[construir_ponte_municipio.sql](../analises/ponte_prodes_municipio/scripts/construir_ponte_municipio.sql).
 
 Regra geral: **se a relação entre dois conjuntos espaciais pode ser N:N,
 modelar como ponte; coluna única só quando a relação é garantidamente 1:N**

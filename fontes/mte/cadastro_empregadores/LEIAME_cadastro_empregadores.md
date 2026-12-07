@@ -27,7 +27,7 @@ fontes/mte/cadastro_empregadores/
 ## Dado pessoal (LGPD) — mesma decisão do IBAMA
 
 A lista é **pública por lei** e traz nome e CPF/CNPJ do empregador. Entra como a fonte publica, **exceto o CPF de pessoa física**, que vira HMAC-SHA256 (`cpf_empregador_hash`, **mesma chave** do
-IBAMA, ICMBio e SEMA-MT, via `dwlib/documento.py`). Sem a chave o pipeline para. Para buscar um CPF/CNPJ sem expor chave nem documento: `infra/scripts/consultar_documento.py` (ver `GUIA_DE_USO.md`).
+IBAMA, ICMBio e SEMA-MT, via `dwlib/documento.py`). Sem a chave o pipeline para. Para buscar um CPF/CNPJ sem expor chave nem documento: `pipelines/consultar_documento.py` (ver `docs/GUIA_DE_USO.md`).
 Hoje 15 CPFs da lista também têm embargo no IBAMA e 2 na SEMA-MT; 3 CNPJs aparecem no IBAMA.
 
 ## O que a fonte tem de particular

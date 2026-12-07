@@ -9,7 +9,7 @@
 --
 -- Por que um papel próprio e não o "leitura": o "leitura" lê tudo, inclusive nome e CPF/CNPJ dos embargados. O que o consulta_ia lê vai
 -- para o provedor de IA que o analista escolheu, então ele lê todas as colunas MENOS as pessoais (permissão por coluna, gerada a partir de
--- infra/diagrama/descricoes_colunas.yaml, seção colunas_pessoais). Lê TODAS as versões (vigentes e fechadas): o histórico é o produto.
+-- db/diagrama/descricoes_colunas.yaml, seção colunas_pessoais). Lê TODAS as versões (vigentes e fechadas): o histórico é o produto.
 --
 -- Defesa em camadas: (1) privilégio: só SELECT, coluna a coluna, nenhum CREATE; (2) os limites abaixo; (3) o servidor (scripts/consulta.py)
 -- embrulha cada SQL numa subconsulta somente leitura, com tempo e linhas limitados, e recusa consulta cara pelo EXPLAIN.

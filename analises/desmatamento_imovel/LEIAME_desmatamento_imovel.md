@@ -30,7 +30,7 @@ Para cada imóvel **vigente** do SICAR (`vigente_ate IS NULL`, com geometria):
 - **Use `resultados.v_desmatamento_imovel_vigente`** no dia a dia: só mostra o que ainda vale (versão do imóvel vigente e
   calculada com as edições atuais do PRODES). As tabelas completas ficam para auditoria; não há coluna "vigente" copiada no
   resultado (ela ficaria desatualizada), o status vem do cruzamento com a origem. Resultado de versão fechada continua na tabela
-  até a rotina de retenção (`infra/scripts/limpar_versoes_fechadas.py`) apagá-lo junto com a versão, depois do prazo.
+  até a rotina de retenção (`db/manutencao/limpar_versoes_fechadas.py`) apagá-lo junto com a versão, depois do prazo.
 
 ## Quando rodar
 

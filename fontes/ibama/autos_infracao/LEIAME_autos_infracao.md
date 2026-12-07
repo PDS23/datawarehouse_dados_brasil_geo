@@ -35,7 +35,7 @@ O IBAMA publica nome e CPF/CNPJ completos do infrator (460 mil CPFs, 221 mil CNP
 existir, para (criar outra impediria cruzar as duas tabelas). O CPF vem com pontuação (`999.999.999-99`) e sem; os dois são reconhecidos.
 
 - `nome_infrator`, `num_pessoa_infrator` e o CNPJ (`cpf_cnpj_infrator`) entram como vêm. Os textos livres (`des_auto_infracao`, `des_local_infracao`, `justificativa_alteracao`...) podem citar pessoas.
-- Tudo isso está em `colunas_pessoais` (`infra/diagrama/descricoes_colunas.yaml`): **o servidor MCP (IA) não vê essas colunas**. **Não publique esta tabela no GeoServer sem tirá-las.**
+- Tudo isso está em `colunas_pessoais` (`db/diagrama/descricoes_colunas.yaml`): **o servidor MCP (IA) não vê essas colunas**. **Não publique esta tabela no GeoServer sem tirá-las.**
 - O zip não é guardado por padrão (traz o CPF completo); `--guardar-bruto` guarda em `bruto/`, fora do git.
 
 ## Como baixamos (e o que o arquivo tem de particular)
@@ -51,4 +51,4 @@ existir, para (criar outra impediria cruzar as duas tabelas). O CPF vem com pont
 
 ## Retenção e agenda
 
-Retenção de 30 dias das versões fechadas em `infra/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (passo `ibama_autos`/`icmbio_autos` de `infra/scripts/atualizar_fontes.ps1`, domingos alternados às 00:10).
+Retenção de 30 dias das versões fechadas em `db/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (passo `ibama_autos`/`icmbio_autos` de `pipelines/atualizar_fontes.ps1`, domingos alternados às 00:10).

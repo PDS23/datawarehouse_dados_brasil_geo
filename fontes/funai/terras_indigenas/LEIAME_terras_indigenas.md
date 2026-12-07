@@ -4,7 +4,7 @@ Espelho versionado, em `vetorial.funai_terras_indigenas`, da camada `Funai:tis_p
 665 terras indígenas (Brasil inteiro), 117 milhões de hectares. Mesma mecânica do SICAR, do PRODES e do MapBiomas Alerta: terra nova entra; alterada
 fecha a versão antiga e insere a nova; terra que o servidor deixou de publicar tem a versão **fechada** (nada é apagado na coleta); terra que sumiu e
 voltou **idêntica** tem a versão **reaberta**. Vigente = `vigente_ate IS NULL`. A FUNAI diz atualizar a camada mensalmente; entra na atualização
-periódica (`infra/scripts/atualizar_fontes.ps1`).
+periódica (`pipelines/atualizar_fontes.ps1`).
 
 ```
 fontes/funai/terras_indigenas/

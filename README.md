@@ -18,7 +18,7 @@ flowchart LR
     B --> Q["QGIS · SQL · Python"]
 ```
 
-O esquema completo do banco, gerado do catálogo do PostgreSQL, está em [`infra/diagrama/modelo_banco.svg`](infra/diagrama/modelo_banco.svg).
+O esquema completo do banco, gerado do catálogo do PostgreSQL, está em [`db/diagrama/modelo_banco.svg`](db/diagrama/modelo_banco.svg).
 
 ## Consulta por IA (servidor MCP)
 
@@ -108,7 +108,7 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 3. **Criar o papel de serviço** dos pipelines, que só escreve nas tabelas que alimenta (a senha é gerada e não é exibida):
 
    ```powershell
-   Get-Content infra\postgres\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+   Get-Content db\esquema\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
    .\infra\scripts\criar_papel_etl.ps1
    ```
 
@@ -128,10 +128,10 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 | O quê | Onde |
 |---|---|
 | Senhas, portas e endereços de escuta | `infra/.env` (modelo em `infra/.env.example`); por padrão tudo escuta só em `127.0.0.1` |
-| Parâmetros de cada fonte (URL, tolerâncias, tabelas de destino) | `<órgão>/<fonte>/config.yaml` |
-| Prazo de retenção das versões fechadas | `infra/retencao.yaml` |
+| Parâmetros de cada fonte (URL, tolerâncias, tabelas de destino) | `fontes/<órgão>/<fonte>/config.yaml` |
+| Prazo de retenção das versões fechadas | `db/retencao.yaml` |
 | Limites do servidor MCP (tempo, linhas, custo, conexões) | `servicos/consulta_ia/config.yaml` |
-| Quais colunas são dado pessoal (ficam fora do MCP e do GeoServer) | `infra/diagrama/descricoes_colunas.yaml`, seção `colunas_pessoais` |
+| Quais colunas são dado pessoal (ficam fora do MCP e do GeoServer) | `db/diagrama/descricoes_colunas.yaml`, seção `colunas_pessoais` |
 
 ## Uso no dia a dia
 
@@ -140,28 +140,34 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 ```powershell
 .\infra\scripts\dw.ps1 status                                   # contêineres e últimas cargas
 .\infra\scripts\dw.ps1 consulta -Sql "SELECT * FROM catalogo.versao_banco_atual()"   # SQL somente leitura
-.\infra\scripts\dw.ps1 etl <fonte>/scripts/<pipeline>.py        # roda um pipeline (aceita --simular)
+.\infra\scripts\dw.ps1 etl fontes/<órgão>/<fonte>/scripts/<pipeline>.py   # roda um pipeline (aceita --simular)
 .\infra\scripts\dw.ps1 backup                                   # backup conferido do banco
-.\infra\scripts\atualizar_fontes.ps1                            # atualização das fontes vivas (agendável)
+.\pipelines\atualizar_fontes.ps1                            # atualização das fontes vivas (agendável)
 ```
 
-Para consultar o banco (versão vigente, `ST_MakeValid`, áreas em hectares, armadilhas por fonte), veja o [`GUIA_DE_USO.md`](GUIA_DE_USO.md).
+Para consultar o banco (versão vigente, `ST_MakeValid`, áreas em hectares, armadilhas por fonte), veja o [guia de uso](docs/GUIA_DE_USO.md).
 O guia de como escrever um pipeline novo está em [`pipelines/LEIAME_pipelines.md`](pipelines/LEIAME_pipelines.md).
 
 ## Estrutura do repositório
 
 ```
 .
-├── <órgão>/<fonte>/                uma pasta por fonte, sempre com a mesma estrutura:
-│   ├── LEIAME_<fonte>.md           origem, método, tabelas, como rodar e limites conhecidos
+├── fontes/<órgão>/<fonte>/     uma pasta por fonte de dados, sempre com a mesma estrutura:
+│   ├── LEIAME_<fonte>.md       origem, método, tabelas, como rodar e limites conhecidos
 │   ├── config.yaml · sql/ · scripts/
-│   └── bruto/                      dado baixado como veio (fora do git)
-├── analises/                       resultados derivados, calculados sob demanda (ex.: desmatamento por imóvel)
-├── servicos/consulta_ia/           servidor MCP de consulta por IA
-├── pipelines/dwlib/           biblioteca dos pipelines: banco, HTTP com retentativa, WFS, SIDRA, catálogo de cargas
-├── infra/                          Docker (PostGIS, GeoServer, ETL), SQL de administração, backup, retenção, diagrama do banco
-├── ARQUITETURA.md                  convenções: schemas, nomes, versionamento, estrutura de uma fonte
-└── GUIA_DE_USO.md                  como consultar o banco
+│   └── bruto/                  dado baixado como veio (fora do git)
+├── db/                         o banco: núcleo do projeto
+│   ├── esquema/                SQL de administração (papel `etl`, retenção, versões do banco, views do GeoServer)
+│   ├── diagrama/               diagrama do esquema (gerado do catálogo) e descrição de cada coluna
+│   ├── retencao.yaml           prazo de retenção das versões fechadas
+│   └── manutencao/             backup, retenção, geração do diagrama
+├── pipelines/                  coleta: biblioteca `dwlib`, atualização periódica das fontes, Dockerfile do contêiner de ETL
+├── servicos/
+│   ├── consulta_ia/            servidor MCP de consulta por IA (e Dockerfile)
+│   └── geoserver/              estilos e script de publicação do catálogo WMS/WFS/WCS
+├── analises/                   resultados derivados, calculados sob demanda (ex.: desmatamento por imóvel)
+├── infra/                      implantação: Docker Compose, `.env`, atalhos de operação (`dw.ps1`)
+└── docs/                       ARQUITETURA.md (convenções) e GUIA_DE_USO.md (como consultar o banco)
 ```
 
 ## Dados e licenças

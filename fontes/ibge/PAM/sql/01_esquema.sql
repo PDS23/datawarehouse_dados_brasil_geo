@@ -1,10 +1,10 @@
 -- PAM (Producao Agricola Municipal, IBGE/SIDRA tabela 5457): dimensao de culturas e fato municipal.
--- (Executado em 2026-10-14.) Pre-requisito: infra/postgres/etl_base.sql.
+-- (Executado em 2026-10-14.) Pre-requisito: db/esquema/etl_base.sql.
 -- Rodar como postgres:
 --   Get-Content fontes/ibge\PAM\sql\01_esquema.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 -- Idempotente. So ASCII de proposito.
 --
--- Convencoes do projeto (ARQUITETURA.md): dimensao antes do fato; chave = codigo oficial quando
+-- Convencoes do projeto (docs/ARQUITETURA.md): dimensao antes do fato; chave = codigo oficial quando
 -- existe (aqui, o codigo da classificacao c782 do SIDRA); id_fonte e importado_em em tudo.
 
 CREATE TABLE IF NOT EXISTS dim.cultura (

@@ -20,7 +20,7 @@
 services:
   consulta_ia:
     build:
-      context: ./consulta_ia
+      context: ../servicos/consulta_ia/docker
     image: dw-consulta-ia:local
     profiles: ["consulta_ia"]
     depends_on:

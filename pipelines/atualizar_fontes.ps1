@@ -10,7 +10,7 @@
 #   2b. FUNAI (terras indigenas, ~10 s)
 #   2c. DETER (alertas do INPE, Amazonia e Cerrado, ~8 min na primeira carga; depois so as mudancas)
 #   3. SICAR         (as 27 UFs; ~25 min com o PC ligado)
-#   4. retencao      (apaga as versoes fechadas alem do prazo de infra/retencao.yaml; trava de 20% por tabela)
+#   4. retencao      (apaga as versoes fechadas alem do prazo de db/retencao.yaml; trava de 20% por tabela)
 #   5. BACKUP DEPOIS (backup_banco.ps1 com copia para o Drive). Como acontece no domingo, o backup agendado das 03:00 (DW-Backup-Domingo-3h)
 #      usa -PularSeRecenteHoras 6 e nao duplica. Backups sem etiqueta seguem a retencao (-Manter) do backup_banco.ps1.
 # O SIDRA NAO entra: so roda sob demanda, por produto pedido. INCRA (assentamentos e SIGEF) fica de fora enquanto o servidor
@@ -21,9 +21,9 @@
 # fonte entregar muito menos do que o banco tem, ela NAO e gravada e fica registrada como falha para voce conferir.
 #
 # Uso:
-#   .\infra\scripts\atualizar_fontes.ps1                 # tudo, de verdade (e o que a tarefa agendada roda)
-#   .\infra\scripts\atualizar_fontes.ps1 -Simular        # pipelines com --simular e retencao so em relatorio
-#   .\infra\scripts\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, sicar, retencao)
+#   .\pipelines\atualizar_fontes.ps1                 # tudo, de verdade (e o que a tarefa agendada roda)
+#   .\pipelines\atualizar_fontes.ps1 -Simular        # pipelines com --simular e retencao so em relatorio
+#   .\pipelines\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, sicar, retencao)
 # Log: infra\logs\atualizacao_AAAAMMDD-HHMMSS.log
 param(
     [string[]]$Fontes = @("prodes", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "sicar", "retencao"),
@@ -37,8 +37,8 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 [Console]::OutputEncoding = $utf8
 $OutputEncoding = $utf8
 
-$Raiz = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$Dw = Join-Path $PSScriptRoot "dw.ps1"
+$Raiz = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$Dw = Join-Path $Raiz "infra\scripts\dw.ps1"
 $PastaLog = Join-Path $Raiz "infra\logs"
 New-Item -ItemType Directory -Force -Path $PastaLog | Out-Null
 $Log = Join-Path $PastaLog ("atualizacao_{0}.log" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -103,7 +103,7 @@ try {
     }
     $sim = if ($Simular) { @("--simular") } else { @() }
     $fazerBackup = -not $Simular -and -not $SemBackup
-    $Backup = Join-Path $PSScriptRoot "backup_banco.ps1"
+    $Backup = Join-Path $Raiz "db\manutencao\backup_banco.ps1"
     function Fazer-Backup([string]$rotulo, [bool]$drive) {
         Escrever "--- Backup $rotulo"
         $inicio = Get-Date
@@ -145,7 +145,7 @@ try {
     if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "fontes/sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) @("vetorial.sicar_imoveis") }
     if ($Fontes -contains "retencao") {
         $apagar = if ($Simular) { @() } else { @("--apagar") }
-        Passo "Retencao de versoes fechadas" (@("etl", "infra/scripts/limpar_versoes_fechadas.py") + $apagar)
+        Passo "Retencao de versoes fechadas" (@("etl", "db/manutencao/limpar_versoes_fechadas.py") + $apagar)
     }
 
     # versao do banco: fecha uma versao nova SO se alguma fonte mudou desde a ultima (catalogo.versoes_banco)

@@ -1,5 +1,5 @@
 -- Versao por fonte e versao do banco. Idempotente. Rodar como postgres:
---   .\infra\scripts\dw.ps1 psql -Arquivo infra\postgres\versoes_banco.sql
+--   .\infra\scripts\dw.ps1 psql -Arquivo db\esquema\versoes_banco.sql
 --
 -- Ideia: cada fonte (dataset = schema.tabela) tem a SUA versao; a versao do banco e o conjunto das versoes das fontes naquele momento.
 --   * versao da fonte  = uma carga (catalogo.cargas) que MUDOU alguma linha da fonte; carga sem mudanca nao cria versao. Criada por um gatilho

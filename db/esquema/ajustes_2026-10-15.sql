@@ -1,6 +1,6 @@
 -- Ajustes pontuais de 2026-10-15 (executado uma vez, como postgres, numa transacao). So ASCII de proposito
 -- (acentos por escape unicode U&'...'). Rodar:
---   Get-Content infra\postgres\ajustes_2026-10-15.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+--   Get-Content db\esquema\ajustes_2026-10-15.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 BEGIN;
 
 -- 1) PAM: sobraram linhas que nao foram pedidas (todas as culturas de 2023-2025 e de 1974/1975). Ficam so as

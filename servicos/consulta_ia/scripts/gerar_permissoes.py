@@ -1,6 +1,6 @@
 """Gera o SQL das permissões do papel consulta_ia: SELECT coluna a coluna, menos as colunas de dado pessoal.
 
-Lê `colunas_pessoais` de infra/diagrama/descricoes_colunas.yaml e `schemas` de servicos/consulta_ia/config.yaml e escreve
+Lê `colunas_pessoais` de db/diagrama/descricoes_colunas.yaml e `schemas` de servicos/consulta_ia/config.yaml e escreve
 servicos/consulta_ia/sql/permissoes_consulta_ia.sql (não conecta ao banco). Quem é dono das tabelas aplica:
 
   .\\infra\\scripts\\dw.ps1 etl servicos/consulta_ia/scripts/gerar_permissoes.py
@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[3]
-DESCRICOES = RAIZ / "infra" / "diagrama" / "descricoes_colunas.yaml"
+DESCRICOES = RAIZ / "db" / "diagrama" / "descricoes_colunas.yaml"
 CONFIG = RAIZ / "servicos" / "consulta_ia" / "config.yaml"
 SAIDA = RAIZ / "servicos" / "consulta_ia" / "sql" / "permissoes_consulta_ia.sql"
 
@@ -36,7 +36,7 @@ def main():
 
     valores = ",\n    ".join(f"({literal(t)}, {literal(c)})" for t, cols in pessoais.items() for c in cols) or "(NULL, NULL)"
     sql = f"""-- Gerado por servicos/consulta_ia/scripts/gerar_permissoes.py. NÃO editar à mão: edite colunas_pessoais em
--- infra/diagrama/descricoes_colunas.yaml (ou schemas em servicos/consulta_ia/config.yaml) e gere de novo. Rodar como postgres. Idempotente.
+-- db/diagrama/descricoes_colunas.yaml (ou schemas em servicos/consulta_ia/config.yaml) e gere de novo. Rodar como postgres. Idempotente.
 BEGIN;
 
 -- Revogar no nível da tabela revoga também os privilégios de coluna (documentação do REVOKE).

@@ -4,8 +4,8 @@ O banco não guarda CPF de pessoa física, só o HMAC-SHA256 (dwlib/documento.py
 para CNPJ procura o número. Não imprime o documento nem a chave, e só lê (SELECT).
 
 Uso (a partir da raiz do repositório; o documento vai por variável de ambiente ou prompt para não ficar no histórico do shell, ou como argumento se você aceitar isso):
-  .\\infra\\scripts\\dw.ps1 etl infra/scripts/consultar_documento.py 123.456.789-09
-  .\\infra\\scripts\\dw.ps1 etl infra/scripts/consultar_documento.py 12345678000199 --tudo      # inclui embargos já desembargados/cancelados (IBAMA)
+  .\\infra\\scripts\\dw.ps1 etl pipelines/consultar_documento.py 123.456.789-09
+  .\\infra\\scripts\\dw.ps1 etl pipelines/consultar_documento.py 12345678000199 --tudo      # inclui embargos já desembargados/cancelados (IBAMA)
 
 Resultado: por fonte, quantos termos/polígonos vigentes e os identificadores (número do embargo, UF, data), nunca o nome nem o documento.
 `--tudo` também inclui, no IBAMA, os já desembargados/cancelados e, na SEMA-MT, as áreas desembargadas.

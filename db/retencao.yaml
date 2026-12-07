@@ -1,4 +1,4 @@
-# Retencao de versoes fechadas (rotina infra/scripts/limpar_versoes_fechadas.py). Configuracao versionada.
+# Retencao de versoes fechadas (rotina db/manutencao/limpar_versoes_fechadas.py). Configuracao versionada.
 #
 # Os espelhos (SICAR, PRODES) nunca apagam na coleta: quando a fonte retira ou altera um registro, a versao e FECHADA
 # (vigente_ate). Para o banco nao acumular arquivo morto, esta rotina apaga, depois de um prazo, o que ja nao tem uso:

@@ -33,7 +33,7 @@ Local: nível 6 = município (`id_municipio`), 3 = UF (`id_estado`), 1 = Brasil.
 **Versões:** espelho versionado, como SICAR, PRODES e MapBiomas. Vigente = `vigente_ate IS NULL`. Valor novo entra; valor que o IBGE revisou fecha a
 versão antiga e insere a nova; valor que sumiu do recorte tem a versão fechada; valor que volta idêntico à última versão fechada é **reaberto**
 (`reaberto_em`). Trava: se mais de 10% dos valores vigentes do recorte sumirem, não grava (`--aceitar-queda`). Retenção das versões fechadas:
-`infra/retencao.yaml`.
+`db/retencao.yaml`.
 
 A partição de cada tabela é criada pela função `catalogo.sidra_garantir_particao`, que roda com os direitos do administrador: o papel `etl` continua
 sem DDL.

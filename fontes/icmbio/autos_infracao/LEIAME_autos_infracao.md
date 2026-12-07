@@ -43,4 +43,4 @@ Nome do autuado (`autuado`) entra como a fonte publica; **CPF de pessoa física 
 
 ## Retenção e agenda
 
-Retenção de 30 dias das versões fechadas em `infra/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (passo `ibama_autos`/`icmbio_autos` de `infra/scripts/atualizar_fontes.ps1`, domingos alternados às 00:10).
+Retenção de 30 dias das versões fechadas em `db/retencao.yaml` (chave `chave_auto`). **Na atualização agendada desde 02/12/2026** (passo `ibama_autos`/`icmbio_autos` de `pipelines/atualizar_fontes.ps1`, domingos alternados às 00:10).

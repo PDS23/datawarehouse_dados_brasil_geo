@@ -13,7 +13,7 @@ Este guia junta as armadilhas e os atalhos que, até aqui, estavam espalhados no
 | `resultados` | O que a gente **calcula** (derivados sob demanda) | `resultados.prodes_municipio` |
 | `catalogo` | Metadados: o que foi carregado, quando, de onde | `catalogo.cargas`, `catalogo.coletas`, `catalogo.datasets`, `catalogo.mapa_colunas` |
 
-Rasters (MapBiomas, Topodata) **não estão no banco**: ficam em arquivo e são servidos pelo GeoServer (ver `infra/LEIAME_infra.md`).
+Rasters (MapBiomas, Topodata) **não estão no banco**: ficam em arquivo e são servidos pelo GeoServer (ver `servicos/geoserver/LEIAME_geoserver.md`).
 
 Descobrir o que existe:
 
@@ -36,7 +36,7 @@ SELECT count(*) FROM vetorial.mma_unidades_conservacao
 WHERE vigente_desde <= DATE '2026-09-01' AND (vigente_ate IS NULL OR vigente_ate > DATE '2026-09-01');
 ```
 
-A retenção (`infra/retencao.yaml`) apaga versões fechadas há mais de 30 dias, então o histórico "para trás" é curto: serve para auditar mudanças recentes, não para séries longas.
+A retenção (`db/retencao.yaml`) apaga versões fechadas há mais de 30 dias, então o histórico "para trás" é curto: serve para auditar mudanças recentes, não para séries longas.
 Os índices espaciais e de busca são **parciais** (`WHERE vigente_ate IS NULL`): consulta sem esse filtro não os usa e fica lenta.
 
 ## 3. Geometria
@@ -103,7 +103,7 @@ Quando a fonte não tem o id (ex.: `uf`/`municipio` do CNUC são **listas em tex
 
 ### Do embargo no mapa ao titular, e do documento aos embargos
 
-- **Do embargo ao titular** (o analista viu um embargo no GeoServer): `.\infra\scripts\dw.ps1 etl infra/scripts/consultar_embargo.py <chave_tad | numero_emb | t_embargo | auto | processo>`. Devolve nome e CNPJ; do CPF só existe o hash, então use `--documento <CPF ou CNPJ>` para confirmar se aquela pessoa é a titular.
+- **Do embargo ao titular** (o analista viu um embargo no GeoServer): `.\infra\scripts\dw.ps1 etl pipelines/consultar_embargo.py <chave_tad | numero_emb | t_embargo | auto | processo>`. Devolve nome e CNPJ; do CPF só existe o hash, então use `--documento <CPF ou CNPJ>` para confirmar se aquela pessoa é a titular.
 - **Do documento aos embargos:** abaixo.
 
 ### Buscar um CPF ou CNPJ nos embargos
@@ -111,7 +111,7 @@ Quando a fonte não tem o id (ex.: `uf`/`municipio` do CNUC são **listas em tex
 O banco não guarda CPF de pessoa física, só o hash. Para consultar sem expor chave nem documento, use o auxiliar (IBAMA, ICMBio, SEMA-MT e a lista suja do MTE de uma vez; `--tudo` inclui os já desembargados/encerrados):
 
 ```powershell
-.\infra\scripts\dw.ps1 etl infra/scripts/consultar_documento.py 123.456.789-09
+.\infra\scripts\dw.ps1 etl pipelines/consultar_documento.py 123.456.789-09
 ```
 
 Sem a chave do projeto (`fontes/ibama/embargos/segredo/`) não há como buscar CPF; CNPJ não depende dela.
@@ -125,8 +125,8 @@ Sem a chave do projeto (`fontes/ibama/embargos/segredo/`) não há como buscar C
 
 - **Somente leitura pelo dia a dia:** `infra/scripts/dw.ps1 consulta -Sql "..."` (ou `-Arquivo consulta.sql`).
 - **Cliente SQL/QGIS** (DBeaver, QGIS): host, porta 5432, banco do projeto, papel `leitura` ou `analistas` (o `etl` é dos pipelines; papéis e senhas ficam com o administrador, não estão neste repositório).
-- **De fora da máquina:** só por uma rede privada (por exemplo, Tailscale); nada é exposto na internet. Ver `infra/LEIAME_infra.md`.
-- **GeoServer** (`localhost:8080`, workspace `dw`): publica camadas para mapa (lista em `infra/LEIAME_infra.md`); só a versão vigente e, nos embargos, **sem nome nem documento**. Para saber o titular de um embargo visto no mapa: `infra/scripts/consultar_embargo.py <identificador do termo>`. Para análise, prefira o SQL direto.
+- **De fora da máquina:** só por uma rede privada (por exemplo, Tailscale); nada é exposto na internet. Ver `servicos/consulta_ia/LEIAME_consulta_ia.md` (modo equipe).
+- **GeoServer** (`localhost:8080`, workspace `dw`): publica camadas para mapa (lista em `servicos/geoserver/LEIAME_geoserver.md`); só a versão vigente e, nos embargos, **sem nome nem documento**. Para saber o titular de um embargo visto no mapa: `pipelines/consultar_embargo.py <identificador do termo>`. Para análise, prefira o SQL direto.
 
 ## 8. Como saber se o dado está fresco
 
@@ -149,4 +149,4 @@ SELECT * FROM catalogo.anexo_fontes();                -- anexo "Fontes e versõe
 SELECT * FROM catalogo.anexo_fontes(2);               -- o mesmo, como era na versão 2 do banco
 ```
 
-Limite: o banco só guarda as versões fechadas por 30 dias (retenção, `infra/retencao.yaml`). Depois de 30 dias dá para saber qual era a versão de cada fonte, mas não remontar o dado antigo.
+Limite: o banco só guarda as versões fechadas por 30 dias (retenção, `db/retencao.yaml`). Depois de 30 dias dá para saber qual era a versão de cada fonte, mas não remontar o dado antigo.

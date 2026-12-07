@@ -6,7 +6,7 @@ Saidas em infra/diagrama/:
   modelo_banco.json             os dados lidos do catalogo (tabelas, colunas, contagens, chaves)
 
 Uso (no conteiner etl, a partir de infra/):
-  docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl infra/scripts/gerar_diagrama_banco.py
+  docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl db/manutencao/gerar_diagrama_banco.py
 
 So le: metadados do catalogo e a contagem de linhas (count(*); se o papel nao puder ler a tabela, usa a estimativa do catalogo).
 Regra de desenho: id_fonte -> dim.fontes existe em quase toda tabela (rastreabilidade) e NAO e desenhada como linha, para o desenho

@@ -1,7 +1,7 @@
 -- INCRA - Projetos de assentamento (poligonos), WFS publico do Acervo Fundiario.
 -- Rodar como postgres:
 --   Get-Content fontes/incra\assentamentos\sql\01_esquema.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
--- Idempotente. So ASCII de proposito. Pre-requisito: infra/postgres/etl_base.sql.
+-- Idempotente. So ASCII de proposito. Pre-requisito: db/esquema/etl_base.sql.
 
 -- Fonte nova (dim.fontes): o INCRA ainda nao existia.
 INSERT INTO dim.fontes (nome, sigla, url, descricao)

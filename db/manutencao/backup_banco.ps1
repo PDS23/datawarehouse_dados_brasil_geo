@@ -11,10 +11,10 @@
 # comando). Nada e impresso.
 #
 # Uso (PowerShell, a partir de qualquer pasta):
-#   .\infra\scripts\backup_banco.ps1                          (backup simples)
-#   .\infra\scripts\backup_banco.ps1 -Manter 4                (agendado: mantem 4)
-#   .\infra\scripts\backup_banco.ps1 -Etiqueta pos-carga      (manual, depois de atualizar dados)
-#   .\infra\scripts\backup_banco.ps1 -Manter 4 -SoRetencao -Simular   (so mostra o que apagaria)
+#   .\db\manutencao\backup_banco.ps1                          (backup simples)
+#   .\db\manutencao\backup_banco.ps1 -Manter 4                (agendado: mantem 4)
+#   .\db\manutencao\backup_banco.ps1 -Etiqueta pos-carga      (manual, depois de atualizar dados)
+#   .\db\manutencao\backup_banco.ps1 -Manter 4 -SoRetencao -Simular   (so mostra o que apagaria)
 #
 # Nomes: AAAAMMDD-HHMMSS (agendado) e AAAAMMDD-HHMMSS-<etiqueta> (manual).
 #
@@ -61,8 +61,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$infra = Split-Path -Parent $PSScriptRoot
-$envFile = Join-Path $infra '.env'
+$raizRepo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$envFile = Join-Path $raizRepo 'infra\.env'
 
 function Falhar($msg) {
     Write-Host "ERRO: $msg" -ForegroundColor Red

@@ -49,8 +49,8 @@ Compara com as versões **vigentes** (`vigente_ate IS NULL`):
 Cada UF coletada vira uma linha em `catalogo.coletas` (a última por UF: `catalogo.v_ultima_coleta`; coluna `reabertos`).
 
 **Retenção:** versões fechadas de imóveis que o WFS retirou e não voltaram são apagadas depois de um prazo (30 dias desde 2026-10-23; era 365) pela
-rotina `infra/scripts/limpar_versoes_fechadas.py` (config `infra/retencao.yaml`), que roda com `--apagar` no fim da atualização agendada
-(`infra/scripts/atualizar_fontes.ps1`); à mão, sem `--apagar`, só relata.
+rotina `db/manutencao/limpar_versoes_fechadas.py` (config `db/retencao.yaml`), que roda com `--apagar` no fim da atualização agendada
+(`pipelines/atualizar_fontes.ps1`); à mão, sem `--apagar`, só relata.
 
 ## Colunas (nomes nossos; origem em `catalogo.mapa_colunas`)
 

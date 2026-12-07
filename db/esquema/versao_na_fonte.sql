@@ -1,5 +1,5 @@
 -- Versao PUBLICADA PELA PROPRIA FONTE (edicao, data de publicacao ou de atualizacao do orgao), distinta da data em que coletamos. Idempotente.
--- Rodar como postgres:  .\infra\scripts\dw.ps1 psql -Arquivo infra\postgres\versao_na_fonte.sql
+-- Rodar como postgres:  .\infra\scripts\dw.ps1 psql -Arquivo db\esquema\versao_na_fonte.sql
 --
 -- Pedido da legalidade (2026-12-02): o relatorio mostra, por fonte, a versao que o orgao publica, nao a data da coleta.
 --   catalogo.coletas.versao_na_fonte / versao_na_fonte_tipo   (o pipeline pode gravar direto; ex.: MTE)

@@ -30,8 +30,8 @@ por **HTTP na tailnet**, para a equipe, com a identidade de cada pessoa vinda do
 |---|---|
 | `listar_fontes` | datasets do `catalogo.datasets`: tabela, órgão, última coleta, **cobertura real** e tamanho. Filtro `fonte` (órgão, tabela ou nome); `detalhado=true` acrescenta licença, URL, observações, primeira coleta e retenção por tabela |
 | `listar_tabelas` | tabelas e views liberadas, com a primeira frase da descrição, tamanho estimado e se são versionadas ou espaciais. As views `vetorial.v_*` do GeoServer vêm só como lista de nomes (`incluir_views_geoserver=true` para descrevê-las) |
-| `descrever_tabela` | colunas com tipo e descrição (de `infra/diagrama/descricoes_colunas.yaml`), chaves, chaves estrangeiras, índices, geometria e SRID, colunas ocultas separadas em **dado pessoal** e **ainda não liberada** (coluna nova sem regenerar as permissões) |
-| `ler_documentacao` | LEIAMEs das fontes, `ARQUITETURA.md`, `GUIA_DE_USO.md`, `README.md` (nunca `projetos/`, segredos ou a infraestrutura interna). Documento de até 8 mil caracteres vem inteiro; maior vem com o início e o sumário, e a IA pede a `secao` (título ou número) |
+| `descrever_tabela` | colunas com tipo e descrição (de `db/diagrama/descricoes_colunas.yaml`), chaves, chaves estrangeiras, índices, geometria e SRID, colunas ocultas separadas em **dado pessoal** e **ainda não liberada** (coluna nova sem regenerar as permissões) |
+| `ler_documentacao` | LEIAMEs das fontes, `docs/ARQUITETURA.md`, `docs/GUIA_DE_USO.md`, `README.md` (nunca `projetos/`, segredos ou a infraestrutura interna). Documento de até 8 mil caracteres vem inteiro; maior vem com o início e o sumário, e a IA pede a `secao` (título ou número) |
 | `consultar` | um SELECT somente leitura; devolve colunas, linhas, **proveniência** (tabelas lidas, dataset, fonte, última coleta) e avisos |
 
 As **regras do banco** (`regras_do_banco.md`) vão junto na conexão: versão vigente e retrato por data, área em hectares e não em graus,
@@ -42,7 +42,7 @@ território pelos códigos IBGE, **ausência de dado só vale dentro da cobertur
 1. **Privilégio do banco (a camada que não depende do código).** Papel próprio, `consulta_ia` (`sql/papel_consulta_ia.sql`): só `SELECT`,
    **coluna a coluna**, nos schemas `catalogo`, `dim`, `resultados`, `tabular` e `vetorial`. Nenhum `CREATE`; nada do schema `analises`.
    - As colunas de **dado pessoal** (nome, CPF/CNPJ, hash de CPF, tipo e validade do documento, texto livre) das fontes de embargo e da lista
-     suja ficam de fora. Elas estão listadas em `colunas_pessoais`, no fim de `infra/diagrama/descricoes_colunas.yaml`, a mesma regra das
+     suja ficam de fora. Elas estão listadas em `colunas_pessoais`, no fim de `db/diagrama/descricoes_colunas.yaml`, a mesma regra das
      views do GeoServer. Importa porque o que a IA lê vai para o provedor de IA que o analista escolheu.
    - **Falha fechada:** as permissões são geradas por `scripts/gerar_permissoes.py` para toda tabela, coluna a coluna. Tabela ou coluna nova só
      aparece para a IA depois de rodar o gerador de novo: o erro possível é a IA não ver um dado, nunca ver um dado pessoal por esquecimento.

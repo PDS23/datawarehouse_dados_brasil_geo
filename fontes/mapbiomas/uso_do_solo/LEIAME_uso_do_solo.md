@@ -1,7 +1,7 @@
 # fontes/mapbiomas/uso_do_solo — MapBiomas Coleção 11: cobertura e uso do solo (raster, Brasil inteiro, um arquivo por ano)
 
 > **Estado em relação ao padrão de
-> fontes (ARQUITETURA.md): a conversão para COG foi feita por comando solto (abaixo) e **ainda não virou script em
+> fontes (docs/ARQUITETURA.md): a conversão para COG foi feita por comando solto (abaixo) e **ainda não virou script em
 > `scripts/` nem há `config.yaml`**; MapBiomas é fonte **por edição** (coleção) e **por ano de mapa**: o ano fica no nome do
 > arquivo e em `catalogo.datasets.ano_referencia`, não em pasta. Os COG de `processado/` são montados no GeoServer
 > (`infra/docker-compose.stack.yml`) e citados em `catalogo.datasets` pelo caminho `fontes/mapbiomas/uso_do_solo/processado/...`:

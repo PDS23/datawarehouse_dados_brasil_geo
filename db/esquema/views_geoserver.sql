@@ -1,12 +1,12 @@
 -- Views que o GeoServer publica (nenhuma tabela de fonte e publicada direto). Idempotente (CREATE OR REPLACE).
 -- Rodar como postgres:
---   .\infra\scripts\dw.ps1 psql -Arquivo infra\postgres\views_geoserver.sql
+--   .\infra\scripts\dw.ps1 psql -Arquivo db\esquema\views_geoserver.sql
 --
 -- Regras:
 --  1. So a versao VIGENTE (vigente_ate IS NULL): o analista ve o retrato de hoje, nao as versoes fechadas.
 --  2. SEM DADO PESSOAL: as fontes de embargo (IBAMA, ICMBio, SEMA-MT) trazem nome e documento do embargado; as views deixam FORA nome, CPF/CNPJ, hash de CPF, tipo e validade do
 --     documento e os campos de texto livre que podem citar pessoas (observacoes, justificativas, localizacao). FICAM os identificadores do termo (numero do TAD/termo/auto/processo)
---     para rastrear o embargo: o nome e o CNPJ de quem foi embargado se obtem com infra/scripts/consultar_embargo.py (so quem tem acesso ao banco).
+--     para rastrear o embargo: o nome e o CNPJ de quem foi embargado se obtem com pipelines/consultar_embargo.py (so quem tem acesso ao banco).
 --  3. Uma geometria por view (o GeoServer exige): o IBAMA tem poligono em parte dos termos e ponto em outra, entao sao duas views, sem repetir o termo.
 -- A lista suja do MTE e tabular e nao e publicada no GeoServer.
 
@@ -125,7 +125,7 @@ BEGIN
                            'v_ibama_embargos_pontos','v_icmbio_areas_embargadas','v_sema_mt_areas_embargadas','v_sema_mt_areas_desembargadas'] LOOP
     EXECUTE format('GRANT SELECT ON vetorial.%I TO leitura, geoserver, analistas', v);
     EXECUTE format('COMMENT ON VIEW vetorial.%I IS %L', v, 'Publicada no GeoServer: so a versao vigente' ||
-                   CASE WHEN v ~ 'embargo|embargad' THEN ', SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py)' ELSE '' END || '. Ver infra/postgres/views_geoserver.sql.');
+                   CASE WHEN v ~ 'embargo|embargad' THEN ', SEM nome nem documento do embargado (use pipelines/consultar_embargo.py)' ELSE '' END || '. Ver db/esquema/views_geoserver.sql.');
   END LOOP;
 END $$;
 

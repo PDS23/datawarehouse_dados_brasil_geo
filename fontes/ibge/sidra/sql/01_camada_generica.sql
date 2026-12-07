@@ -2,7 +2,7 @@
 -- Desenho aprovado em 2026-10-21. Valores em tabular, dimensoes em dim, o que foi coletado em catalogo.
 -- Rodar como postgres:
 --   .\infra\scripts\dw.ps1 psql -Arquivo fontes/ibge\sidra\sql\01_camada_generica.sql
--- Idempotente. So ASCII de proposito. Pre-requisitos: infra/postgres/etl_base.sql, dim.fontes com 'IBGE', dim.estados e dim.municipios.
+-- Idempotente. So ASCII de proposito. Pre-requisitos: db/esquema/etl_base.sql, dim.fontes com 'IBGE', dim.estados e dim.municipios.
 --
 -- Chaves: o que o SIDRA ja identifica de forma unica no mundo (tabela, classificacao, variavel, unidade) usa o codigo do SIDRA como id;
 -- categoria tem id nosso (o codigo de categoria so e unico dentro da classificacao).
@@ -163,7 +163,7 @@ GRANT EXECUTE ON FUNCTION catalogo.sidra_garantir_particao(integer) TO etl;
 -- ---------------------------------------------------------------- permissoes do etl (so DML; a particao nova herda do pai)
 GRANT SELECT, INSERT, UPDATE ON dim.sidra_pesquisa, dim.unidade, dim.sidra_tabela, dim.sidra_classificacao, dim.sidra_tabela_eixo,
     dim.sidra_categoria, dim.sidra_variavel, catalogo.sidra_recorte TO etl;
-GRANT SELECT, INSERT, UPDATE ON tabular.sidra_valor TO etl;            -- DELETE so pela retencao (infra/postgres/retencao.sql)
+GRANT SELECT, INSERT, UPDATE ON tabular.sidra_valor TO etl;            -- DELETE so pela retencao (db/esquema/retencao.sql)
 GRANT USAGE ON SEQUENCE tabular.sidra_valor_id_seq TO etl;
 GRANT MAINTAIN ON dim.sidra_pesquisa, dim.unidade, dim.sidra_situacao, dim.sidra_tabela, dim.sidra_classificacao, dim.sidra_tabela_eixo,
     dim.sidra_categoria, dim.sidra_variavel, catalogo.sidra_recorte, tabular.sidra_valor TO etl;

@@ -73,8 +73,8 @@ switch ($Comando) {
     }
     "backup" {
         $etiqueta = if ($Resto) { $Resto[0] } else { $null }
-        if ($etiqueta) { & (Join-Path $Raiz "infra\scripts\backup_banco.ps1") -Etiqueta $etiqueta }
-        else { & (Join-Path $Raiz "infra\scripts\backup_banco.ps1") }
+        if ($etiqueta) { & (Join-Path $Raiz "db\manutencao\backup_banco.ps1") -Etiqueta $etiqueta }
+        else { & (Join-Path $Raiz "db\manutencao\backup_banco.ps1") }
         exit $LASTEXITCODE
     }
     "sync-drive" {

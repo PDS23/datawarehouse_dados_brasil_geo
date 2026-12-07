@@ -1,6 +1,6 @@
 """Lançador dos pipelines no contêiner etl: roda o script e, se ele falhar, registra a falha em catalogo.tentativas_fonte.
 
-É o ENTRYPOINT da imagem do ETL (infra/etl/Dockerfile): `dw.ps1 etl fontes/deter/alertas/scripts/deter_alertas.py --paralelo 2` vira
+É o ENTRYPOINT da imagem do ETL (pipelines/docker/Dockerfile): `dw.ps1 etl fontes/deter/alertas/scripts/deter_alertas.py --paralelo 2` vira
 `python -m dwlib.rodar fontes/deter/alertas/scripts/deter_alertas.py --paralelo 2`. O script roda exatamente como rodaria com `python script.py`
 (mesmo sys.argv, sys.path[0] na pasta do script, __name__ == "__main__"); o lançador só observa como ele termina.
 

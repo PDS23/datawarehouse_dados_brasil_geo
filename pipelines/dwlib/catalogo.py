@@ -18,7 +18,7 @@ class Carga:
 
     Ao terminar com sucesso roda ANALYZE na tabela do dataset (e nas de `carga.analisar`, "schema.tabela"),
     para o planejador já ter estatísticas novas na primeira consulta depois da coleta, sem esperar o autovacuum.
-    Precisa do privilégio MAINTAIN do papel etl (infra/postgres/manutencao.sql); se faltar, só avisa.
+    Precisa do privilégio MAINTAIN do papel etl (db/esquema/manutencao.sql); se faltar, só avisa.
     """
 
     def __init__(self, conn, pipeline, dataset=None, parametros=None, simular=False):

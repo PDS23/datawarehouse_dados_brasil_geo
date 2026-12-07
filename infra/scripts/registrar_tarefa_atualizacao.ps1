@@ -1,4 +1,4 @@
-# Registra (ou atualiza) a tarefa agendada do Windows que roda infra\scripts\atualizar_fontes.ps1.
+# Registra (ou atualiza) a tarefa agendada do Windows que roda pipelines\atualizar_fontes.ps1.
 # Decidido em 2026-10-23: domingo as 00:10, a cada 2 semanas (14 dias, o mais proximo de "15 em 15" que cabe num domingo fixo);
 # a retencao de 30 dias cobre mais de dois ciclos.
 #
@@ -19,7 +19,7 @@ if ($Remover) {
     "Tarefa '$nome' removida (se existia)."
     return
 }
-$script = (Resolve-Path (Join-Path $PSScriptRoot "atualizar_fontes.ps1")).Path
+$script = (Resolve-Path (Join-Path $PSScriptRoot "..\..\pipelines\atualizar_fontes.ps1")).Path
 $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$script`""
 $gatilho = New-ScheduledTaskTrigger -Weekly -WeeksInterval 2 -DaysOfWeek Sunday -At ([datetime]$Primeira)
 $config = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `

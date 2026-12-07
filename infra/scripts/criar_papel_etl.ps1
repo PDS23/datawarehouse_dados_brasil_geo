@@ -6,7 +6,7 @@
 # no banco (nao gera outro); para trocar a senha, apague a linha ETL_PASSWORD do .env e rode
 # de novo.
 #
-# Pre-requisito: infra/postgres/etl_base.sql ja executado (cria o papel).
+# Pre-requisito: db/esquema/etl_base.sql ja executado (cria o papel).
 #
 #   .\infra\scripts\criar_papel_etl.ps1
 $ErrorActionPreference = 'Stop'
@@ -15,7 +15,7 @@ $envFile = Join-Path $infra '.env'
 if (-not (Test-Path $envFile)) { throw "nao achei $envFile" }
 
 $existe = docker exec dw-postgis psql -U postgres -At -c "SELECT count(*) FROM pg_roles WHERE rolname = 'etl'"
-if ($existe -ne '1') { throw "o papel etl nao existe: rode infra\postgres\etl_base.sql primeiro" }
+if ($existe -ne '1') { throw "o papel etl nao existe: rode db\esquema\etl_base.sql primeiro" }
 
 $linha = Select-String -Path $envFile -Pattern '^\s*ETL_PASSWORD\s*=' | Select-Object -First 1
 if ($linha) {

@@ -1,6 +1,6 @@
 -- Base da automacao de coleta (ETL): papel "etl", registro de cargas e permissoes.
 -- (Executado em 2026-10-14.) Rodar como postgres (socket local):
---   Get-Content infra\postgres\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+--   Get-Content db\esquema\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 -- A SENHA do papel NAO fica aqui: infra\scripts\criar_papel_etl.ps1 gera uma senha aleatoria,
 -- grava em infra\.env (ETL_PASSWORD) e aplica no banco, sem imprimi-la.
 --

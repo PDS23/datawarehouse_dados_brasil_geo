@@ -166,11 +166,11 @@ def _cache(chave, segundos, fabrica):
 
 
 # --------------------------------------------------------------------------------------------------------------------------------------
-# retenção (infra/retencao.yaml), cobertura, colunas pessoais e datasets
+# retenção (db/retencao.yaml), cobertura, colunas pessoais e datasets
 
 def _retencao_cfg():
     try:
-        return yaml.safe_load((RAIZ / "infra" / "retencao.yaml").read_text(encoding="utf-8")) or {}
+        return yaml.safe_load((RAIZ / "db" / "retencao.yaml").read_text(encoding="utf-8")) or {}
     except OSError:
         return {}
 
@@ -185,10 +185,10 @@ def _retencao():
 
 
 def _pessoais():
-    """Colunas declaradas como dado pessoal (infra/diagrama/descricoes_colunas.yaml, colunas_pessoais): a mesma lista que gera as permissões."""
+    """Colunas declaradas como dado pessoal (db/diagrama/descricoes_colunas.yaml, colunas_pessoais): a mesma lista que gera as permissões."""
     def ler():
         try:
-            y = yaml.safe_load((RAIZ / "infra" / "diagrama" / "descricoes_colunas.yaml").read_text(encoding="utf-8")) or {}
+            y = yaml.safe_load((RAIZ / "db" / "diagrama" / "descricoes_colunas.yaml").read_text(encoding="utf-8")) or {}
         except OSError:
             return {}
         return {t: set(cols or []) for t, cols in (y.get("colunas_pessoais") or {}).items()}

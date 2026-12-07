@@ -1,7 +1,7 @@
 # fontes/elevacao/topodata — TOPODATA (INPE): altitude e declividade, via BDC/STAC
 
 > **Estado em relação ao
-> padrão de fontes (ARQUITETURA.md): o download tem script (`scripts/baixar_topodata_*.py`); o processamento (mosaico,
+> padrão de fontes (docs/ARQUITETURA.md): o download tem script (`scripts/baixar_topodata_*.py`); o processamento (mosaico,
 > declividade, COG) foi feito por comandos soltos descritos abaixo e **ainda não virou script reexecutável nem há
 > `config.yaml`**. Os rasters de `processado/` são montados no GeoServer (`infra/docker-compose.stack.yml`) e citados em
 > `catalogo.datasets` pelo caminho `fontes/elevacao/topodata/processado/...`: **não mover essa pasta sem ajustar os dois**.

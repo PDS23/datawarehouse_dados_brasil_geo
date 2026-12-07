@@ -5,8 +5,8 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 226,
-   "bytes": 147456,
+   "linhas": 235,
+   "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
     {
@@ -100,8 +100,8 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 238,
-   "bytes": 180224,
+   "linhas": 272,
+   "bytes": 204800,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
     {
@@ -244,8 +244,8 @@
    "sch": "catalogo",
    "nome": "coletas_duplicados",
    "view": false,
-   "linhas": 45,
-   "bytes": 90112,
+   "linhas": 63,
+   "bytes": 98304,
    "coment": "cod_imovel repetido no WFS do CAR: a feicao mantida e a descartada de cada coleta, com a regra aplicada.",
    "cols": [
     {
@@ -589,7 +589,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 215,
+   "linhas": 231,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -786,7 +786,7 @@
    "sch": "catalogo",
    "nome": "versoes_banco",
    "view": false,
-   "linhas": 3,
+   "linhas": 4,
    "bytes": 32768,
    "coment": "Versao do banco: conjunto das versoes das fontes num momento. Nasce em catalogo.fechar_versao_banco() so quando alguma fonte mudou.",
    "cols": [
@@ -832,8 +832,8 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 149,
-   "bytes": 155648,
+   "linhas": 154,
+   "bytes": 172032,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
     {
@@ -1830,7 +1830,7 @@
    "view": false,
    "linhas": 522,
    "bytes": 458752,
-   "coment": "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md.",
+   "coment": "Cadastro de Empregadores que submeteram trabalhadores a condição análoga à de escravo (a lista suja), do Ministério do Trabalho e Emprego; 508 empregadores na carga de 27/10/2026. Sem geometria. Espelho versionado: vigente = consta na lista hoje (o MTE retira os nomes após 2 anos). Dado pessoal: CPF só como HMAC. Ver fontes/mte/cadastro_empregadores/LEIAME_cadastro_empregadores.md.",
    "cols": [
     {
      "n": "id",
@@ -4725,9 +4725,9 @@
    "sch": "vetorial",
    "nome": "ana_bho_bacias_otto",
    "view": false,
-   "linhas": 23901,
+   "linhas": 23608,
    "bytes": 754728960,
-   "coment": "Bacias hidrográficas Otto (níveis 1 a 6) da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Bacias hidrográficas ottocodificadas (Pfafstetter) agregadas por nível de 1 a 6 da Base Hidrográfica 1:250.000, numa tabela só (o nível está em wts_cd_pfafstetterbasincodelevel). Espelho versionado. Ver ana/bho/LEIAME_bho.md.",
+   "coment": "Bacias hidrográficas Otto (níveis 1 a 6) da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Bacias hidrográficas ottocodificadas (Pfafstetter) agregadas por nível de 1 a 6 da Base Hidrográfica 1:250.000, numa tabela só (o nível está em wts_cd_pfafstetterbasincodelevel). Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md.",
    "cols": [
     {
      "n": "id",
@@ -4848,9 +4848,9 @@
    "sch": "vetorial",
    "nome": "ana_bho_cursos_dagua",
    "view": false,
-   "linhas": 813893,
+   "linhas": 807103,
    "bytes": 819757056,
-   "coment": "Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000: cada rio inteiro como uma linha (vários trechos de drenagem formam um curso d'água). Espelho versionado. Ver ana/bho/LEIAME_bho.md.",
+   "coment": "Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Cursos d'água da Base Hidrográfica Ottocodificada 1:250.000: cada rio inteiro como uma linha (vários trechos de drenagem formam um curso d'água). Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md.",
    "cols": [
     {
      "n": "id",
@@ -5020,9 +5020,9 @@
    "sch": "vetorial",
    "nome": "ana_bho_linha_costa",
    "view": false,
-   "linhas": 26,
+   "linhas": 25,
    "bytes": 2703360,
-   "coment": "Linha de costa da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Linha de costa usada pela Base Hidrográfica Ottocodificada 1:250.000. Espelho versionado. Ver ana/bho/LEIAME_bho.md.",
+   "coment": "Linha de costa da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Linha de costa usada pela Base Hidrográfica Ottocodificada 1:250.000. Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md.",
    "cols": [
     {
      "n": "id",
@@ -5129,9 +5129,9 @@
    "sch": "vetorial",
    "nome": "ana_bho_trechos_drenagem",
    "view": false,
-   "linhas": 1627683,
+   "linhas": 1614231,
    "bytes": 1229905920,
-   "coment": "Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000: a rede de rios em linhas, cada trecho com o código da ottobacia e do curso d'água. Espelho versionado. Ver ana/bho/LEIAME_bho.md.",
+   "coment": "Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000 (ANA). Trechos de drenagem da Base Hidrográfica Ottocodificada 1:250.000: a rede de rios em linhas, cada trecho com o código da ottobacia e do curso d'água. Espelho versionado. Ver fontes/ana/bho/LEIAME_bho.md.",
    "cols": [
     {
      "n": "id",
@@ -5413,9 +5413,9 @@
    "sch": "vetorial",
    "nome": "deter_alertas",
    "view": false,
-   "linhas": 667951,
-   "bytes": 852828160,
-   "coment": "DETER (INPE): alertas de desmatamento e degradação quase em tempo real, Amazônia e Cerrado, do servidor de mapas do TerraBrasilis. Espelho versionado: vigente = vigente_ate IS NULL. É um sistema de alerta, não o dado oficial de desmatamento (PRODES). Ver deter/alertas/LEIAME_deter_alertas.md.",
+   "linhas": 703743,
+   "bytes": 929660928,
+   "coment": "DETER (INPE): alertas de desmatamento e degradação quase em tempo real, Amazônia e Cerrado, do servidor de mapas do TerraBrasilis. Espelho versionado: vigente = vigente_ate IS NULL. É um sistema de alerta, não o dado oficial de desmatamento (PRODES). Ver fontes/deter/alertas/LEIAME_deter_alertas.md.",
    "cols": [
     {
      "n": "id",
@@ -5636,7 +5636,7 @@
    "view": false,
    "linhas": 687,
    "bytes": 32620544,
-   "coment": "Terras indígenas (poligonais) da FUNAI, camada Funai:tis_poligonais do servidor de mapas da FUNAI. Espelho versionado: vigente = vigente_ate IS NULL. Ver funai/terras_indigenas/LEIAME_terras_indigenas.md.",
+   "coment": "Terras indígenas (poligonais) da FUNAI, camada Funai:tis_poligonais do servidor de mapas da FUNAI. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/funai/terras_indigenas/LEIAME_terras_indigenas.md.",
    "cols": [
     {
      "n": "id",
@@ -5834,9 +5834,9 @@
    "sch": "vetorial",
    "nome": "ibama_autos_infracao",
    "view": false,
-   "linhas": 714139,
-   "bytes": 984981504,
-   "coment": "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver ibama/autos_infracao/LEIAME_autos_infracao.md.",
+   "linhas": 715045,
+   "bytes": 987897856,
+   "coment": "Autos de infração do IBAMA, do zip de CSVs dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do infrator e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash (a mesma chave dos embargos). Ver fontes/ibama/autos_infracao/LEIAME_autos_infracao.md.",
    "cols": [
     {
      "n": "id",
@@ -6545,9 +6545,9 @@
    "sch": "vetorial",
    "nome": "ibama_embargos",
    "view": false,
-   "linhas": 118404,
-   "bytes": 228114432,
-   "coment": "Termos de embargo do IBAMA, do CSV dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do embargado e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash. Ver ibama/embargos/LEIAME_embargos.md.",
+   "linhas": 119262,
+   "bytes": 232505344,
+   "coment": "Termos de embargo do IBAMA, do CSV dos dados abertos (regerado todo dia). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do embargado e o CNPJ como o IBAMA publica; o CPF de pessoa física só como hash. Ver fontes/ibama/embargos/LEIAME_embargos.md.",
    "cols": [
     {
      "n": "id",
@@ -7101,7 +7101,7 @@
    "view": false,
    "linhas": 131547,
    "bytes": 595025920,
-   "coment": "Geologia do BDiA (IBGE), escala 1:250.000: Mapa geológico do Brasil (litoestratigrafia) do BDiA, 1:250.000: uma feição por unidade geológica mapeada. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/geologia/LEIAME_geologia.md.",
+   "coment": "Geologia do BDiA (IBGE), escala 1:250.000: Mapa geológico do Brasil (litoestratigrafia) do BDiA, 1:250.000: uma feição por unidade geológica mapeada. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/geologia/LEIAME_geologia.md.",
    "cols": [
     {
      "n": "id",
@@ -7322,7 +7322,7 @@
    "view": false,
    "linhas": 120218,
    "bytes": 792592384,
-   "coment": "Geomorfologia do BDiA (IBGE), escala 1:250.000: Mapa geomorfológico do Brasil (unidades do relevo) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/geomorfologia/LEIAME_geomorfologia.md.",
+   "coment": "Geomorfologia do BDiA (IBGE), escala 1:250.000: Mapa geomorfológico do Brasil (unidades do relevo) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/geomorfologia/LEIAME_geomorfologia.md.",
    "cols": [
     {
      "n": "id",
@@ -7571,7 +7571,7 @@
    "view": false,
    "linhas": 114658,
    "bytes": 726958080,
-   "coment": "Pedologia do BDiA (IBGE), escala 1:250.000: Mapa de solos do Brasil (pedologia) do BDiA, 1:250.000: associações de solos por polígono. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/pedologia/LEIAME_pedologia.md.",
+   "coment": "Pedologia do BDiA (IBGE), escala 1:250.000: Mapa de solos do Brasil (pedologia) do BDiA, 1:250.000: associações de solos por polígono. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/pedologia/LEIAME_pedologia.md.",
    "cols": [
     {
      "n": "id",
@@ -7978,7 +7978,7 @@
    "view": false,
    "linhas": 495,
    "bytes": 3325952,
-   "coment": "Territórios quilombolas oficialmente delimitados, em polígono, do IBGE (camada CGMAT qg_AAAA_620_territorioquilombola do servidor de mapas do IBGE; edição 2022). Não é a base do INCRA. Espelho versionado: vigente = vigente_ate IS NULL. Ver ibge/territorios_quilombolas/LEIAME_territorios_quilombolas.md.",
+   "coment": "Territórios quilombolas oficialmente delimitados, em polígono, do IBGE (camada CGMAT qg_AAAA_620_territorioquilombola do servidor de mapas do IBGE; edição 2022). Não é a base do INCRA. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/ibge/territorios_quilombolas/LEIAME_territorios_quilombolas.md.",
    "cols": [
     {
      "n": "id",
@@ -8122,7 +8122,7 @@
    "view": false,
    "linhas": 145458,
    "bytes": 552419328,
-   "coment": "Vegetação do BDiA (IBGE), escala 1:250.000: Mapa de vegetação do Brasil (cobertura vegetal natural e usos antrópicos) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver ibge/vegetacao/LEIAME_vegetacao.md.",
+   "coment": "Vegetação do BDiA (IBGE), escala 1:250.000: Mapa de vegetação do Brasil (cobertura vegetal natural e usos antrópicos) do BDiA, 1:250.000. Espelho versionado; uma edição por pasta versao_AAAA do IBGE. Ver fontes/ibge/vegetacao/LEIAME_vegetacao.md.",
    "cols": [
     {
      "n": "id",
@@ -8385,7 +8385,7 @@
    "view": false,
    "linhas": 14954,
    "bytes": 40001536,
-   "coment": "Áreas embargadas do ICMBio (camada pública do ArcGIS Online do ICMBio): uma linha por polígono; 14.779 na carga de 27/10/2026. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome do autuado como a fonte publica. Ver icmbio/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "coment": "Áreas embargadas do ICMBio (camada pública do ArcGIS Online do ICMBio): uma linha por polígono; 14.779 na carga de 27/10/2026. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome do autuado como a fonte publica. Ver fontes/icmbio/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
      "n": "id",
@@ -8704,7 +8704,7 @@
    "view": false,
    "linhas": 42452,
    "bytes": 40501248,
-   "coment": "Autos de infração do ICMBio, da camada pública do ArcGIS Online do ICMBio (um ponto por auto). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do autuado como a fonte publica; CPF de pessoa física só como hash (a mesma chave do IBAMA). Ver icmbio/autos_infracao/LEIAME_autos_infracao.md.",
+   "coment": "Autos de infração do ICMBio, da camada pública do ArcGIS Online do ICMBio (um ponto por auto). Espelho versionado: vigente = vigente_ate IS NULL. Traz o nome do autuado como a fonte publica; CPF de pessoa física só como hash (a mesma chave do IBAMA). Ver fontes/icmbio/autos_infracao/LEIAME_autos_infracao.md.",
    "cols": [
     {
      "n": "id",
@@ -9044,7 +9044,7 @@
    "view": false,
    "linhas": 11434,
    "bytes": 11493376,
-   "coment": "Áreas com embargo do IDAF (Espírito Santo): polígonos da camada geonode:idaf_gelcof_fiscalizacao_area com n_iuf_embg preenchido. Camada estadual: só vale para imóveis do ES. Sem autuado, documento nem situação do embargo: serve ao cruzamento por polígono. Espelho versionado. Ver idaf_es/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "coment": "Áreas com embargo do IDAF (Espírito Santo): polígonos da camada geonode:idaf_gelcof_fiscalizacao_area com n_iuf_embg preenchido. Camada estadual: só vale para imóveis do ES. Sem autuado, documento nem situação do embargo: serve ao cruzamento por polígono. Espelho versionado. Ver fontes/idaf_es/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
      "n": "id",
@@ -9314,7 +9314,7 @@
    "view": false,
    "linhas": 7525,
    "bytes": 72171520,
-   "coment": "Poligonos de projetos de assentamento do INCRA (WFS publico do Acervo Fundiario, uma camada por UF). Coordenadas rotuladas WGS84 pela fonte e gravadas como SIRGAS 2000 (4674) sem transformar (diferenca abaixo de 1 m). Uso comercial vedado pela fonte. Ver incra/assentamentos/LEIAME_assentamentos.md.",
+   "coment": "Poligonos de projetos de assentamento do INCRA (WFS publico do Acervo Fundiario, uma camada por UF). Coordenadas rotuladas WGS84 pela fonte e gravadas como SIRGAS 2000 (4674) sem transformar (diferenca abaixo de 1 m). Uso comercial vedado pela fonte. Ver fontes/incra/assentamentos/LEIAME_assentamentos.md.",
    "cols": [
     {
      "n": "id",
@@ -9456,9 +9456,9 @@
    "sch": "vetorial",
    "nome": "mapbiomas_alerta",
    "view": false,
-   "linhas": 553016,
-   "bytes": 948854784,
-   "coment": "MapBiomas Alerta: poligonos de alertas de desmatamento (camada dashboard-alert-shapefile do servidor de mapas do MapBiomas Alerta), espelho versionado: vigente = vigente_ate IS NULL. Inclui alertas cancelados (status_name). Ver mapbiomas/alerta/LEIAME_mapbiomas_alerta.md.",
+   "linhas": 559629,
+   "bytes": 990789632,
+   "coment": "MapBiomas Alerta: poligonos de alertas de desmatamento (camada dashboard-alert-shapefile do servidor de mapas do MapBiomas Alerta), espelho versionado: vigente = vigente_ate IS NULL. Inclui alertas cancelados (status_name). Ver fontes/mapbiomas/alerta/LEIAME_mapbiomas_alerta.md.",
    "cols": [
     {
      "n": "id",
@@ -9656,9 +9656,9 @@
    "sch": "vetorial",
    "nome": "mma_areas_prioritarias",
    "view": false,
-   "linhas": 2082,
+   "linhas": 2081,
    "bytes": 62611456,
-   "coment": "Áreas Prioritárias para a Conservação da Biodiversidade (MMA), 2ª atualização (2022): 2.081 áreas em 7 shapefiles com esquemas diferentes, colunas comuns harmonizadas e todos os campos em atributos_originais. Espelho versionado. Ver mma/areas_prioritarias/LEIAME_areas_prioritarias.md.",
+   "coment": "Áreas Prioritárias para a Conservação da Biodiversidade (MMA), 2ª atualização (2022): 2.081 áreas em 7 shapefiles com esquemas diferentes, colunas comuns harmonizadas e todos os campos em atributos_originais. Espelho versionado. Ver fontes/mma/areas_prioritarias/LEIAME_areas_prioritarias.md.",
    "cols": [
     {
      "n": "id",
@@ -9823,7 +9823,7 @@
    "view": false,
    "linhas": 3576,
    "bytes": 85688320,
-   "coment": "Unidades de conservação do CNUC (Ministério do Meio Ambiente): 3.406 com polígono e 170 só com ponto esquemático (edição 2026_07). Espelho versionado; carga manual autorizada (o shapefile recente só existe em SharePoint). Ver mma/unidades_conservacao/LEIAME_unidades_conservacao.md.",
+   "coment": "Unidades de conservação do CNUC (Ministério do Meio Ambiente): 3.406 com polígono e 170 só com ponto esquemático (edição 2026_07). Espelho versionado; carga manual autorizada (o shapefile recente só existe em SharePoint). Ver fontes/mma/unidades_conservacao/LEIAME_unidades_conservacao.md.",
    "cols": [
     {
      "n": "id",
@@ -10205,7 +10205,7 @@
    "view": false,
    "linhas": 7607143,
    "bytes": 9084624896,
-   "coment": "PRODES: poligonos de desmatamento anual por bioma (yearly_deforestation; Amazonia tambem a nao-floresta), espelho do INPE/TerraBrasilis. Historico por versao: vigente = vigente_ate IS NULL. Ver prodes/desmatamento/LEIAME_prodes_desmatamento.md.",
+   "coment": "PRODES: poligonos de desmatamento anual por bioma (yearly_deforestation; Amazonia tambem a nao-floresta), espelho do INPE/TerraBrasilis. Historico por versao: vigente = vigente_ate IS NULL. Ver fontes/prodes/desmatamento/LEIAME_prodes_desmatamento.md.",
    "cols": [
     {
      "n": "id",
@@ -10419,7 +10419,7 @@
    "view": false,
    "linhas": 6988589,
    "bytes": 9021734912,
-   "coment": "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver prodes/marco_ue/LEIAME_marco_ue.md.",
+   "coment": "PRODES marco UE: supressão da vegetação nativa até 31/12/2020 por bioma (INPE/TerraBrasilis), três camadas (marco_eu_deforestation, acumulado até 2000, resíduos). Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/prodes/marco_ue/LEIAME_marco_ue.md.",
    "cols": [
     {
      "n": "id",
@@ -10640,7 +10640,7 @@
    "view": false,
    "linhas": 4778,
    "bytes": 12992512,
-   "coment": "Áreas desembargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo ENCERRADO: não conta como embargo vigente. Ver sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "coment": "Áreas desembargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo ENCERRADO: não conta como embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
      "n": "id",
@@ -10861,7 +10861,7 @@
    "view": false,
    "linhas": 8389,
    "bytes": 20602880,
-   "coment": "Áreas embargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo vigente. Ver sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "coment": "Áreas embargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
      "n": "id",
@@ -11082,7 +11082,7 @@
    "view": false,
    "linhas": 12874,
    "bytes": 329228288,
-   "coment": "Cadastro Nacional de Florestas Públicas (Serviço Florestal Brasileiro): assentamentos, unidades de conservação, terras indígenas, glebas e áreas militares com floresta pública; edição 2025. Espelho versionado, baixado direto do portal do SFB. Ver sfb/florestas_publicas/LEIAME_florestas_publicas.md.",
+   "coment": "Cadastro Nacional de Florestas Públicas (Serviço Florestal Brasileiro): assentamentos, unidades de conservação, terras indígenas, glebas e áreas militares com floresta pública; edição 2025. Espelho versionado, baixado direto do portal do SFB. Ver fontes/sfb/florestas_publicas/LEIAME_florestas_publicas.md.",
    "cols": [
     {
      "n": "id",
@@ -11322,9 +11322,9 @@
    "sch": "vetorial",
    "nome": "sicar_imoveis",
    "view": false,
-   "linhas": 9105443,
-   "bytes": 9202401280,
-   "coment": "Imóveis do SICAR (CAR), coletados do WFS público do CAR, cancelados inclusive. Espelho versionado: vigente = vigente_ate IS NULL. Ver sicar/imoveis/LEIAME_sicar_imoveis.md.",
+   "linhas": 9373650,
+   "bytes": 10050576384,
+   "coment": "Imóveis do SICAR (CAR), coletados do WFS público do CAR, cancelados inclusive. Espelho versionado: vigente = vigente_ate IS NULL. Ver fontes/sicar/imoveis/LEIAME_sicar_imoveis.md.",
    "cols": [
     {
      "n": "id",
@@ -11496,7 +11496,7 @@
    "view": false,
    "linhas": 11470,
    "bytes": 24469504,
-   "coment": "Áreas embargadas pelo Sisema (Minas Gerais), polígonos da camada IDE:ide_2304_mg_areas_embargadas_sisema_pol da IDE-Sisema. Camada estadual: só vale para imóveis de MG. A fonte não informa situação nem desembargo (versão fechada = saiu da lista). Dado pessoal: o Sisema já publica o CPF mascarado e o nome de pessoa física só com iniciais. Espelho versionado. Ver sisema_mg/areas_embargadas/LEIAME_areas_embargadas.md.",
+   "coment": "Áreas embargadas pelo Sisema (Minas Gerais), polígonos da camada IDE:ide_2304_mg_areas_embargadas_sisema_pol da IDE-Sisema. Camada estadual: só vale para imóveis de MG. A fonte não informa situação nem desembargo (versão fechada = saiu da lista). Dado pessoal: o Sisema já publica o CPF mascarado e o nome de pessoa física só com iniciais. Espelho versionado. Ver fontes/sisema_mg/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
      "n": "id",
@@ -11766,7 +11766,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -11833,7 +11833,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -11949,7 +11949,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12002,7 +12002,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12230,7 +12230,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12367,7 +12367,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12504,7 +12504,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py). Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use pipelines/consultar_embargo.py). Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12690,7 +12690,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py). Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use pipelines/consultar_embargo.py). Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -12876,7 +12876,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -13048,7 +13048,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -13248,7 +13248,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -13564,7 +13564,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -13778,7 +13778,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py). Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use pipelines/consultar_embargo.py). Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14210,7 +14210,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14333,7 +14333,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14442,7 +14442,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14667,7 +14667,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py). Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use pipelines/consultar_embargo.py). Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14769,7 +14769,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use infra/scripts/consultar_embargo.py). Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente, SEM nome nem documento do embargado (use pipelines/consultar_embargo.py). Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",
@@ -14871,7 +14871,7 @@
    "view": true,
    "linhas": 0,
    "bytes": null,
-   "coment": "Publicada no GeoServer: so a versao vigente. Ver infra/postgres/views_geoserver.sql.",
+   "coment": "Publicada no GeoServer: so a versao vigente. Ver db/esquema/views_geoserver.sql.",
    "cols": [
     {
      "n": "id",

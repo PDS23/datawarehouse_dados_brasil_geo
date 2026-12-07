@@ -34,7 +34,7 @@ o pipeline para com mensagem clara (nada é gravado).
 ## Dado pessoal (LGPD) — mesma decisão do IBAMA
 
 Nome e CPF/CNPJ do embargado. Entra tudo como a fonte publica, **exceto o CPF de pessoa física**, que vira HMAC-SHA256 (`cpf_embargado_hash`, **mesma chave** do IBAMA/ICMBio/MTE, via
-`dwlib/documento.py`). Sem a chave o pipeline para. **Não publique estas tabelas no GeoServer sem tirar `nome`.** Para buscar um CPF/CNPJ: `infra/scripts/consultar_documento.py` (ver `GUIA_DE_USO.md`).
+`dwlib/documento.py`). Sem a chave o pipeline para. **Não publique estas tabelas no GeoServer sem tirar `nome`.** Para buscar um CPF/CNPJ: `pipelines/consultar_documento.py` (ver `docs/GUIA_DE_USO.md`).
 Hoje: embargadas 7.636 CPFs (só hash), 555 CNPJs; desembargadas 4.037 CPFs, 676 CNPJs. 770 CPFs aparecem também no IBAMA.
 
 ## O que a fonte tem de particular

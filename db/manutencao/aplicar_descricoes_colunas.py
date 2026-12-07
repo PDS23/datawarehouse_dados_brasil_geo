@@ -1,10 +1,10 @@
-"""Grava as descrições de infra/diagrama/descricoes_colunas.yaml como COMMENT ON TABLE/COLUMN no PostgreSQL.
+"""Grava as descrições de db/diagrama/descricoes_colunas.yaml como COMMENT ON TABLE/COLUMN no PostgreSQL.
 
 O texto das colunas é a documentação "o que é e de onde vem" que o diagrama do banco mostra no balão e no painel de detalhe.
 Gera um arquivo SQL (não conecta ao banco); quem tem permissão de dono aplica:
 
-  dw.ps1 etl infra/scripts/aplicar_descricoes_colunas.py        # escreve infra/diagrama/descricoes_colunas.sql
-  infra/scripts/dw.ps1 psql -Arquivo infra/diagrama/descricoes_colunas.sql
+  dw.ps1 etl db/manutencao/aplicar_descricoes_colunas.py        # escreve db/diagrama/descricoes_colunas.sql
+  infra/scripts/dw.ps1 psql -Arquivo db/diagrama/descricoes_colunas.sql
 
 Regras: o texto próprio de uma tabela sempre é gravado; o `padrao` (por nome de coluna) só preenche coluna sem comentário e NUNCA
 sobrescreve um comentário existente (por isso `--padrao-forcado` existe: regrava os padrões também). Colunas ou tabelas que não existem são puladas.
@@ -15,8 +15,8 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[2]
-ENTRADA = RAIZ / "infra" / "diagrama" / "descricoes_colunas.yaml"
-SAIDA = RAIZ / "infra" / "diagrama" / "descricoes_colunas.sql"
+ENTRADA = RAIZ / "db" / "diagrama" / "descricoes_colunas.yaml"
+SAIDA = RAIZ / "db" / "diagrama" / "descricoes_colunas.sql"
 
 
 def literal(texto):
@@ -29,7 +29,7 @@ def main():
     args = ap.parse_args()
     cfg = yaml.safe_load(ENTRADA.read_text(encoding="utf-8"))
     padrao, tabelas = cfg.get("padrao", {}), cfg["tabelas"]
-    linhas = ["-- Gerado por infra/scripts/aplicar_descricoes_colunas.py a partir de descricoes_colunas.yaml. Rodar como postgres. Idempotente.",
+    linhas = ["-- Gerado por db/manutencao/aplicar_descricoes_colunas.py a partir de descricoes_colunas.yaml. Rodar como postgres. Idempotente.",
               "DO $$", "DECLARE n_col integer := 0; n_tab integer := 0; r record;", "BEGIN"]
     # texto próprio das tabelas
     for tabela, itens in tabelas.items():

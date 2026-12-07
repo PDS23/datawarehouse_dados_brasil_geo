@@ -2,7 +2,7 @@
 -- Antes: 6.880.431 linhas, todas MULTIPOLYGON em 4674 (conferido em 2026-10-16). Reescreve a tabela (11 GB) e
 -- recria o indice espacial; a view dependente e recriada igual (mesma definicao e mesmas permissoes).
 -- Rodar como postgres:
---   Get-Content infra\postgres\prodes_tipar_geometria.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+--   Get-Content db\esquema\prodes_tipar_geometria.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 -- Idempotente: se a coluna ja estiver tipada, o ALTER nao muda nada de relevante.
 BEGIN;
 DROP VIEW vetorial.v_prodes_municipio;

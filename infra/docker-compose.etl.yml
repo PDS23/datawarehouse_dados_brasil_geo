@@ -5,14 +5,14 @@
 # Exemplos:
 #   ... run --rm etl fontes/ibge/municipios/scripts/localidades.py --simular
 #   ... run --rm etl fontes/ibge/PAM/scripts/pam.py --desde 2023
-# A primeira vez constroi a imagem (infra/etl/Dockerfile).
+# A primeira vez constroi a imagem (pipelines/docker/Dockerfile).
 #
 # Banco: conecta como o papel de servico "etl" (so DML nas tabelas que alimenta), com a senha
 # ETL_PASSWORD do .env (gerada por infra/scripts/criar_papel_etl.ps1), por "postgis":5432.
 services:
   etl:
     build:
-      context: ./etl
+      context: ../pipelines/docker
     image: dw-etl:local
     profiles: ["etl"]
     depends_on:

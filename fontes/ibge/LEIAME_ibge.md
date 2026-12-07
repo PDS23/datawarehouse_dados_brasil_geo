@@ -5,7 +5,7 @@ contribui com **várias camadas temáticas independentes**, cada uma na sua
 própria subpasta, todas seguindo o mesmo padrão interno
 (`bruto/processado`).
 
-> **Estado:** as fontes do IBGE com pipeline completo (padrão de ARQUITETURA.md) são **`municipios/`** (malha municipal e estadual
+> **Estado:** as fontes do IBGE com pipeline completo (padrão de docs/ARQUITETURA.md) são **`municipios/`** (malha municipal e estadual
 > versionada), **`PAM/`** (SIDRA 5457), **`censo_agropecuario/`** (SIDRA 6956, edição 2017), **`sidra/`** (camada genérica),
 > **`territorios_quilombolas/`** e o BDiA (**`geologia/`**, **`geomorfologia/`**, **`pedologia/`** e **`vegetacao/`**). O clima ainda não
 > tem pasta (importar só sob demanda).
@@ -67,7 +67,7 @@ As 4 camadas pendentes de vetor (geologia/geomorfologia/pedologia/
 vegetação) já foram inspecionadas uma vez (confirmado: todas UTF-8 via
 `.cpg`, todas EPSG:4674, extensão Brasil inteiro) — faltou só decidir
 dimensões/FKs e importar de fato, seguindo a regra "dimensão antes de
-fato" do ARQUITETURA.md.
+fato" do docs/ARQUITETURA.md.
 
 ## Pegadinha já conhecida (herdada do SICAR, vale aqui também)
 

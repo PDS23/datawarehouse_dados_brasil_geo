@@ -28,7 +28,7 @@ A camada traz **nome do autuado e CPF/CNPJ**. Regra do projeto: entra tudo como 
 (`cpf_autuado_hash`), com **a mesma chave do IBAMA** (fora do banco e do git). Um CPF consultado casa com o mesmo hash nas duas fontes (586 CPFs aparecem em ambas). A limpeza e o hash são do
 módulo comum `dwlib/documento.py`. Sem a chave o pipeline **para** (não cria chave nova: hashes de chaves diferentes não casariam). **Não publique esta tabela no GeoServer sem tirar `autuado`.**
 
-Para buscar um CPF ou CNPJ sem expor chave nem documento: `infra/scripts/consultar_documento.py` (ver [GUIA_DE_USO.md](../../../GUIA_DE_USO.md)).
+Para buscar um CPF ou CNPJ sem expor chave nem documento: `pipelines/consultar_documento.py` (ver [GUIA_DE_USO.md](../../../docs/GUIA_DE_USO.md)).
 
 ## O que a fonte tem de particular
 

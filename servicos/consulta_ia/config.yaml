@@ -40,7 +40,7 @@ cobertura:
 
 documentacao:
   # Arquivos que ler_documentacao entrega. projetos/ (clientes) e segredos nunca entram.
-  raiz_arquivos: [ARQUITETURA.md, GUIA_DE_USO.md, README.md]
+  raiz_arquivos: [docs/ARQUITETURA.md, docs/GUIA_DE_USO.md, README.md]
   padrao_leiame: "**/LEIAME_*.md"
   # Também fica fora o que o .gitignore guarda como infraestrutura interna (rede, papéis, Colab): só documentação pública vai para a IA.
   excluir: ["projetos/**", "_dump/**", "**/bruto/**", "**/processado/**", "**/segredo/**", "infra/logs/**", "infra/migracao/**",

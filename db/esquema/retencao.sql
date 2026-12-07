@@ -1,7 +1,7 @@
-﻿-- Permissoes da rotina de retencao (infra/scripts/limpar_versoes_fechadas.py): o papel etl so tem DML nas tabelas que ele escreve;
+﻿-- Permissoes da rotina de retencao (db/manutencao/limpar_versoes_fechadas.py): o papel etl so tem DML nas tabelas que ele escreve;
 -- para apagar versoes fechadas precisa de DELETE nestas tabelas especificas (nada mais).
 -- Rodar como postgres:
---   Get-Content infra\postgres\retencao.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+--   Get-Content db\esquema\retencao.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
 -- Idempotente. Cada GRANT so roda se a tabela existir (as de resultados.* nascem quando o calculo correspondente e rodado).
 DO $$
 DECLARE t text;

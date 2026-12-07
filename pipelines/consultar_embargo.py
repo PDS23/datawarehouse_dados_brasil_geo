@@ -1,13 +1,13 @@
 """Quem foi embargado? Do identificador do termo (visto no mapa do GeoServer) ao titular, nas fontes de embargo (IBAMA, ICMBio, SEMA-MT).
 
-O GeoServer publica os embargos SEM nome nem documento (views em infra/postgres/views_geoserver.sql), só com os identificadores do termo. Este auxiliar fecha o caminho: dado o
+O GeoServer publica os embargos SEM nome nem documento (views em db/esquema/views_geoserver.sql), só com os identificadores do termo. Este auxiliar fecha o caminho: dado o
 número do TAD (IBAMA), do embargo (ICMBio) ou do termo (SEMA-MT), ou o número do auto de infração ou do processo, devolve o NOME, o tipo de documento e o CNPJ do embargado.
 Para pessoa física o banco guarda só o hash do CPF (decisão do projeto): o CPF em si não sai daqui, mas dá para confirmar se um CPF/CNPJ conhecido é o titular, com --documento.
 
 Uso (a partir da raiz do repositório; só quem tem acesso ao banco, porque imprime nome de pessoa):
-  .\\infra\\scripts\\dw.ps1 etl infra/scripts/consultar_embargo.py 149615
-  .\\infra\\scripts\\dw.ps1 etl infra/scripts/consultar_embargo.py "149615|C|342233" --documento 123.456.789-09     # o titular e esta pessoa? (compara hash/CNPJ)
-  .\\infra\\scripts\\dw.ps1 etl infra/scripts/consultar_embargo.py 2023/01623 --tudo                                # inclui versões já fechadas e embargos já desembargados
+  .\\infra\\scripts\\dw.ps1 etl pipelines/consultar_embargo.py 149615
+  .\\infra\\scripts\\dw.ps1 etl pipelines/consultar_embargo.py "149615|C|342233" --documento 123.456.789-09     # o titular e esta pessoa? (compara hash/CNPJ)
+  .\\infra\\scripts\\dw.ps1 etl pipelines/consultar_embargo.py 2023/01623 --tudo                                # inclui versões já fechadas e embargos já desembargados
 
 Procura o identificador em: IBAMA (chave_tad, num_tad, num_auto_infracao, num_processo), ICMBio (numero_emb, numero_ai, processo), SEMA-MT (t_embargo, a_infrac, n_processo).
 """

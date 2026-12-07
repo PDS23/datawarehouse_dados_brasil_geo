@@ -1,10 +1,10 @@
 """Retencao de versoes fechadas dos espelhos (SICAR, PRODES): apaga, depois de um prazo, o que a fonte retirou e nao voltou.
 
-Config: infra/retencao.yaml (prazos por tabela e resultados dependentes). SEM --apagar a rotina so relata: nada e apagado.
+Config: db/retencao.yaml (prazos por tabela e resultados dependentes). SEM --apagar a rotina so relata: nada e apagado.
 Apagar e DELETE definitivo (o backup e o unico caminho de volta): confira o relatorio antes, e faca backup com etiqueta.
 
-Uso (no conteiner etl, a partir de infra/):
-  docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl infra/scripts/limpar_versoes_fechadas.py [opcoes]
+Uso (no conteiner etl; o jeito curto e infra/scripts/dw.ps1 etl):
+  docker compose -f docker-compose.stack.yml -f docker-compose.etl.yml run --rm etl db/manutencao/limpar_versoes_fechadas.py [opcoes]
 
   OPCOES: --apagar | --tabelas vetorial.sicar_imoveis | --config outro.yaml | --aceitar-volume (libera apagar mais de max_fracao_apagada)
 
@@ -23,7 +23,7 @@ from dwlib import db
 from dwlib.catalogo import Carga
 from dwlib.sinais import tratar_sigterm
 
-RAIZ = Path(__file__).resolve().parents[1]               # infra
+RAIZ = Path(__file__).resolve().parents[1]               # db
 LOTE = 50000
 
 

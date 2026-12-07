@@ -9,12 +9,14 @@ PostGIS**, não por download manual + script avulso. Assim qualquer pessoa repro
 | Onde | O que é |
 |---|---|
 | `pipelines/dwlib/` | biblioteca comum: `db` (conexão e upsert idempotente), `sidra` (API do SIDRA/IBGE), `bruto` (guarda o bruto com data e hash), `catalogo` (registro de cada carga), `rodar` (o lançador do contêiner: roda o script e registra em `catalogo.tentativas_fonte` a falha que cai antes de abrir a carga) |
-| `<fonte>/<tema>/scripts/` | o pipeline daquela fonte (ex.: `fontes/ibge/PAM/scripts/pam.py`) |
-| `<fonte>/<tema>/sql/` | a DDL das tabelas que ele alimenta (rodada por administrador) |
-| `<fonte>/<tema>/config.yaml` | o que muda sem mexer no código (tabela, variáveis, regras de unidade) |
-| `<fonte>/<tema>/bruto/` | o dado coletado (`.jsonl.gz` + manifesto); **fora do git** |
-| `infra/docker-compose.etl.yml`, `infra/etl/` | o contêiner `etl` (Python 3.13 e as bibliotecas) |
-| `infra/postgres/etl_base.sql`, `infra/scripts/criar_papel_etl.ps1` | o papel de serviço `etl` e o registro de cargas |
+| `fontes/<órgão>/<fonte>/scripts/` | o pipeline daquela fonte (ex.: `fontes/ibge/PAM/scripts/pam.py`) |
+| `fontes/<órgão>/<fonte>/sql/` | a DDL das tabelas que ele alimenta (rodada por administrador) |
+| `fontes/<órgão>/<fonte>/config.yaml` | o que muda sem mexer no código (tabela, variáveis, regras de unidade) |
+| `fontes/<órgão>/<fonte>/bruto/` | o dado coletado (`.jsonl.gz` + manifesto); **fora do git** |
+| `pipelines/atualizar_fontes.ps1` | atualização periódica das fontes vivas (backup antes, cada pipeline, retenção, backup depois); é o que a tarefa agendada roda |
+| `pipelines/consultar_documento.py`, `pipelines/consultar_embargo.py` | consulta de CPF/CNPJ e de titular de embargo sem expor a chave do hash |
+| `infra/docker-compose.etl.yml`, `pipelines/docker/` | o contêiner `etl` (Python 3.13 e as bibliotecas) |
+| `db/esquema/etl_base.sql`, `infra/scripts/criar_papel_etl.ps1` | o papel de serviço `etl` e o registro de cargas |
 
 ## Como rodar (a partir de `infra/`)
 
@@ -35,7 +37,7 @@ seriam removidos (defina `COMPOSE_IGNORE_ORPHANS=true` para silenciar o aviso).
 ## Montagem do ambiente do zero (para quem clona o repositório)
 
 1. Subir a stack: `docker compose -f docker-compose.stack.yml up -d` (precisa de `infra/.env`; modelo em `.env.example`).
-2. Criar o papel de serviço: `Get-Content infra\postgres\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1`
+2. Criar o papel de serviço: `Get-Content db\esquema\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1`
    e `.\infra\scripts\criar_papel_etl.ps1` (gera a senha aleatória em `infra\.env`, sem exibi-la).
 3. Criar as tabelas do pipeline (`sql/`) e rodar o pipeline.
 
@@ -57,8 +59,8 @@ seriam removidos (defina `COMPOSE_IGNORE_ORPHANS=true` para silenciar o aviso).
 
 ## Para acrescentar uma fonte
 
-1. Pasta `<fonte>/<tema>/` com `LEIAME`, `config.yaml`, `sql/`, `scripts/`.
-2. DDL em `sql/` seguindo `ARQUITETURA.md` (dimensão antes do fato; chave = código oficial; `id_fonte` e `importado_em`),
+1. Pasta `fontes/<órgão>/<fonte>/` com `LEIAME`, `config.yaml`, `sql/`, `scripts/`.
+2. DDL em `sql/` seguindo `docs/ARQUITETURA.md` (dimensão antes do fato; chave = código oficial; `id_fonte` e `importado_em`),
    com `GRANT INSERT, UPDATE` só ao papel `etl` nas tabelas novas.
 3. Script que usa `dwlib` (conexão, upsert, `Carga`, `registrar_dataset`) e aceita `--simular`.
 4. Um teste de regressão contra um número conhecido da fonte.
