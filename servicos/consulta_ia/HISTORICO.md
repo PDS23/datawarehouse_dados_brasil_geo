@@ -81,3 +81,6 @@
     `tailscale serve set-raw`. Pelo IP o Serve devolve 404: a URL usa o nome completo do nó.
   - Guia de conexão por cliente no LEIAME (Claude Code, Antigravity, Gemini CLI, VS Code, Cursor; Claude Desktop pela ponte `mcp-remote`).
   - Testes: 42 de 42 (novos: porteiro e sessão MCP por HTTP; limite por pessoa).
+  - Política aplicada no painel pelo usuário no mesmo dia. Conferido no nó do servidor: o dispositivo compartilhado (convidado) chega em
+    8080, 5432 e 8765. Sessão MCP completa pela tailnet: 5 ferramentas, `listar_fontes` responde `consulta-dw 0.3.0`, `consultar` devolve
+    os 41.744 alertas do DETER de 2025 (a pergunta de referência) com proveniência, pedido com `Origin` recusado (403), login no registro.
