@@ -1,0 +1,13 @@
+# Pipeline da cobertura e uso da terra do MapBiomas Brasil (Coleção 11, 30 m), um raster por ano, Brasil inteiro. Configuração versionada.
+# Fonte: asset público do MapBiomas no Google Earth Engine. O download direto do site está suspenso e o bucket público passou a responder 403
+# (testado em 08/12/2026), então o ano é exportado pelo Earth Engine para uma pasta do Google Drive e de lá copiado para bruto/.
+# O ID do asset não aparece na documentação do MapBiomas; foi achado listando a pasta pública da Coleção 11 (09/12/2026). v3 é a mais recente.
+# O projeto do Google Cloud usado para rodar a exportação vem da variável de ambiente EE_PROJECT (não fica no repositório).
+fonte: MapBiomas
+asset: "projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3"
+banda: "classification_{ano}"           # uma banda por ano, 1985 a 2025
+pasta_drive: "dw_mapbiomas_cobertura_col11"
+prefixo: "brazil_coverage-col11_{ano}"
+max_pixels: 10000000000000
+srid_cog: 4674                           # padrão do projeto; os outros anos em processado/ foram reprojetados para 4674
+licenca: "CC BY 4.0, citar o MapBiomas"

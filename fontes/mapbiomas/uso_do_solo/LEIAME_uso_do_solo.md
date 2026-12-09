@@ -1,21 +1,39 @@
 # fontes/mapbiomas/uso_do_solo — MapBiomas Coleção 11: cobertura e uso do solo (raster, Brasil inteiro, um arquivo por ano)
 
-> **Estado em relação ao padrão de
-> fontes (docs/ARQUITETURA.md): a conversão para COG foi feita por comando solto (abaixo) e **ainda não virou script em
-> `scripts/` nem há `config.yaml`**; MapBiomas é fonte **por edição** (coleção) e **por ano de mapa**: o ano fica no nome do
-> arquivo e em `catalogo.datasets.ano_referencia`, não em pasta. Os COG de `processado/` são montados no GeoServer
-> (`infra/docker-compose.stack.yml`) e citados em `catalogo.datasets` pelo caminho `fontes/mapbiomas/uso_do_solo/processado/...`:
-> **não mover sem ajustar os dois**. `processado/` não está no git.
+> MapBiomas é fonte **por edição** (coleção) e **por ano de mapa**: o ano fica no nome do arquivo e em `catalogo.datasets.ano_referencia`,
+> não em pasta. Os COG de `processado/` são montados no GeoServer (`infra/docker-compose.stack.yml`) e citados em `catalogo.datasets` pelo
+> caminho `fontes/mapbiomas/uso_do_solo/processado/...`: **não mover sem ajustar os dois**. `bruto/` e `processado/` não estão no git.
+> Os anos 1985, 2008, 2015 e 2025 vieram do bucket público do MapBiomas por comando solto (abaixo); a partir de 2020 (dezembro de 2026) os anos
+> entram pelos scripts desta pasta, via Earth Engine, porque o download direto foi suspenso e o bucket passou a responder 403.
 
 ## Organização
 
 ```
 fontes/mapbiomas/uso_do_solo/
 ├── LEIAME_uso_do_solo.md          este arquivo
-├── scripts/                       (vazio: a conversão para COG ainda é o comando documentado abaixo)
-└── processado/                    os 4 COG finais (1985, 2008, 2015, 2025); sem bruto/, originais já apagados
+├── config.yaml                    asset do Earth Engine, banda por ano, pasta de entrega no Drive, SRID do COG
+├── scripts/
+│   ├── exportar_cobertura.py      dispara a exportação de um ano no Earth Engine (Brasil inteiro, grade nativa, para o Google Drive)
+│   └── montar_cobertura.py        copia as partes do Drive para bruto/, junta, reprojeta para SIRGAS 2000 e grava o COG em processado/
+├── bruto/<ano>/                   partes exportadas pelo Earth Engine (anos obtidos pelos scripts)
+└── processado/                    os COG finais, um por ano
 ```
 (Segundo tema do MapBiomas, `pastagem_vigor`: 9 tiles em `bruto/`, mosaico ainda não gerado; existe só no notebook.)
+
+## Como baixar um ano (Earth Engine)
+
+O asset público da Coleção 11 não aparece na documentação do MapBiomas; foi achado listando a pasta pública
+`projects/mapbiomas-public/assets/brazil/lulc/collection11` (09/12/2026). A versão usada é a `mapbiomas_brazil_collection11_coverage_v3`, a
+mais recente, com uma banda por ano (`classification_1985` a `classification_2025`).
+
+```powershell
+$env:EE_PROJECT = "<projeto do Google Cloud com o Earth Engine habilitado>"
+python scripts/exportar_cobertura.py --ano 2020      # dispara e acompanha até o fim (a credencial vem de `earthengine authenticate`)
+python scripts/montar_cobertura.py --ano 2020        # depois que o Drive sincronizar as partes
+```
+
+Requisitos: `earthengine-api` e `PyYAML` para o primeiro; o GDAL do QGIS para o segundo. A pasta de entrega no Drive não é apagada pelos
+scripts. Depois do COG, registrar o ano em `catalogo.datasets` (mesmo padrão das linhas dos outros anos).
 
 ## Decisão: manter como raster, não vetorizar
 
