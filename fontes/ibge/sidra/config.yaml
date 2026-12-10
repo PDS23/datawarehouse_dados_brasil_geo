@@ -220,3 +220,39 @@ tabelas:
     guardar_simbolos: false
     classificacoes:
       - {codigo: "734", filtro: pedido}     # espécie florestal
+
+  # ---------------------------------------------------------------- PPM (pedido sob demanda de 2026-12-10)
+  # Rebanhos (3939), produção de origem animal (74) e vacas ordenhadas (94), 2016-2025. Na 74 a quantidade tem unidade POR PRODUTO
+  # (mil litros de leite, mil dúzias de ovos, kg de mel e lã): vem por valor em id_unidade; não some produtos diferentes.
+  # Na 3939 "Suíno - matrizes" está dentro de "Suíno - total" e "Galináceos - galinhas" dentro de "Galináceos - total": não some todas.
+  "3939":
+    pesquisa: {codigo: ppm, nome: "Pesquisa da Pecuária Municipal"}
+    nome: "Efetivo dos rebanhos, por tipo de rebanho"
+    periodicidade: anual
+    nivel_padrao: n6
+    periodos: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
+    variaveis: ["105"]                      # cabeças
+    guardar_simbolos: false
+    classificacoes:
+      - {codigo: "79", filtro: todas}       # tipo de rebanho (a tabela não tem "Total")
+
+  "74":
+    pesquisa: {codigo: ppm, nome: "Pesquisa da Pecuária Municipal"}
+    nome: "Produção de origem animal, por tipo de produto"
+    periodicidade: anual
+    nivel_padrao: n6
+    periodos: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
+    variaveis: ["106", "215"]               # quantidade produzida (unidade por produto); valor da produção (mil reais de 1994 em diante)
+    guardar_simbolos: false
+    classificacoes:
+      - {codigo: "80", filtro: todas, excluir: ["0"]}   # tipo de produto de origem animal (Total fora)
+
+  "94":
+    pesquisa: {codigo: ppm, nome: "Pesquisa da Pecuária Municipal"}
+    nome: "Vacas ordenhadas"
+    periodicidade: anual
+    nivel_padrao: n6
+    periodos: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
+    variaveis: ["107"]                      # cabeças
+    guardar_simbolos: false
+    classificacoes: []

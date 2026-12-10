@@ -112,7 +112,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">ibge_pam</text>
-<text class="sub" x="12" y="35">tabular · 241.937 linhas · 115 MB</text>
+<text class="sub" x="12" y="35">tabular · 392.812 linhas · 115 MB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -193,7 +193,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_valor</text>
-<text class="sub" x="12" y="35">tabular · 1.387.602 linhas</text>
+<text class="sub" x="12" y="35">tabular · 1.388.773 linhas</text>
 <text class="selo" x="280" y="18" text-anchor="end">espelho versionado</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_tabela</text>
@@ -1706,7 +1706,7 @@
 <rect class="corpo" width="290" height="106" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_pesquisa</text>
-<text class="sub" x="12" y="35">dim · 3 linhas · 48 kB</text>
+<text class="sub" x="12" y="35">dim · 4 linhas · 48 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_pesquisa</text>
 <text class="tp" x="280" y="57" text-anchor="end">smallint</text>
@@ -1723,7 +1723,7 @@
 <rect class="corpo" width="290" height="160" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_tabela</text>
-<text class="sub" x="12" y="35">dim · 17 linhas · 32 kB</text>
+<text class="sub" x="12" y="35">dim · 20 linhas · 32 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_tabela</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1753,7 +1753,7 @@
 <rect class="corpo" width="290" height="106" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_tabela_eixo</text>
-<text class="sub" x="12" y="35">dim · 37 linhas · 24 kB</text>
+<text class="sub" x="12" y="35">dim · 39 linhas · 24 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_tabela</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1772,7 +1772,7 @@
 <rect class="corpo" width="290" height="88" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_classificacao</text>
-<text class="sub" x="12" y="35">dim · 20 linhas · 32 kB</text>
+<text class="sub" x="12" y="35">dim · 22 linhas · 32 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_classificacao</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1786,7 +1786,7 @@
 <rect class="corpo" width="290" height="214" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_categoria</text>
-<text class="sub" x="12" y="35">dim · 356 linhas · 112 kB</text>
+<text class="sub" x="12" y="35">dim · 372 linhas · 112 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_categoria</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1826,7 +1826,7 @@
 <rect class="corpo" width="290" height="106" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_variavel</text>
-<text class="sub" x="12" y="35">dim · 23 linhas · 32 kB</text>
+<text class="sub" x="12" y="35">dim · 27 linhas · 32 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_variavel</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1844,7 +1844,7 @@
 <rect class="corpo" width="290" height="106" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">unidade</text>
-<text class="sub" x="12" y="35">dim · 10 linhas · 32 kB</text>
+<text class="sub" x="12" y="35">dim · 14 linhas · 32 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_unidade</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1882,7 +1882,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">sidra_recorte</text>
-<text class="sub" x="12" y="35">catalogo · 50 linhas · 88 kB</text>
+<text class="sub" x="12" y="35">catalogo · 59 linhas · 88 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id_recorte</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -1923,7 +1923,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">datasets</text>
-<text class="sub" x="12" y="35">catalogo · 39 linhas · 64 kB</text>
+<text class="sub" x="12" y="35">catalogo · 40 linhas · 64 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">integer</text>
@@ -1964,7 +1964,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">cargas</text>
-<text class="sub" x="12" y="35">catalogo · 235 linhas · 152 kB</text>
+<text class="sub" x="12" y="35">catalogo · 245 linhas · 152 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2139,4 +2139,4 @@
 <text class="tp" x="280" y="201" text-anchor="end">bigint</text>
 <rect class="hit" data-c="versoes_novas" y="188" width="290" height="18"/>
 <text class="mais" x="12" y="220">+ 7 colunas (clique para ver todas)</text>
-</g><g transform="translate(2000,6488)"><text class="nota" x="0" y="0">Fora do banco: 6 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>
+</g><g transform="translate(2000,6488)"><text class="nota" x="0" y="0">Fora do banco: 7 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>

@@ -101,6 +101,7 @@ Se a tabela precisar de mais de 6 classificações ou de um nível além de Bras
 | 9542, 9543, 10061 | Censo 2022: alfabetização 15+ (contagem e taxa), nível de instrução 18+ | idem |
 | 6804, 6805, 6806 | Censo 2022: abastecimento de água, esgotamento sanitário, banheiro | idem |
 | 289, 291, 5930 | PEVS: extração vegetal e silvicultura (quantidade e valor, todos os produtos) e área de silvicultura, 2016-2025 | carregadas em 2026-11-05 (municípios, UF e Brasil), sob demanda. A quantidade tem unidade por produto (`id_unidade`); as categorias incluem grupos e subgrupos (não somar todas) |
+| 3939, 74, 94 | PPM (Pesquisa da Pecuária Municipal): efetivo dos rebanhos, produção de origem animal (quantidade e valor) e vacas ordenhadas, 2016-2025 | carregadas em 2026-12-10 sob demanda, com recorte (`--locais`): 5 municípios da BA, a UF e o Brasil. Na 74 a quantidade tem unidade por produto; na 3939 "Suíno - matrizes" e "Galináceos - galinhas" estão dentro dos totais |
 
 Nas tabelas do Censo Demográfico, os eixos que não foram pedidos ficam fixos no "Total" (`config.yaml`). Onde a variável é taxa, razão, média ou mediana,
 a conferência "soma dos municípios = Brasil" sempre acusa divergência (esses valores não se somam): é esperado. Nas tabelas da amostra (emprego, rendimento,

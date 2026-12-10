@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 235,
+   "linhas": 245,
    "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -374,7 +374,7 @@
    "sch": "catalogo",
    "nome": "datasets",
    "view": false,
-   "linhas": 39,
+   "linhas": 40,
    "bytes": 65536,
    "coment": "Catálogo dos conjuntos de dados do banco: o que é, de onde veio e a que tabela ou arquivo corresponde.",
    "cols": [
@@ -508,7 +508,7 @@
    "sch": "catalogo",
    "nome": "sidra_recorte",
    "view": false,
-   "linhas": 50,
+   "linhas": 59,
    "bytes": 90112,
    "coment": "O que exatamente foi carregado de cada tabela do SIDRA (a coleta e sempre sob demanda, por recorte).",
    "cols": [
@@ -589,7 +589,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 231,
+   "linhas": 241,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -832,7 +832,7 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 154,
+   "linhas": 164,
    "bytes": 172032,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
@@ -1280,7 +1280,7 @@
    "sch": "dim",
    "nome": "sidra_categoria",
    "view": false,
-   "linhas": 356,
+   "linhas": 372,
    "bytes": 114688,
    "coment": "Categorias de cada classificacao (produtos, faixas de area...). id nosso; codigo_sidra e o codigo oficial.",
    "cols": [
@@ -1354,7 +1354,7 @@
    "sch": "dim",
    "nome": "sidra_classificacao",
    "view": false,
-   "linhas": 20,
+   "linhas": 22,
    "bytes": 32768,
    "coment": "Classificacoes do SIDRA (eixos de cruzamento: produto, grupo de area, tipologia...).",
    "cols": [
@@ -1379,7 +1379,7 @@
    "sch": "dim",
    "nome": "sidra_pesquisa",
    "view": false,
-   "linhas": 3,
+   "linhas": 4,
    "bytes": 49152,
    "coment": "Pesquisas do IBGE que alimentam o SIDRA (Censo Agropecuario, PAM, LSPA...).",
    "cols": [
@@ -1450,7 +1450,7 @@
    "sch": "dim",
    "nome": "sidra_tabela",
    "view": false,
-   "linhas": 17,
+   "linhas": 20,
    "bytes": 32768,
    "coment": "Tabelas do SIDRA ja coletadas (id = numero oficial da tabela). So entram as pedidas.",
    "cols": [
@@ -1503,7 +1503,7 @@
    "sch": "dim",
    "nome": "sidra_tabela_eixo",
    "view": false,
-   "linhas": 37,
+   "linhas": 39,
    "bytes": 24576,
    "coment": "Diz que classificacao cada id_catN de tabular.sidra_valor representa em cada tabela.",
    "cols": [
@@ -1535,7 +1535,7 @@
    "sch": "dim",
    "nome": "sidra_variavel",
    "view": false,
-   "linhas": 23,
+   "linhas": 27,
    "bytes": 32768,
    "coment": "Variaveis do SIDRA (id = codigo oficial).",
    "cols": [
@@ -1567,7 +1567,7 @@
    "sch": "dim",
    "nome": "unidade",
    "view": false,
-   "linhas": 10,
+   "linhas": 14,
    "bytes": 32768,
    "coment": "Unidades de medida do SIDRA (id = codigo MC do SIDRA).",
    "cols": [
@@ -1719,8 +1719,8 @@
    "sch": "tabular",
    "nome": "ibge_pam",
    "view": false,
-   "linhas": 241937,
-   "bytes": 120586240,
+   "linhas": 392812,
+   "bytes": 120872960,
    "coment": "PAM/IBGE (SIDRA 5457), 1974 em diante. Valores como o IBGE devolve; a API rotula tudo como toneladas, por isso unidade_* registra a unidade real quando ela e conhecida.",
    "cols": [
     {
@@ -2007,7 +2007,7 @@
    "sch": "tabular",
    "nome": "sidra_valor",
    "view": false,
-   "linhas": 1387602,
+   "linhas": 1388773,
    "bytes": 0,
    "coment": "Valores de tabelas do SIDRA (IBGE), uma particao por tabela. Ids em vez de texto: ver dim.sidra_*. id_catN = categoria da classificacao que dim.sidra_tabela_eixo indica na posicao N. Sem linha = zero ou nao se aplica.",
    "cols": [
@@ -3362,6 +3362,157 @@
    ]
   },
   {
+   "id": "tabular.sidra_valor_t3939",
+   "sch": "tabular",
+   "nome": "sidra_valor_t3939",
+   "view": false,
+   "linhas": 607,
+   "bytes": 245760,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id_tabela",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "periodo",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "nivel",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_municipio",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_variavel",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat1",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat2",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat3",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat4",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat5",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat6",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "valor",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_situacao",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_unidade",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_carga",
+     "t": "bigint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    }
+   ]
+  },
+  {
    "id": "tabular.sidra_valor_t5930",
    "sch": "tabular",
    "nome": "sidra_valor_t5930",
@@ -3972,6 +4123,308 @@
    "view": false,
    "linhas": 111440,
    "bytes": 28139520,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id_tabela",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "periodo",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "nivel",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_municipio",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_variavel",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat1",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat2",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat3",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat4",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat5",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat6",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "valor",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_situacao",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_unidade",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_carga",
+     "t": "bigint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    }
+   ]
+  },
+  {
+   "id": "tabular.sidra_valor_t74",
+   "sch": "tabular",
+   "nome": "sidra_valor_t74",
+   "view": false,
+   "linhas": 494,
+   "bytes": 229376,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id_tabela",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "periodo",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "nivel",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_municipio",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_estado",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_variavel",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat1",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat2",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat3",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat4",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat5",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_cat6",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "valor",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_situacao",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_unidade",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "id_carga",
+     "t": "bigint",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_desde",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "vigente_ate",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "reaberto_em",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    }
+   ]
+  },
+  {
+   "id": "tabular.sidra_valor_t94",
+   "sch": "tabular",
+   "nome": "sidra_valor_t94",
+   "view": false,
+   "linhas": 70,
+   "bytes": 98304,
    "coment": null,
    "cols": [
     {
@@ -16669,6 +17122,84 @@
    "colpara": "id_fonte"
   },
   {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_carga",
+   "para": "catalogo.cargas",
+   "colpara": "id"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat1",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat2",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat3",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat4",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat5",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_cat6",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_municipio",
+   "para": "dim.municipios",
+   "colpara": "id_municipio"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_situacao",
+   "para": "dim.sidra_situacao",
+   "colpara": "id_situacao"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_tabela",
+   "para": "dim.sidra_tabela",
+   "colpara": "id_tabela"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_unidade",
+   "para": "dim.unidade",
+   "colpara": "id_unidade"
+  },
+  {
+   "de": "tabular.sidra_valor_t3939",
+   "col": "id_variavel",
+   "para": "dim.sidra_variavel",
+   "colpara": "id_variavel"
+  },
+  {
    "de": "vetorial.ana_bho_trechos_drenagem",
    "col": "id_fonte",
    "para": "dim.fontes",
@@ -16766,6 +17297,162 @@
   },
   {
    "de": "tabular.sidra_valor_t5930",
+   "col": "id_variavel",
+   "para": "dim.sidra_variavel",
+   "colpara": "id_variavel"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_carga",
+   "para": "catalogo.cargas",
+   "colpara": "id"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat1",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat2",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat3",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat4",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat5",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_cat6",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_municipio",
+   "para": "dim.municipios",
+   "colpara": "id_municipio"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_situacao",
+   "para": "dim.sidra_situacao",
+   "colpara": "id_situacao"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_tabela",
+   "para": "dim.sidra_tabela",
+   "colpara": "id_tabela"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_unidade",
+   "para": "dim.unidade",
+   "colpara": "id_unidade"
+  },
+  {
+   "de": "tabular.sidra_valor_t74",
+   "col": "id_variavel",
+   "para": "dim.sidra_variavel",
+   "colpara": "id_variavel"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_carga",
+   "para": "catalogo.cargas",
+   "colpara": "id"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat1",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat2",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat3",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat4",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat5",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_cat6",
+   "para": "dim.sidra_categoria",
+   "colpara": "id_categoria"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_estado",
+   "para": "dim.estados",
+   "colpara": "id_estado"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_municipio",
+   "para": "dim.municipios",
+   "colpara": "id_municipio"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_situacao",
+   "para": "dim.sidra_situacao",
+   "colpara": "id_situacao"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_tabela",
+   "para": "dim.sidra_tabela",
+   "colpara": "id_tabela"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
+   "col": "id_unidade",
+   "para": "dim.unidade",
+   "colpara": "id_unidade"
+  },
+  {
+   "de": "tabular.sidra_valor_t94",
    "col": "id_variavel",
    "para": "dim.sidra_variavel",
    "colpara": "id_variavel"
@@ -17005,5 +17692,5 @@
    "colpara": "id_fonte"
   }
  ],
- "rasters": 6
+ "rasters": 7
 }
