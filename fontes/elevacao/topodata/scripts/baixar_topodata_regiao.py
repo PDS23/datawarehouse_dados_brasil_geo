@@ -5,16 +5,17 @@ bounding box, em vez do Brasil inteiro. Util para baixar so um estado/regiao
 sem precisar do dataset completo (que pode passar de 40-50GB por produto).
 
 Uso:
-    python baixar_topodata_regiao.py
+    python baixar_topodata_regiao.py                       (padrão: altitude ZN de RS+SC)
+    python baixar_topodata_regiao.py --produto SC --bbox -40.5 -12.15 -39.35 -11.15 --saida ../bruto/<recorte>/declividade_classes_sc
 
-Edite as constantes abaixo antes de rodar: PRODUTO, OUTDIR e a bbox
-(MINLON/MAXLON/MINLAT/MAXLAT). A selecao de folhas e feita por interseccao
+Sem argumentos valem as constantes abaixo (PRODUTO, OUTDIR e a bbox MINLON/MAXLON/MINLAT/MAXLAT). A selecao de folhas e feita por interseccao
 de bounding box (retangulo), nao pelo contorno exato do estado - pode trazer
 uma folha ou outra alem da fronteira exata, o que geralmente e desejavel
 (evita buraco na borda) e pode ser recortado depois no QGIS se precisar do
 limite exato.
 """
 
+import argparse
 import json
 import os
 import time
@@ -49,6 +50,17 @@ def intersects(bbox):
 
 
 def main():
+    global PRODUTO, OUTDIR, MINLON, MAXLON, MINLAT, MAXLAT
+    ap = argparse.ArgumentParser(description="Baixa folhas do TOPODATA que cruzam uma bbox")
+    ap.add_argument("--produto", default=PRODUTO, help="chave do asset no STAC (ZN, SN, SC...)")
+    ap.add_argument("--bbox", nargs=4, type=float, metavar=("MINLON", "MINLAT", "MAXLON", "MAXLAT"))
+    ap.add_argument("--saida", help="pasta de destino (padrão: OUTDIR)")
+    a = ap.parse_args()
+    PRODUTO = a.produto
+    if a.bbox:
+        MINLON, MINLAT, MAXLON, MAXLAT = a.bbox
+    if a.saida:
+        OUTDIR = os.path.abspath(a.saida)
     os.makedirs(OUTDIR, exist_ok=True)
     items = [f for f in iter_items() if intersects(f["bbox"])]
     total = len(items)

@@ -56,7 +56,7 @@ topodata/
 ├── LEIAME_topodata.md
 ├── scripts/
 │   ├── baixar_topodata_stac.py      (Brasil inteiro, por produto)
-│   └── baixar_topodata_regiao.py    (recorte por bbox, ex. RS+SC)
+│   └── baixar_topodata_regiao.py    (recorte por bbox: --produto, --bbox, --saida; sem argumentos, altitude ZN de RS+SC)
 ├── bruto/                            (folhas originais baixadas do STAC, sem alteração)
 │   └── rs_sc/
 │       └── altitude_zn/              (41 .tif, produto ZN)
@@ -202,3 +202,13 @@ atan("SN@1" / 100) * 180 / 3.14159265359
 ```
 Os dois caminhos (SN convertido, ou ZN + gdaldem slope) devem dar resultados
 próximos, mas não idênticos (algoritmos de derivação diferentes).
+
+## Recortes baixados sob demanda
+
+| Pasta em `bruto/` | Produto | Recorte | Quando |
+|---|---|---|---|
+| `ba_jacuipe/declividade_classes_sc/` | SC (declividade em classes Embrapa 1999) | bbox -40,5 -12,15 -39,35 -11,15 (4 folhas, 9 MB), centro-norte da Bahia | 2026-12-10 |
+
+```powershell
+python fontes/elevacao/topodata/scripts/baixar_topodata_regiao.py --produto SC --bbox -40.5 -12.15 -39.35 -11.15 --saida fontes/elevacao/topodata/bruto/ba_jacuipe/declividade_classes_sc
+```
