@@ -6,7 +6,7 @@ própria subpasta, todas seguindo o mesmo padrão interno
 (`bruto/processado`).
 
 > **Estado:** as fontes do IBGE com pipeline completo (padrão de docs/ARQUITETURA.md) são **`municipios/`** (malha municipal e estadual
-> versionada), **`PAM/`** (SIDRA 5457), **`censo_agropecuario/`** (SIDRA 6956, edição 2017), **`sidra/`** (camada genérica),
+> versionada), **`biomas/`** (domínios e regiões naturais), **`PAM/`** (SIDRA 5457), **`censo_agropecuario/`** (SIDRA 6956, edição 2017), **`sidra/`** (camada genérica),
 > **`territorios_quilombolas/`** e o BDiA (**`geologia/`**, **`geomorfologia/`**, **`pedologia/`** e **`vegetacao/`**). O clima ainda não
 > tem pasta (importar só sob demanda).
 
@@ -26,7 +26,7 @@ ibge/
 | Camada | Status | Onde foi parar no PostGIS |
 |---|---|---|
 | estados (hoje em `municipios/`) | ✅ Importado; malha 2025 aplicada em 2026-10-20 | `dim.estados` (27 UF) |
-| biomas | ✅ Importado (2026-09-27); carga feita à mão, sem pasta/pipeline neste repositório | `vetorial.ibge_dominios_naturais`, `vetorial.ibge_regioes_naturais`, `dim.biomas` (dissolvido) |
+| `biomas/` (domínios e regiões naturais, edição 2025) | ✅ Pipeline automático (2026-12-11), [`biomas/`](biomas/LEIAME_biomas.md) | `vetorial.ibge_dominios_naturais`, `vetorial.ibge_regioes_naturais`, `dim.biomas` (união dos domínios) |
 | `municipios/` | ✅ Pipeline; malha 2025 (5.573) aplicada em 2026-10-20 | `dim.municipios` (`id_municipio` = código IBGE) |
 | territórios quilombolas (polígonos, edição 2022) | ✅ Pipeline automático (2026-11-12), [`territorios_quilombolas/`](territorios_quilombolas/LEIAME_territorios_quilombolas.md) | `vetorial.ibge_territorios_quilombolas` (495) |
 | `geol_area/` (geologia) | ✅ Pipeline automático, edição 2026 (2026-10-30), [`geologia/`](geologia/LEIAME_geologia.md) | `vetorial.ibge_geologia` (131.547) |

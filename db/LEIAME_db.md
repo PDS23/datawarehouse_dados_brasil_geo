@@ -44,12 +44,11 @@ Para provar sem risco, rode num contêiner descartável: `docker run -d --name d
 Depois da estrutura, o que é de operação:
 
 1. senhas dos papéis (`infra/scripts/criar_papel_etl.ps1` e `senha_papel_servico.ps1`; `leitura`, `geoserver` e `consulta_ia` nascem sem senha);
-2. dimensões territoriais: `fontes/ibge/municipios/scripts/localidades.py --geometria` (as 27 UFs já vêm da instalação; o pipeline acrescenta os municípios e preenche a geometria);
+2. dimensões territoriais: `fontes/ibge/municipios/scripts/localidades.py --geometria` (as 27 UFs já vêm da instalação; o pipeline acrescenta os municípios e preenche a geometria) e `fontes/ibge/biomas/scripts/biomas.py` (domínios e regiões naturais e a geometria dos 7 biomas);
 3. comentários das colunas: `aplicar_descricoes_colunas.py` e depois `descricoes_colunas.sql`;
 4. permissões por coluna do servidor MCP (`servicos/consulta_ia/scripts/gerar_permissoes.py`, veja o LEIAME do servidor).
 
-**Lacunas conhecidas** (o banco em uso tem, a instalação nova não): a geometria dos 7 biomas (`dim.biomas.geom`) e as tabelas `vetorial.ibge_dominios_naturais` e `ibge_regioes_naturais` vieram de cargas únicas
-antigas, sem pipeline; a ponte `resultados.prodes_municipio` é calculada sob demanda por `analises/ponte_prodes_municipio`.
+**Lacuna conhecida:** a ponte `resultados.prodes_municipio` (e a view `vetorial.v_prodes_municipio`) é calculada sob demanda por `analises/ponte_prodes_municipio`; a instalação não a cria.
 
 ## Rotinas
 

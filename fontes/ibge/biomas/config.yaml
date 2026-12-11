@@ -1,0 +1,42 @@
+# Domínios e regiões naturais dos biomas do Brasil (IBGE, 1:250.000). Configuração versionada.
+# Fonte: servidor de arquivos do IBGE (geoftp). A pasta `dominios_regioes_naturais_do_brasil/` tem uma subpasta por edição (AAAA/);
+# o pipeline descobre a mais recente pela listagem do diretório e baixa o zip com as duas camadas (sem arquivo manual).
+fonte: IBGE                        # nome exato em dim.fontes
+pasta: fontes/ibge/biomas
+url_base: "https://geoftp.ibge.gov.br/informacoes_ambientais/estudos_ambientais/biomas/dominios_regioes_naturais_do_brasil/"
+arquivo: "dados_geoespaciais/dmRgNtTrBmBr_v{ano}_vetor_e250K.zip"
+tamanho_minimo_bytes: 20000000     # o zip da edição 2025 tem 50 MB; menos que isto = download truncado
+srid: 4674                         # o shapefile já vem em SIRGAS 2000
+licenca: "Dados abertos do IBGE; confirmar os termos de uso e a citação exigida antes de redistribuir"
+camadas:
+  dominios:
+    shapefile: "dmRgNtTrBmBr_v{ano}_dominios_vetor_e250K"
+    destino: vetorial.ibge_dominios_naturais
+    titulo: "IBGE - Dominios Naturais (Biomas)"
+    chave: codigo_dominio
+    linhas_minimas: 40
+    colunas:                       # coluna do banco -> campo do shapefile
+      codigo_bioma: cd_bm
+      nome_bioma: nm_bm
+      codigo_dominio: cd_dm_nat
+      nome_dominio: nm_dm_nat
+      tipo_dominio: tp_dm_nat
+  regioes:
+    shapefile: "dmRgNtTrBmBr_v{ano}_regioes_vetor_e250K"
+    destino: vetorial.ibge_regioes_naturais
+    titulo: "IBGE - Regioes Naturais"
+    chave: codigo_regiao_natural
+    linhas_minimas: 200
+    colunas:
+      codigo_bioma: cd_bm
+      nome_bioma: nm_bm
+      geologia_dominante: gl_dom
+      geomorfologia_dominante: gm_dom
+      vegetacao_dominante: vg_dom
+      pedologia_dominante: pd_dom
+      codigo_dominio_fito: cd_dm_fito
+      nome_dominio_fito: nm_dm_fito
+      tipo_dominio_fito: tp_dm_fito
+      codigo_regiao_natural: cd_reg_nat
+      nome_regiao_natural: nm_reg_nat
+      tipo_regiao_natural: tp_reg_nat
