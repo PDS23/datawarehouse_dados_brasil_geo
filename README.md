@@ -105,17 +105,19 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
    docker compose -f docker-compose.stack.yml up -d
    ```
 
-3. **Criar o papel de serviço** dos pipelines, que só escreve nas tabelas que alimenta (a senha é gerada e não é exibida):
+3. **Criar a estrutura do banco** (num banco vazio): extensões, schemas, papéis de leitura, dimensões, catálogo e as tabelas de todas as fontes. Não carrega dado de fonte.
+   Depois, gere a senha do papel de serviço dos pipelines, que só escreve nas tabelas que alimenta (ela é gerada e não é exibida):
 
    ```powershell
-   Get-Content db\esquema\etl_base.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1
+   .\db\instalar.ps1
    .\infra\scripts\criar_papel_etl.ps1
    ```
 
-4. **Carregar uma fonte.** Rode o `sql/` dela como administrador e depois o pipeline, sempre começando por `--simular` (faz tudo numa transação
-   que é desfeita, sem gravar nada):
+4. **Carregar os dados.** Comece pelos municípios e estados (geometria da malha do IBGE) e depois escolha as fontes. Cada pipeline carrega só o que você pedir; rode sempre
+   `--simular` antes (faz tudo numa transação que é desfeita, sem gravar nada):
 
    ```powershell
+   .\infra\scripts\dw.ps1 etl fontes/ibge/municipios/scripts/localidades.py --geometria
    .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
    .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py
    ```

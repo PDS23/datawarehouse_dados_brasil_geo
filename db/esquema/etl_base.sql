@@ -18,7 +18,7 @@ END $$;
 ALTER ROLE etl SET statement_timeout = '30min';
 ALTER ROLE etl SET idle_in_transaction_session_timeout = '15min';
 
-GRANT CONNECT ON DATABASE data_warehouse TO etl;
+DO $$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO etl', current_database()); END $$;
 GRANT USAGE ON SCHEMA dim, tabular, catalogo, vetorial, resultados TO etl;
 GRANT SELECT ON ALL TABLES IN SCHEMA dim, tabular, catalogo TO etl;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA dim, tabular, catalogo

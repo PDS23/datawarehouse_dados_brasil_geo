@@ -7,7 +7,9 @@ fonte, em [`fontes/`](../fontes/); as convenções (schemas, nomes, versionament
 ```
 db/
 ├── LEIAME_db.md
+├── instalar.ps1                   instala a estrutura do zero num banco vazio (ordem dos SQL de db/ e de cada fonte)
 ├── esquema/                       SQL de administração (rodar como administrador do banco)
+│   ├── 00_base.sql                  extensões, schemas, papéis de leitura, as 27 UFs, os 7 biomas, `dim.fontes`, `dim.municipios` e o catálogo (datasets, coletas)
 │   ├── etl_base.sql                 papel de serviço `etl`, registro de cargas (`catalogo.cargas`) e permissões base
 │   ├── versoes_banco.sql            versão por fonte e versão do banco (`catalogo.versoes_*`)
 │   ├── versao_na_fonte.sql          versão publicada pelo próprio órgão (edição, data de publicação), distinta da data da coleta
@@ -24,6 +26,30 @@ db/
     ├── gerar_diagrama_banco.py      lê o catálogo do PostgreSQL e gera o diagrama
     └── aplicar_descricoes_colunas.py  grava as descrições de `descricoes_colunas.yaml` como comentários no banco
 ```
+
+## Instalar do zero
+
+`instalar.ps1` aplica, nesta ordem: `esquema/00_base.sql`, `etl_base.sql`, `versoes_banco.sql`, `versao_na_fonte.sql`, o `sql/` de cada fonte, a estrutura dos resultados derivados, as permissões
+de retenção e de manutenção, as views do GeoServer e o papel do servidor MCP. Só cria estrutura; os dados entram pelos pipelines, sob demanda.
+
+```powershell
+.\db\instalar.ps1                          # banco `data_warehouse` no contêiner `dw-postgis`
+.\db\instalar.ps1 -Simular                 # só lista a ordem dos arquivos
+.\db\instalar.ps1 -Conteiner outro         # outro contêiner PostGIS vazio
+```
+
+Recusa rodar num banco que já tem estrutura. Se a instalação parar no meio, recrie o banco vazio e rode de novo (os arquivos não foram feitos para repetição sobre uma instalação parcial).
+Para provar sem risco, rode num contêiner descartável: `docker run -d --name dw-teste -e POSTGRES_PASSWORD=teste -e POSTGRES_DB=data_warehouse postgis/postgis:18-3.6`.
+
+Depois da estrutura, o que é de operação:
+
+1. senhas dos papéis (`infra/scripts/criar_papel_etl.ps1` e `senha_papel_servico.ps1`; `leitura`, `geoserver` e `consulta_ia` nascem sem senha);
+2. dimensões territoriais: `fontes/ibge/municipios/scripts/localidades.py --geometria` (as 27 UFs já vêm da instalação; o pipeline acrescenta os municípios e preenche a geometria);
+3. comentários das colunas: `aplicar_descricoes_colunas.py` e depois `descricoes_colunas.sql`;
+4. permissões por coluna do servidor MCP (`servicos/consulta_ia/scripts/gerar_permissoes.py`, veja o LEIAME do servidor).
+
+**Lacunas conhecidas** (o banco em uso tem, a instalação nova não): a geometria dos 7 biomas (`dim.biomas.geom`) e as tabelas `vetorial.ibge_dominios_naturais` e `ibge_regioes_naturais` vieram de cargas únicas
+antigas, sem pipeline; a ponte `resultados.prodes_municipio` é calculada sob demanda por `analises/ponte_prodes_municipio`.
 
 ## Rotinas
 
