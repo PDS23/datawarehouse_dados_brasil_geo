@@ -32,7 +32,7 @@ from pathlib import Path
 
 import yaml
 
-from dwlib import db, espelho, http, wfs
+from dwlib import db, espelho, http, impressao, wfs
 from dwlib.catalogo import Carga, registrar_dataset
 from dwlib.sinais import tratar_sigterm
 
@@ -247,6 +247,7 @@ def main():
     ap.add_argument("--camada", help="camada do WFS (ex.: MMA:cnuc_26_07_31); padrao: a edicao mais recente")
     ap.add_argument("--arquivo", help="usa este zip (bruto/cnuc_AAAA_MM.zip, com poligonos e pontos) em vez do WFS")
     ap.add_argument("--simular", action="store_true")
+    ap.add_argument("--forcar", action="store_true", help="no modo WFS, baixa e reconcilia mesmo que a fonte seja igual ao banco")
     ap.add_argument("--aceitar-queda", action="store_true")
     ap.add_argument("--destino", default=CFG["destino_padrao"], help="schema.tabela (precisa existir)")
     args = ap.parse_args()
@@ -277,19 +278,29 @@ def main():
         if ed_banco and edicao < ed_banco and not args.camada:
             raise SystemExit(f"a edicao mais recente do WFS ({edicao}) e mais antiga que a do banco ({ed_banco}): nada a fazer")
         log(f"== CNUC {edicao}: camada {camada} ({titulo}) do WFS {CFG['wfs']['url']}")
+        # leitura previa (regra de 2026-12-01): impressao dos atributos da camada (sem geometria, ~1,5 MB); se for igual a da ultima coleta, nao baixa os poligonos
+        da_fonte = [c for c in CFG["campos_poligonos_esperados"] if c not in CFG["wfs"]["campos_fora_do_wfs"]]
+        imp_n, imp_md5 = impressao.impressao(sessao, CFG["wfs"]["url"], camada, da_fonte, "cd_cnuc", extra={"srsName": f"urn:ogc:def:crs:EPSG::{SRID}"})
+        imp = impressao.texto(imp_n, imp_md5, camada)
+        pular, motivo = impressao.decidir(conn, T, "poligonos", imp, CFG["wfs"]["reverificar_dias"], args.forcar, "camada_origem = 'poligonos'")
+        log(f"  leitura previa ({imp_n} UCs, impressao {imp_md5[:10]}): {motivo}")
+        if pular and not args.simular:
+            log("nada a fazer: a fonte esta igual ao banco; os poligonos nao foram baixados.")
+            return 0
         registros, anunciado = ler_wfs(sessao, camada)
         origem = f"WFS {camada}"
         url_coleta = f"{CFG['wfs']['url']}?typeNames={camada}"
         metodo = "WFS da INDE (geoservicos.inde.gov.br), camada da edicao mais recente; so poligonos"
         escopo = "c.camada_origem = 'poligonos'"        # as UCs so com ponto nao estao no WFS: nao podem ser fechadas por ausencia
         hash_fonte = None
+        edicao_coleta = imp                           # catalogo.coletas.edicao guarda a impressao: e ela que a leitura previa compara
         nota_edicao = f"Edicao CNUC {edicao}, WFS da INDE (poligonos; as UCs so com ponto vem do zip manual)."
     else:
         zip_path, edicao = escolher_arquivo(args)
         hash_fonte = sha256(zip_path)
         log(f"== CNUC {edicao}: {zip_path.name} ({zip_path.stat().st_size / 1e6:.1f} MB, sha256 {hash_fonte[:16]}...)")
         registros = ler_zip(zip_path)
-        origem, url_coleta, escopo = zip_path.name, CFG["url_pagina"], None
+        origem, url_coleta, escopo, edicao_coleta = zip_path.name, CFG["url_pagina"], None, edicao
         metodo = "zip baixado manualmente pelo usuario (autorizado) e colocado em bruto/"
         nota_edicao = f"Edicao CNUC {edicao}, carga manual autorizada (shapefile so em SharePoint)."
     for reg, _ in registros:
@@ -347,7 +358,7 @@ def main():
                     "inalterados, id_carga, observacao, reabertos, edicao) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     (T, "poligonos" if modo_wfs else "todas", "MMA (CNUC)", url_coleta, metodo, len(registros), len(registros),
                      stats["novos"], stats["alterados"], stats["ausentes"], stats["inalterados"], carga.id,
-                     f"{origem}{' sha256 ' + hash_fonte if hash_fonte else ''}; {anomalas} geometrias fora do Brasil; {invalidas} poligonos invalidos", stats["reabertos"], edicao))
+                     f"{origem}{' sha256 ' + hash_fonte if hash_fonte else ''}; edicao {edicao}; {anomalas} geometrias fora do Brasil; {invalidas} poligonos invalidos", stats["reabertos"], edicao_coleta))
         registrar_dataset(conn, "MMA - Unidades de conservacao (CNUC)", T, fonte, ano_referencia=int(edicao[:4]), licenca=CFG["licenca"], tipo="vetor",
                           observacoes=f"{nota_edicao} Ver fontes/mma/unidades_conservacao/LEIAME_unidades_conservacao.md.")
         conn.commit()

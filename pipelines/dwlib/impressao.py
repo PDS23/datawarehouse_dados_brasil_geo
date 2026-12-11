@@ -38,8 +38,9 @@ def texto(n, md5, camada=None):
     return f"imp:{n}:{md5}" + (f":{camada}" if camada else "")
 
 
-def decidir(conn, tabela, recorte, atual, reverificar_dias=30, forcar=False):
-    """(pular, motivo). Pula se a impressao da fonte e igual a da ultima coleta, o banco ainda tem esse numero de feicoes vigentes e a ultima coleta e recente."""
+def decidir(conn, tabela, recorte, atual, reverificar_dias=30, forcar=False, filtro_sql=None):
+    """(pular, motivo). Pula se a impressao da fonte e igual a da ultima coleta, o banco ainda tem esse numero de feicoes vigentes e a ultima coleta e recente.
+    `filtro_sql` (alias nenhum, ex.: "camada_origem = 'poligonos'") limita a contagem do banco quando a fonte so cobre parte da tabela."""
     if forcar:
         return False, "--forcar"
     with conn.cursor() as cur:
@@ -48,7 +49,7 @@ def decidir(conn, tabela, recorte, atual, reverificar_dias=30, forcar=False):
         if not r:
             return False, "sem coleta anterior com impressao"
         ultima, quando = r
-        cur.execute(f"SELECT count(*) FROM {tabela} WHERE vigente_ate IS NULL")
+        cur.execute(f"SELECT count(*) FROM {tabela} WHERE vigente_ate IS NULL" + (f" AND {filtro_sql}" if filtro_sql else ""))
         vigentes = cur.fetchone()[0]
     conn.rollback()
     n_fonte = int(atual.split(":")[1])

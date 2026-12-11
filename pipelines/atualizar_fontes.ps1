@@ -4,7 +4,7 @@
 #   0. BACKUP ANTES (backup_banco.ps1, so local), SALVO se ja existe backup completo de menos de 24 h (reaproveita, ex.: o das 00:10). Se falhar, NADA e atualizado.
 #   cada fonte roda no conteiner etl (infra/scripts/dw.ps1 etl ...):
 #   1. PRODES        (so baixa e grava o bioma cuja edicao do INPE mudou; os demais sao pulados)
-#   1b. PRODES marco UE, Sisema-MG, IDAF-ES e IBGE quilombolas (incluidos em 2026-12-01): ANTES de baixar, cada pipeline le o estado da fonte e o do banco (edicao do arquivo, ou
+#   1b. PRODES marco UE, Sisema-MG, IDAF-ES, IBGE quilombolas (incluidos em 2026-12-01) e CNUC pelo WFS (2026-12-11, so poligonos; as UCs so com ponto nao mudam): ANTES de baixar, cada pipeline le o estado da fonte e o do banco (edicao do arquivo, ou
 #       impressao dos atributos: dwlib/impressao.py); se forem iguais, NAO baixa nada e segue para a proxima. A coleta completa e refeita se a ultima tem mais de 30 dias.
 #   2. MapBiomas Alerta
 #   2b. FUNAI (terras indigenas, ~10 s)
@@ -23,10 +23,10 @@
 # Uso:
 #   .\pipelines\atualizar_fontes.ps1                 # tudo, de verdade (e o que a tarefa agendada roda)
 #   .\pipelines\atualizar_fontes.ps1 -Simular        # pipelines com --simular e retencao so em relatorio
-#   .\pipelines\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, sicar, retencao)
+#   .\pipelines\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, cnuc, sicar, retencao)
 # Log: infra\logs\atualizacao_AAAAMMDD-HHMMSS.log
 param(
-    [string[]]$Fontes = @("prodes", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "sicar", "retencao"),
+    [string[]]$Fontes = @("prodes", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "cnuc", "sicar", "retencao"),
     [switch]$Simular,
     [switch]$SemBackup,         # para testes: nao faz os backups
     [switch]$SemDrive           # para testes: o backup de depois nao copia para o Drive
@@ -142,6 +142,7 @@ try {
     if ($Fontes -contains "sisema_mg") { Passo "Sisema-MG (areas embargadas)" (@("etl", "fontes/sisema_mg/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.sisema_mg_areas_embargadas") }
     if ($Fontes -contains "idaf_es")   { Passo "IDAF-ES (areas com embargo)" (@("etl", "fontes/idaf_es/areas_embargadas/scripts/areas_embargadas.py") + $sim) @("vetorial.idaf_es_areas_embargadas") }
     if ($Fontes -contains "quilombolas") { Passo "IBGE (territorios quilombolas)" (@("etl", "fontes/ibge/territorios_quilombolas/scripts/territorios_quilombolas.py") + $sim) @("vetorial.ibge_territorios_quilombolas") }
+    if ($Fontes -contains "cnuc")      { Passo "CNUC (unidades de conservacao, WFS)" (@("etl", "fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py") + $sim) @("vetorial.mma_unidades_conservacao") }   # leitura previa: so baixa se a impressao dos atributos mudou
     if ($Fontes -contains "sicar")     { Passo "SICAR"             (@("etl", "fontes/sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", $UFs) + $sim) @("vetorial.sicar_imoveis") }
     if ($Fontes -contains "retencao") {
         $apagar = if ($Simular) { @() } else { @("--apagar") }

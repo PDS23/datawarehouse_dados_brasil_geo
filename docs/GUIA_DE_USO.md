@@ -134,7 +134,7 @@ Sem a chave do projeto (`fontes/ibama/embargos/segredo/`) não há como buscar C
 SELECT dataset, max(coletado_em) AS ultima_coleta, max(edicao) AS edicao FROM catalogo.coletas WHERE dataset NOT LIKE '%teste%' GROUP BY 1 ORDER BY 2;
 ```
 
-A atualização agendada (domingos alternados, 00:10) cobre PRODES, PRODES marco UE, MapBiomas Alerta, FUNAI, DETER, IBAMA (embargos), ICMBio, SEMA-MT, MTE, Sisema-MG, IDAF-ES, IBGE quilombolas e SICAR;
+A atualização agendada (domingos alternados, 00:10) cobre PRODES, PRODES marco UE, MapBiomas Alerta, FUNAI, DETER, IBAMA (embargos), ICMBio, SEMA-MT, MTE, Sisema-MG, IDAF-ES, IBGE quilombolas, CNUC (unidades de conservação, só polígonos) e SICAR;
 SFB (CNFP) e CNUC têm uma edição por ano/semestre e se verificam com `--verificar` no pipeline da fonte. Log de cada atualização em `infra/logs/`. As fontes incluídas em 01/12/2026 (marco UE, Sisema-MG, IDAF-ES,
 quilombolas) **leem antes o estado da fonte e o do banco e só baixam se forem diferentes**.
 

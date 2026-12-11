@@ -40,8 +40,12 @@ fontes/mma/unidades_conservacao/
 .\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --arquivo fontes/mma/unidades_conservacao/bruto/cnuc_2026_07.zip   # pelo zip (polígonos e pontos)
 ```
 
-Numa instalação nova o WFS carrega os 3.406 polígonos; as UCs só com ponto e o `outro_ato` só entram pelo zip. Fica **fora** da atualização agendada (`atualizar_fontes.ps1`): o CNUC muda poucas vezes por ano; rode
-`--verificar` de vez em quando.
+Numa instalação nova o WFS carrega os 3.406 polígonos; as UCs só com ponto e o `outro_ato` só entram pelo zip.
+
+**Atualização agendada (desde 2026-12-11).** O WFS está em `pipelines/atualizar_fontes.ps1` (fonte `cnuc`), com **leitura prévia**: antes de baixar, o pipeline calcula a impressão dos atributos da camada
+(número de UCs + md5, sem geometria, ~1,5 MB) e compara com a da última coleta (`catalogo.coletas.edicao`, `imp:<n>:<md5>:<camada>`). Se for igual, o banco tem o mesmo número de UCs vigentes e a coleta tem menos de
+30 dias, **não baixa os polígonos** (~100 MB). Edição nova (outra camada) ou qualquer atributo alterado muda a impressão. Mudança só de geometria não muda: por isso a leitura inteira é refeita a cada 30 dias
+(`reverificar_dias`) ou com `--forcar`. O zip nunca entra na agenda.
 
 ## O que o zip traz (e, em parte, o WFS)
 

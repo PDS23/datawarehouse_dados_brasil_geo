@@ -1,12 +1,13 @@
 # Pipeline das unidades de conservacao (CNUC, Ministerio do Meio Ambiente). Configuracao versionada.
 # Origem automatica (padrao): WFS do MMA na INDE, camadas `cnuc_*` (so poligonos). Origem manual (`--arquivo`): o zip do CNUC em bruto/, que traz tambem as UCs so com
 # ponto; carga manual autorizada pelo usuario em 2026-10-27, porque o shapefile mais recente so existe em links do SharePoint do MMA (com token, instaveis), e o CKAN so
-# tem o shapefile ate 2025_08. Nenhuma das duas esta na atualizacao agendada.
+# tem o shapefile ate 2025_08. Pelo WFS entra na atualizacao agendada (leitura previa por impressao dos atributos, dwlib/impressao.py); o zip nunca.
 fonte: MMA                         # nome exato em dim.fontes
 url_pagina: "https://dados.mma.gov.br/dataset/44b6dc8a-dc82-4a84-8d95-1b0da7c85dac"
 wfs:
   url: "https://geoservicos.inde.gov.br/geoserver/MMA/ows"
   campos_fora_do_wfs: [outro_ato]  # campos do shapefile que o WFS nao publica: o valor vigente e mantido
+  reverificar_dias: 30            # mesmo com a impressao igual, refaz a leitura inteira se a ultima coleta tem mais que isto (pega mudanca so de geometria)
   tolerancia_vertice_graus: 2.0e-7  # o WFS entrega 8 casas decimais; desvio menor que isto em todos os vertices (e mesmo numero deles) = mesma geometria (~2 cm)
 destino_padrao: vetorial.mma_unidades_conservacao
 srid_gravado: 4674                 # os shapefiles ja vem em SIRGAS 2000
