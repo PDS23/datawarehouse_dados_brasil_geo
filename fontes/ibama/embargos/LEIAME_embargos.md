@@ -30,7 +30,7 @@ como a fonte publica, exceto o CPF de pessoa física**, que é guardado só como
   contar embargos por pessoa sem expor o número. (Um hash simples seria reversível por força bruta, pois há só ~10⁹ CPFs; por isso a chave.)
 - **Guarde uma cópia da chave** fora do repositório. Se ela se perder, o pipeline se recusa a criar outra enquanto houver hashes no banco (criar outra mudaria o hash de todo mundo).
 - `bruto/` não guarda o CSV por padrão (ele traz o CPF completo); `--guardar-bruto` guarda em `bruto/`, fora do git.
-- O papel `analistas` e o `geoserver` têm `SELECT` na tabela como nas demais; **não publique `vetorial.ibama_embargos` no GeoServer sem tirar `nome_embargado`**.
+- O grupo `equipe` e o papel `geoserver` têm `SELECT` na tabela como nas demais; **não publique `vetorial.ibama_embargos` no GeoServer sem tirar `nome_embargado`**.
 
 ## Como baixamos (e o que o arquivo tem de particular)
 

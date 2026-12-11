@@ -58,7 +58,7 @@ WHERE c.edicoes_prodes = (SELECT edicoes FROM catalogo.v_edicoes_prodes);
 COMMENT ON VIEW resultados.v_desmatamento_imovel_vigente IS 'Desmatamento por imovel que ainda vale: versao do imovel vigente e calculada com as edicoes atuais do PRODES. Use esta no dia a dia.';
 
 GRANT SELECT ON resultados.desmatamento_imovel, resultados.desmatamento_imovel_controle, resultados.v_desmatamento_imovel_vigente,
-                catalogo.v_edicoes_prodes TO leitura, analistas;
+                catalogo.v_edicoes_prodes TO leitura, equipe;
 
 SELECT 'linhas em desmatamento_imovel' AS item, count(*)::text AS valor FROM resultados.desmatamento_imovel
 UNION ALL SELECT 'controle', count(*)::text FROM resultados.desmatamento_imovel_controle

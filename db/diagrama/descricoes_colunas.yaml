@@ -43,6 +43,20 @@ tabelas:
     linhas_atualizadas: "Linhas atualizadas ou versões fechadas."
     linhas_rejeitadas: "Registros descartados (ex.: município fora das dimensões)."
     mensagem: "Avisos da execução ou o erro, se falhou."
+  catalogo.resultados_registrados:
+    _tabela: "Resultados gravados nos espaços da equipe (espaco_<login>), com a versão do banco e de cada fonte no momento do registro."
+    tabela: "Tabela do resultado, no formato schema.tabela."
+    registrado_por: "Login de quem registrou o resultado."
+    registrado_em: "Momento (UTC) do registro."
+    descricao: "O que é o resultado, em palavras de quem o gravou."
+    versao_banco: "Última versão do banco (catalogo.versoes_banco) no momento do registro. NULL = ainda não havia versão fechada."
+    banco_pendente: "true = alguma fonte já tinha mudado depois dessa versão do banco; vale a versão de cada fonte em fontes."
+    fontes_declaradas: "true = a pessoa informou as fontes usadas; false = guardou a versão de todas as fontes."
+    fontes: "Versão de cada fonte no momento do registro (JSON {schema.tabela: versão}); é com isto que se mede se o resultado desatualizou."
+  catalogo.v_resultados:
+    _tabela: "Resultado mais recente registrado de cada tabela da equipe: em dia, desatualizado (e quais fontes mudaram) ou tabela removida."
+    situacao: "em dia, desatualizado (alguma fonte usada mudou depois do registro) ou tabela removida."
+    fontes_que_mudaram: "Fontes usadas pelo resultado cuja versão atual é maior que a do registro."
   catalogo.coletas:
     coletado_em: "Momento (UTC) em que a coleta foi feita."
     fonte: "Servidor ou arquivo de onde veio a coleta."

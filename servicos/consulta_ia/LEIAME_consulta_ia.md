@@ -40,7 +40,7 @@ território pelos códigos IBGE, **ausência de dado só vale dentro da cobertur
 ## Segurança: defesa em camadas
 
 1. **Privilégio do banco (a camada que não depende do código).** Papel próprio, `consulta_ia` (`sql/papel_consulta_ia.sql`): só `SELECT`,
-   **coluna a coluna**, nos schemas `catalogo`, `dim`, `resultados`, `tabular` e `vetorial`. Nenhum `CREATE`; nada do schema `analises`.
+   **coluna a coluna**, nos schemas `catalogo`, `dim`, `resultados`, `tabular` e `vetorial`. Nenhum `CREATE`; nada dos espaços da equipe (`espaco_<login>`).
    - As colunas de **dado pessoal** (nome, CPF/CNPJ, hash de CPF, tipo e validade do documento, texto livre) das fontes de embargo e da lista
      suja ficam de fora. Elas estão listadas em `colunas_pessoais`, no fim de `db/diagrama/descricoes_colunas.yaml`, a mesma regra das
      views do GeoServer. Importa porque o que a IA lê vai para o provedor de IA que o analista escolheu.
@@ -129,7 +129,7 @@ O `scripts/testar.py` roda 42 testes (entre eles: cobertura real, permissões e 
   - coluna pessoal, `SELECT *` em tabela com dado pessoal, hash de CPF;
   - `DELETE` e `CREATE`;
   - dois comandos, e fechar a subconsulta para emendar um `SET`;
-  - o schema `analises`;
+  - os espaços da equipe (`espaco_<login>`);
   - `pg_read_file`;
   - cruzamento de uma UF inteira (custo);
   - `pg_sleep` (tempo);
@@ -164,7 +164,7 @@ que o custo não prevê. Os dois valores estão em `config.yaml`.
 - Os rasters (MapBiomas uso do solo, TOPODATA) ficam fora do banco e não são consultáveis por aqui.
 - Os avisos de versão e de área são heurísticas de texto: ajudam a IA, não garantem o SQL certo. A garantia é a IA mostrar o SQL e a
   proveniência, e o analista conferir.
-- A IA não grava nada (nem no schema `analises`). Gravar resultado com a versão das fontes usada é a próxima etapa.
+- A IA não grava nada (nem nos espaços da equipe). Quem grava o resultado é a equipe, pelo próprio login (veja `db/LEIAME_db.md`).
 - **Cobertura** em `listar_fontes`: sai das estatísticas do planejador (`pg_stats` de `id_estado` e `id_bioma`, renovadas pelo `ANALYZE` de cada
   carga), sem varrer tabela. Conta todas as versões, não só as vigentes; tabela sem essas colunas usa o texto de `cobertura:` no `config.yaml`.
 - **O limite de custo é estimativa.** O planejador subestima junções espaciais: uma junção grande sem `MATERIALIZED` pode passar pelo limite

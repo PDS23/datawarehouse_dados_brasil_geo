@@ -70,7 +70,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'ibge_pedologia'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ibge_pedologia TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ibge_pedologia TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ibge_pedologia TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ibge_pedologia TO etl;
 
 SELECT 'vetorial.ibge_pedologia' AS item, count(*)::text AS valor FROM vetorial.ibge_pedologia;

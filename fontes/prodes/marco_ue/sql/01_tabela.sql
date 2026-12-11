@@ -80,7 +80,7 @@ INSERT INTO catalogo.mapa_colunas (tabela, coluna, origem, fonte, observacao) VA
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte, observacao = EXCLUDED.observacao;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.prodes_marco_ue TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.prodes_marco_ue TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.prodes_marco_ue TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.prodes_marco_ue TO etl;
 
 SELECT 'vetorial.prodes_marco_ue' AS item, count(*)::text AS valor FROM vetorial.prodes_marco_ue;

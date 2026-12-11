@@ -22,8 +22,8 @@ BEGIN
     END IF;
 END $$;
 
-GRANT USAGE ON SCHEMA sicar_novo TO leitura, geoserver, analistas;
-GRANT SELECT ON sicar_novo.sicar_imoveis TO leitura, geoserver, analistas;
+GRANT USAGE ON SCHEMA sicar_novo TO leitura, geoserver, equipe;
+GRANT SELECT ON sicar_novo.sicar_imoveis TO leitura, geoserver, equipe;
 ANALYZE sicar_novo.sicar_imoveis;
 
 SELECT count(*) AS linhas, count(*) FILTER (WHERE vigente_ate IS NULL) AS vigentes,

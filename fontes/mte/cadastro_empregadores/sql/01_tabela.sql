@@ -62,7 +62,7 @@ WHERE c.table_schema = 'tabular' AND c.table_name = 'mte_cadastro_empregadores'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON tabular.mte_cadastro_empregadores TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON tabular.mte_cadastro_empregadores TO leitura, geoserver, analistas;
+GRANT SELECT ON tabular.mte_cadastro_empregadores TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON tabular.mte_cadastro_empregadores TO etl;
 
 SELECT 'tabular.mte_cadastro_empregadores' AS item, count(*)::text AS valor FROM tabular.mte_cadastro_empregadores;

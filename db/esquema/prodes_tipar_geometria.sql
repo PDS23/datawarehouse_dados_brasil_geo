@@ -21,7 +21,7 @@ CREATE VIEW vetorial.v_prodes_municipio AS
     p.geom
    FROM resultados.prodes_municipio b
      JOIN vetorial.prodes_desmatamento p ON p.id = b.id_prodes;
-GRANT SELECT ON vetorial.v_prodes_municipio TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.v_prodes_municipio TO leitura, geoserver, equipe;
 COMMIT;
 ANALYZE vetorial.prodes_desmatamento;
 SELECT f_table_name, type, srid FROM geometry_columns WHERE f_table_schema = 'vetorial' AND f_table_name IN ('prodes_desmatamento', 'v_prodes_municipio') ORDER BY 1;

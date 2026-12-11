@@ -104,7 +104,7 @@ CREATE INDEX IF NOT EXISTS idx_coletas_duplicados_cod ON catalogo.coletas_duplic
 COMMENT ON TABLE catalogo.coletas_duplicados IS 'cod_imovel repetido no WFS do CAR: a feicao mantida e a descartada de cada coleta, com a regra aplicada.';
 GRANT SELECT, INSERT ON catalogo.coletas_duplicados TO etl;
 GRANT USAGE ON SEQUENCE catalogo.coletas_duplicados_id_seq TO etl;
-GRANT SELECT ON catalogo.coletas_duplicados TO leitura, analistas;
+GRANT SELECT ON catalogo.coletas_duplicados TO leitura, equipe;
 
 -- Mapa de colunas: de onde vem cada coluna da nossa tabela (nome na fonte x nome nosso)
 CREATE TABLE IF NOT EXISTS catalogo.mapa_colunas (
@@ -149,8 +149,8 @@ GRANT SELECT, INSERT, UPDATE ON sicar_novo.sicar_imoveis TO etl;
 GRANT USAGE ON SEQUENCE sicar_novo.sicar_imoveis_id_seq TO etl;
 GRANT SELECT, INSERT ON catalogo.coletas TO etl;
 GRANT USAGE ON SEQUENCE catalogo.coletas_id_seq TO etl;
-GRANT SELECT ON catalogo.mapa_colunas, catalogo.v_ultima_coleta TO leitura, analistas;
-GRANT SELECT ON catalogo.coletas TO leitura, analistas;
+GRANT SELECT ON catalogo.mapa_colunas, catalogo.v_ultima_coleta TO leitura, equipe;
+GRANT SELECT ON catalogo.coletas TO leitura, equipe;
 
 SELECT 'sicar_novo.sicar_imoveis' AS item, count(*)::text AS valor FROM sicar_novo.sicar_imoveis
 UNION ALL SELECT 'catalogo.coletas', count(*)::text FROM catalogo.coletas

@@ -83,7 +83,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'icmbio_areas_embargadas'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.icmbio_areas_embargadas TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.icmbio_areas_embargadas TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.icmbio_areas_embargadas TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.icmbio_areas_embargadas TO etl;
 
 SELECT 'vetorial.icmbio_areas_embargadas' AS item, count(*)::text AS valor FROM vetorial.icmbio_areas_embargadas;

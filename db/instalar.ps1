@@ -26,6 +26,7 @@ $passos = @(
     @("db/esquema/etl_base.sql", $null),
     @("db/esquema/versoes_banco.sql", $null),
     @("db/esquema/versao_na_fonte.sql", $null),
+    @("db/esquema/espacos.sql", $null),
     @("fontes/ibge/municipios/sql/01_malha_versionada.sql", $null),
     @("fontes/ibge/biomas/sql/01_tabelas.sql", $null),
     @("fontes/ibge/sidra/sql/01_camada_generica.sql", $null),

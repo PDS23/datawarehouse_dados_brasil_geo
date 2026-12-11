@@ -123,7 +123,7 @@ DECLARE v text;
 BEGIN
   FOREACH v IN ARRAY ARRAY['v_funai_terras_indigenas','v_mma_unidades_conservacao','v_ana_bho_trechos_drenagem','v_ana_bho_cursos_dagua','v_ana_bho_linha_costa','v_ana_bho_bacias_otto','v_ibge_geologia','v_ibge_geomorfologia','v_ibge_pedologia','v_ibge_vegetacao','v_mma_areas_prioritarias','v_sfb_florestas_publicas','v_deter_alertas','v_mapbiomas_alerta','v_ibama_embargos_poligonos',
                            'v_ibama_embargos_pontos','v_icmbio_areas_embargadas','v_sema_mt_areas_embargadas','v_sema_mt_areas_desembargadas'] LOOP
-    EXECUTE format('GRANT SELECT ON vetorial.%I TO leitura, geoserver, analistas', v);
+    EXECUTE format('GRANT SELECT ON vetorial.%I TO leitura, geoserver, equipe', v);
     EXECUTE format('COMMENT ON VIEW vetorial.%I IS %L', v, 'Publicada no GeoServer: so a versao vigente' ||
                    CASE WHEN v ~ 'embargo|embargad' THEN ', SEM nome nem documento do embargado (use pipelines/consultar_embargo.py)' ELSE '' END || '. Ver db/esquema/views_geoserver.sql.');
   END LOOP;

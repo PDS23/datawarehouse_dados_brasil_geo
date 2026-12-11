@@ -76,6 +76,6 @@ INSERT INTO catalogo.mapa_colunas (tabela, coluna, origem, fonte, observacao) VA
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte, observacao = EXCLUDED.observacao;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.mapbiomas_alerta TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.mapbiomas_alerta TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.mapbiomas_alerta TO leitura, geoserver, equipe;
 
 SELECT 'vetorial.mapbiomas_alerta' AS item, count(*)::text AS valor FROM vetorial.mapbiomas_alerta;

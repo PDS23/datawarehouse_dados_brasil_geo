@@ -2,7 +2,7 @@
 
 papel: consulta_ia                       # papel do banco (servicos/consulta_ia/sql/papel_consulta_ia.sql)
 
-# Schemas que a IA pode consultar. "analises" (área de trabalho dos analistas) fica de fora: pode ter dado de projeto.
+# Schemas que a IA pode consultar. Os espaços da equipe (`espaco_<login>`) ficam de fora: podem ter dado de projeto.
 schemas: [catalogo, dim, resultados, tabular, vetorial]
 
 consulta:

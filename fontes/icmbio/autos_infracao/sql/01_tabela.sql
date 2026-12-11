@@ -88,7 +88,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'icmbio_autos_infracao'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.icmbio_autos_infracao TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.icmbio_autos_infracao TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.icmbio_autos_infracao TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.icmbio_autos_infracao TO etl;
 
 SELECT 'vetorial.icmbio_autos_infracao' AS item, count(*)::text AS valor FROM vetorial.icmbio_autos_infracao;

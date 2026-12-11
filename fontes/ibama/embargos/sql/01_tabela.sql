@@ -118,7 +118,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'ibama_embargos'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ibama_embargos TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ibama_embargos TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ibama_embargos TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ibama_embargos TO etl;
 
 SELECT 'vetorial.ibama_embargos' AS item, count(*)::text AS valor FROM vetorial.ibama_embargos;

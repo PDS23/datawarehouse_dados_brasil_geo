@@ -60,7 +60,7 @@ INSERT INTO catalogo.mapa_colunas (tabela, coluna, origem, fonte, observacao) VA
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte, observacao = EXCLUDED.observacao;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ibge_territorios_quilombolas TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ibge_territorios_quilombolas TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ibge_territorios_quilombolas TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ibge_territorios_quilombolas TO etl;
 
 SELECT 'vetorial.ibge_territorios_quilombolas' AS item, count(*)::text AS valor FROM vetorial.ibge_territorios_quilombolas;

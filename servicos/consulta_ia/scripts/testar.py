@@ -102,7 +102,7 @@ def t_listar_fontes_filtro():
 def t_listar_tabelas():
     saida = c.listar_tabelas()
     r = saida["tabelas"]
-    assert len(r) >= 30 and not any(t["tabela"].startswith("analises.") for t in r)
+    assert len(r) >= 30 and not any(t["tabela"].startswith("espaco_") for t in r)
     assert not any(t["tabela"].startswith("vetorial.v_") for t in r) and saida["views_geoserver"]["views"], "views v_* deviam vir só na lista"
     com_views = c.listar_tabelas(incluir_views_geoserver=True)["tabelas"]
     assert any(t["tabela"].startswith("vetorial.v_") for t in com_views)
@@ -364,7 +364,7 @@ def main():
     caso("rodada 2: partição, importação, limite, versão", t_rodada2)
     caso("estatísticas em dia (nenhuma tabela sem estimativa)", t_estatisticas_em_dia)
     caso("rodada 3: radical, sumário, resumo", t_rodada3)
-    caso("listar_tabelas (sem o schema analises; views do GeoServer em lista)", t_listar_tabelas)
+    caso("listar_tabelas (sem os espaços da equipe; views do GeoServer em lista)", t_listar_tabelas)
     caso("descrever_tabela oculta dado pessoal", t_descrever_pessoal)
     caso("permissões em dia com as colunas do banco", t_permissoes_em_dia)
     caso("descrever_tabela do SICAR", t_descrever_sicar)
@@ -382,7 +382,7 @@ def main():
         ("dois comandos", "SELECT 1; DROP TABLE dim.estados", "um comando por chamada"),
         ("dois SELECT", "SELECT 1; SELECT 2", "um comando por chamada"),
         ("fechar a subconsulta e emendar comando", "SELECT 1) AS _x; SET statement_timeout = 0; SELECT (1", None),
-        ("schema analises", "SELECT count(*) FROM analises.desmatamento_imovel", None),
+        ("espaço de trabalho da equipe", "SELECT count(*) FROM espaco_exemplo.resultado", None),
         ("ler arquivo do servidor", "SELECT pg_read_file('/etc/passwd')", None),
         ("cruzamento de uma UF inteira (custo)",
          "SELECT sum(ST_Area(ST_Intersection(s.geom, p.geom)::geography)) FROM vetorial.sicar_imoveis s "

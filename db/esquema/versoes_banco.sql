@@ -197,8 +197,8 @@ END $$;
 SELECT catalogo.fechar_versao_banco('linha de base: estado de todas as fontes em ' || to_char(now(), 'YYYY-MM-DD') || '; o historico anterior fica so em catalogo.versoes_fonte')
 WHERE NOT EXISTS (SELECT 1 FROM catalogo.versoes_banco);
 
-GRANT SELECT ON catalogo.versoes_fonte, catalogo.versoes_banco, catalogo.tentativas_fonte TO leitura, analistas, geoserver, etl;
-GRANT EXECUTE ON FUNCTION catalogo.versao_banco_atual(), catalogo.anexo_fontes(integer) TO leitura, analistas, etl;
+GRANT SELECT ON catalogo.versoes_fonte, catalogo.versoes_banco, catalogo.tentativas_fonte TO leitura, equipe, geoserver, etl;
+GRANT EXECUTE ON FUNCTION catalogo.versao_banco_atual(), catalogo.anexo_fontes(integer) TO leitura, equipe, etl;
 GRANT EXECUTE ON FUNCTION catalogo.registrar_tentativa(text, text, text, text, timestamptz), catalogo.fechar_versao_banco(text) TO etl;
 
 SELECT versao, criada_em::date, jsonb_object_keys(fontes) AS fonte_na_versao FROM catalogo.versoes_banco ORDER BY 1, 3 LIMIT 40;

@@ -68,7 +68,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'sema_mt_areas_embargadas'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.sema_mt_areas_embargadas TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.sema_mt_areas_embargadas TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.sema_mt_areas_embargadas TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.sema_mt_areas_embargadas TO etl;
 
 CREATE TABLE IF NOT EXISTS vetorial.sema_mt_areas_desembargadas (
@@ -126,7 +126,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'sema_mt_areas_desembargada
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.sema_mt_areas_desembargadas TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.sema_mt_areas_desembargadas TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.sema_mt_areas_desembargadas TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.sema_mt_areas_desembargadas TO etl;
 
 SELECT 'vetorial.sema_mt_areas_embargadas' AS item, count(*)::text AS valor FROM vetorial.sema_mt_areas_embargadas

@@ -131,14 +131,14 @@ ALTER INDEX resultados.idx_prodes_municipio_id_municipio_nova RENAME TO idx_prod
 ALTER TABLE resultados.prodes_municipio RENAME CONSTRAINT fk_prodes_municipio_prodes_nova TO fk_prodes_municipio_prodes;
 ALTER TABLE resultados.prodes_municipio RENAME CONSTRAINT fk_prodes_municipio_municipio_nova TO fk_prodes_municipio_municipio;
 ALTER SEQUENCE resultados.prodes_municipio_nova_id_seq RENAME TO prodes_municipio_id_seq;
-GRANT SELECT ON resultados.prodes_municipio TO leitura, geoserver, analistas;
+GRANT SELECT ON resultados.prodes_municipio TO leitura, geoserver, equipe;
 
 CREATE VIEW vetorial.v_prodes_municipio AS
 SELECT b.id AS id_ponte, b.id_municipio, p.id AS id_prodes, p.year, p.main_class, p.class_name, p.area_km, p.image_date,
        p.id_bioma, p.id_estado, p.geom
 FROM resultados.prodes_municipio b
 JOIN vetorial.prodes_desmatamento p ON p.id = b.id_prodes AND p.vigente_ate IS NULL;
-GRANT SELECT ON vetorial.v_prodes_municipio TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.v_prodes_municipio TO leitura, geoserver, equipe;
 COMMIT;
 "@ | Out-Null
 Log "troca feita. Conferencia:"

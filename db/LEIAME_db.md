@@ -9,6 +9,7 @@ db/
 ├── LEIAME_db.md
 ├── instalar.ps1                   instala a estrutura do zero num banco vazio (ordem dos SQL de db/ e de cada fonte)
 ├── esquema/                       SQL de administração (rodar como administrador do banco)
+│   ├── espacos.sql                  espaço de trabalho de cada colega (`espaco_<login>`) e registro dos resultados com a versão do banco
 │   ├── 00_base.sql                  extensões, schemas, papéis de leitura, as 27 UFs, os 7 biomas, `dim.fontes`, `dim.municipios` e o catálogo (datasets, coletas)
 │   ├── etl_base.sql                 papel de serviço `etl`, registro de cargas (`catalogo.cargas`) e permissões base
 │   ├── versoes_banco.sql            versão por fonte e versão do banco (`catalogo.versoes_*`)
@@ -46,9 +47,33 @@ Depois da estrutura, o que é de operação:
 1. senhas dos papéis (`infra/scripts/criar_papel_etl.ps1` e `senha_papel_servico.ps1`; `leitura`, `geoserver` e `consulta_ia` nascem sem senha);
 2. dimensões territoriais: `fontes/ibge/municipios/scripts/localidades.py --geometria` (as 27 UFs já vêm da instalação; o pipeline acrescenta os municípios e preenche a geometria) e `fontes/ibge/biomas/scripts/biomas.py` (domínios e regiões naturais e a geometria dos 7 biomas);
 3. comentários das colunas: `aplicar_descricoes_colunas.py` e depois `descricoes_colunas.sql`;
-4. permissões por coluna do servidor MCP (`servicos/consulta_ia/scripts/gerar_permissoes.py`, veja o LEIAME do servidor).
+4. permissões por coluna do servidor MCP (`servicos/consulta_ia/scripts/gerar_permissoes.py`, veja o LEIAME do servidor);
+5. logins dos colegas e seus espaços (`db/manutencao/novo_colega.sql`, seção abaixo).
 
 **Lacuna conhecida:** a ponte `resultados.prodes_municipio` (e a view `vetorial.v_prodes_municipio`) é calculada sob demanda por `analises/ponte_prodes_municipio`; a instalação não a cria.
+
+## Equipe, espaços de trabalho e resultados registrados
+
+Colegas com login próprio são membros do grupo `equipe`. Cada um tem o seu schema `espaco_<login>`: só a pessoa cria, altera e apaga ali, e os outros membros da equipe leem. As fontes
+(`vetorial`, `tabular`, `dim`, `catalogo`, `resultados`) são só de leitura para a equipe. O papel `leitura`, o `geoserver` e a consulta por IA não entram nos espaços (podem ter dado de projeto).
+Tabelas criadas sem indicar o schema (QGIS, ArcGIS, psql) caem no espaço da própria pessoa.
+
+```powershell
+# administrador: login do colega + espaço dele (a senha provisória é definida depois, de forma interativa; ver o cabeçalho do arquivo)
+Get-Content db\manutencao\novo_colega.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1 -v nome=karine
+```
+
+Quem grava um resultado pode **registrá-lo**, guardando a versão do banco e de cada fonte usada:
+
+```sql
+-- no seu login; informe as fontes que o resultado usou (opcional, mas é o que faz o aviso de "desatualizado" ser preciso)
+SELECT catalogo.registrar_resultado('espaco_karine.desmatamento_ma', ARRAY['vetorial.sicar_imoveis', 'vetorial.prodes_desmatamento'], 'desmatamento por imóvel no MA');
+
+SELECT tabela, situacao, fontes_que_mudaram FROM catalogo.v_resultados;   -- em dia, desatualizado (e por qual fonte) ou tabela removida
+```
+
+Só o dono da tabela registra. O registro é um histórico (`catalogo.resultados_registrados`); `v_resultados` mostra o mais recente de cada tabela. Quando uma fonte usada ganha versão nova
+depois do registro, o resultado passa a "desatualizado" até ser refeito e registrado de novo.
 
 ## Rotinas
 

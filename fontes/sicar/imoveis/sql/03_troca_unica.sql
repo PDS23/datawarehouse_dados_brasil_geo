@@ -35,7 +35,7 @@ ALTER INDEX vetorial.idx_sicar_imoveis_status_wfs     RENAME TO idx_sicar_imovei
 ALTER TABLE vetorial.sicar_imoveis RENAME CONSTRAINT fk_sicar_imoveis_estado_wfs    TO sicar_imoveis_id_estado_fkey;
 ALTER TABLE vetorial.sicar_imoveis RENAME CONSTRAINT fk_sicar_imoveis_municipio_wfs TO sicar_imoveis_id_municipio_fkey;
 ALTER TABLE vetorial.sicar_imoveis RENAME CONSTRAINT fk_sicar_imoveis_fonte_wfs     TO sicar_imoveis_id_fonte_fkey;
-GRANT SELECT ON vetorial.sicar_imoveis TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.sicar_imoveis TO leitura, geoserver, equipe;
 DROP SCHEMA sicar_novo;                 -- schema de construcao, agora vazio (RESTRICT: falha se sobrar algo)
 
 -- 4) Registros do catalogo passam a apontar para o nome definitivo

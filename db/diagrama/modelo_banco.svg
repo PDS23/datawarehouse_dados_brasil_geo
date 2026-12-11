@@ -2139,4 +2139,42 @@
 <text class="tp" x="280" y="201" text-anchor="end">bigint</text>
 <rect class="hit" data-c="versoes_novas" y="188" width="290" height="18"/>
 <text class="mais" x="12" y="220">+ 7 colunas (clique para ver todas)</text>
-</g><g transform="translate(2000,6488)"><text class="nota" x="0" y="0">Fora do banco: 7 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>
+</g>
+<g class="tab catalogo" data-t="catalogo.resultados_registrados" transform="translate(1996,6472)" tabindex="0" role="button" aria-label="catalogo.resultados_registrados">
+<rect class="corpo" width="290" height="214" rx="6"/>
+<path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
+<text class="nome" x="12" y="18">resultados_registrados</text>
+<text class="sub" x="12" y="35">catalogo · 0 linhas · 24 kB</text>
+<text class="m PK" x="10" y="57">PK</text>
+<text class="col pk" x="44" y="57">id</text>
+<text class="tp" x="280" y="57" text-anchor="end">bigint</text>
+<rect class="hit" data-c="id" y="44" width="290" height="18"/>
+<rect class="zebra" y="62" width="290" height="18"/>
+<text class="col" x="44" y="75">tabela</text>
+<text class="tp" x="280" y="75" text-anchor="end">text</text>
+<rect class="hit" data-c="tabela" y="62" width="290" height="18"/>
+<text class="col" x="44" y="93">registrado_por</text>
+<text class="tp" x="280" y="93" text-anchor="end">text</text>
+<rect class="hit" data-c="registrado_por" y="80" width="290" height="18"/>
+<rect class="zebra" y="98" width="290" height="18"/>
+<text class="col" x="44" y="111">registrado_em</text>
+<text class="tp" x="280" y="111" text-anchor="end">timestamptz</text>
+<rect class="hit" data-c="registrado_em" y="98" width="290" height="18"/>
+<text class="col" x="44" y="129">descricao</text>
+<text class="tp" x="280" y="129" text-anchor="end">text</text>
+<rect class="hit" data-c="descricao" y="116" width="290" height="18"/>
+<rect class="zebra" y="134" width="290" height="18"/>
+<text class="col" x="44" y="147">versao_banco</text>
+<text class="tp" x="280" y="147" text-anchor="end">integer</text>
+<rect class="hit" data-c="versao_banco" y="134" width="290" height="18"/>
+<text class="col" x="44" y="165">banco_pendente</text>
+<text class="tp" x="280" y="165" text-anchor="end">boolean</text>
+<rect class="hit" data-c="banco_pendente" y="152" width="290" height="18"/>
+<rect class="zebra" y="170" width="290" height="18"/>
+<text class="col" x="44" y="183">fontes_declaradas</text>
+<text class="tp" x="280" y="183" text-anchor="end">boolean</text>
+<rect class="hit" data-c="fontes_declaradas" y="170" width="290" height="18"/>
+<text class="col" x="44" y="201">fontes</text>
+<text class="tp" x="280" y="201" text-anchor="end">jsonb</text>
+<rect class="hit" data-c="fontes" y="188" width="290" height="18"/>
+</g><g transform="translate(2326,6488)"><text class="nota" x="0" y="0">Fora do banco: 7 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>

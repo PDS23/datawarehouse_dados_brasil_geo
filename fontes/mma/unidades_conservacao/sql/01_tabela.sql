@@ -96,7 +96,7 @@ WHERE c.table_schema = 'vetorial' AND c.table_name = 'mma_unidades_conservacao'
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.mma_unidades_conservacao TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.mma_unidades_conservacao TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.mma_unidades_conservacao TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.mma_unidades_conservacao TO etl;
 
 SELECT 'vetorial.mma_unidades_conservacao' AS item, count(*)::text AS valor FROM vetorial.mma_unidades_conservacao;

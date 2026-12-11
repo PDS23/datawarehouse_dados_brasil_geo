@@ -40,5 +40,5 @@ GRANT USAGE ON SCHEMA catalogo, dim, resultados, tabular, vetorial TO consulta_i
 -- Conferência
 SELECT r.rolname, r.rolcanlogin, r.rolinherit, r.rolconnlimit, r.rolconfig,
        has_schema_privilege('consulta_ia', 'vetorial', 'CREATE') AS cria_em_vetorial,
-       has_schema_privilege('consulta_ia', 'analises', 'USAGE') AS le_analises
+       EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspname LIKE 'espaco\_%' AND has_schema_privilege('consulta_ia', n.oid, 'USAGE')) AS le_espacos
 FROM pg_roles r WHERE r.rolname = 'consulta_ia';

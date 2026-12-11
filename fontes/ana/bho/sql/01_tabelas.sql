@@ -65,7 +65,7 @@ FROM information_schema.columns c WHERE c.table_schema = 'vetorial' AND c.table_
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ana_bho_trechos_drenagem TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ana_bho_trechos_drenagem TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ana_bho_trechos_drenagem TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ana_bho_trechos_drenagem TO etl;
 
 CREATE TABLE IF NOT EXISTS vetorial.ana_bho_cursos_dagua (
@@ -108,7 +108,7 @@ FROM information_schema.columns c WHERE c.table_schema = 'vetorial' AND c.table_
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ana_bho_cursos_dagua TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ana_bho_cursos_dagua TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ana_bho_cursos_dagua TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ana_bho_cursos_dagua TO etl;
 
 CREATE TABLE IF NOT EXISTS vetorial.ana_bho_linha_costa (
@@ -142,7 +142,7 @@ FROM information_schema.columns c WHERE c.table_schema = 'vetorial' AND c.table_
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ana_bho_linha_costa TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ana_bho_linha_costa TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ana_bho_linha_costa TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ana_bho_linha_costa TO etl;
 
 CREATE TABLE IF NOT EXISTS vetorial.ana_bho_bacias_otto (
@@ -178,7 +178,7 @@ FROM information_schema.columns c WHERE c.table_schema = 'vetorial' AND c.table_
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.ana_bho_bacias_otto TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.ana_bho_bacias_otto TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ana_bho_bacias_otto TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.ana_bho_bacias_otto TO etl;
 
 SELECT 'ana_bho' AS item, count(*)::text AS valor FROM (SELECT 1 FROM vetorial.ana_bho_trechos_drenagem UNION ALL SELECT 1 FROM vetorial.ana_bho_cursos_dagua UNION ALL SELECT 1 FROM vetorial.ana_bho_linha_costa UNION ALL SELECT 1 FROM vetorial.ana_bho_bacias_otto) x;

@@ -38,7 +38,7 @@ LAYOUT = [
     (2200, ["dim.sidra_variavel", "dim.unidade", "dim.sidra_situacao", "catalogo.sidra_recorte"]),
 ]
 CATALOGO = ["catalogo.datasets", "catalogo.cargas", "catalogo.coletas", "catalogo.coletas_duplicados", "catalogo.mapa_colunas",
-            "catalogo.v_ultima_coleta"]
+            "catalogo.v_ultima_coleta", "catalogo.resultados_registrados"]
 ESPELHOS = {"vetorial.idaf_es_areas_embargadas", "vetorial.prodes_marco_ue", "vetorial.ibge_territorios_quilombolas", "vetorial.sisema_mg_areas_embargadas", "vetorial.sicar_imoveis", "vetorial.prodes_desmatamento", "vetorial.mapbiomas_alerta", "vetorial.funai_terras_indigenas", "vetorial.deter_alertas", "vetorial.ibama_embargos", "vetorial.ibama_autos_infracao", "vetorial.icmbio_autos_infracao", "vetorial.mma_unidades_conservacao", "vetorial.sfb_florestas_publicas", "vetorial.icmbio_areas_embargadas", "vetorial.sema_mt_areas_embargadas", "vetorial.sema_mt_areas_desembargadas", "tabular.mte_cadastro_empregadores", "tabular.sidra_valor"}      # versionados (vigente_desde / vigente_ate)
 VIEWS_USAM = {"vetorial.v_prodes_municipio": ["resultados.prodes_municipio", "vetorial.prodes_desmatamento"],
               "tabular.ibge_censoagro2017_estab_lavoura_perm": ["tabular.sidra_valor"],

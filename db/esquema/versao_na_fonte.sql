@@ -118,7 +118,7 @@ LANGUAGE sql STABLE AS $$
     LEFT JOIN LATERAL (SELECT t2.iniciada_em, t2.status, t2.motivo FROM catalogo.tentativas_fonte t2 WHERE t2.dataset = f.dataset ORDER BY t2.iniciada_em DESC LIMIT 1) t ON true
     ORDER BY fo.nome, f.dataset
 $$;
-GRANT EXECUTE ON FUNCTION catalogo.anexo_fontes(integer), catalogo.derivar_versao_na_fonte(text, text) TO etl, leitura, analistas;
+GRANT EXECUTE ON FUNCTION catalogo.anexo_fontes(integer), catalogo.derivar_versao_na_fonte(text, text) TO etl, leitura, equipe;
 
 -- Preenchimento do que ja existe ---------------------------------------------------------------------------------------------------------------------------------------------------
 -- edicao e marcadores valem para toda versao; o que vem dos DADOS (FUNAI, IBAMA) so se sabe hoje para a versao mais recente (as antigas ficam NULL: sem inventar)

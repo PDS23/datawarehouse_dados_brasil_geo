@@ -77,7 +77,7 @@ GRANT SELECT, INSERT ON vetorial.ibge_dominios_naturais, vetorial.ibge_regioes_n
 GRANT USAGE ON SEQUENCE vetorial.ibge_dominios_naturais_id_seq, vetorial.ibge_regioes_naturais_id_seq TO etl;
 GRANT MAINTAIN ON vetorial.ibge_dominios_naturais, vetorial.ibge_regioes_naturais TO etl;
 GRANT UPDATE ON dim.biomas TO etl;
-GRANT SELECT ON vetorial.ibge_dominios_naturais, vetorial.ibge_regioes_naturais TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.ibge_dominios_naturais, vetorial.ibge_regioes_naturais TO leitura, geoserver, equipe;
 
 SELECT 'vetorial.ibge_dominios_naturais' AS item, count(*)::text AS valor FROM vetorial.ibge_dominios_naturais
 UNION ALL SELECT 'vetorial.ibge_regioes_naturais', count(*)::text FROM vetorial.ibge_regioes_naturais

@@ -124,7 +124,7 @@ Sem a chave do projeto (`fontes/ibama/embargos/segredo/`) não há como buscar C
 ## 7. Como conectar
 
 - **Somente leitura pelo dia a dia:** `infra/scripts/dw.ps1 consulta -Sql "..."` (ou `-Arquivo consulta.sql`).
-- **Cliente SQL/QGIS** (DBeaver, QGIS): host, porta 5432, banco do projeto, papel `leitura` ou `analistas` (o `etl` é dos pipelines; papéis e senhas ficam com o administrador, não estão neste repositório).
+- **Cliente SQL/QGIS** (DBeaver, QGIS): host, porta 5432, banco do projeto, papel `leitura` ou o seu login pessoal (membro do grupo `equipe`) (o `etl` é dos pipelines; papéis e senhas ficam com o administrador, não estão neste repositório).
 - **De fora da máquina:** só por uma rede privada (por exemplo, Tailscale); nada é exposto na internet. Ver `servicos/consulta_ia/LEIAME_consulta_ia.md` (modo equipe).
 - **GeoServer** (`localhost:8080`, workspace `dw`): publica camadas para mapa (lista em `servicos/geoserver/LEIAME_geoserver.md`); só a versão vigente e, nos embargos, **sem nome nem documento**. Para saber o titular de um embargo visto no mapa: `pipelines/consultar_embargo.py <identificador do termo>`. Para análise, prefira o SQL direto.
 

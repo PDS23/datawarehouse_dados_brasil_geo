@@ -504,6 +504,80 @@
    ]
   },
   {
+   "id": "catalogo.resultados_registrados",
+   "sch": "catalogo",
+   "nome": "resultados_registrados",
+   "view": false,
+   "linhas": 0,
+   "bytes": 24576,
+   "coment": "Resultados gravados nos espaços da equipe (espaco_<login>), com a versão do banco e de cada fonte no momento do registro.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "tabela",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Tabela do resultado, no formato schema.tabela."
+    },
+    {
+     "n": "registrado_por",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Login de quem registrou o resultado."
+    },
+    {
+     "n": "registrado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Momento (UTC) do registro."
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "O que é o resultado, em palavras de quem o gravou."
+    },
+    {
+     "n": "versao_banco",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Última versão do banco (catalogo.versoes_banco) no momento do registro. NULL = ainda não havia versão fechada."
+    },
+    {
+     "n": "banco_pendente",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "true = alguma fonte já tinha mudado depois dessa versão do banco; vale a versão de cada fonte em fontes."
+    },
+    {
+     "n": "fontes_declaradas",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a pessoa informou as fontes usadas; false = guardou a versão de todas as fontes."
+    },
+    {
+     "n": "fontes",
+     "t": "jsonb",
+     "nn": true,
+     "pk": false,
+     "c": "Versão de cada fonte no momento do registro (JSON {schema.tabela: versão}); é com isto que se mede se o resultado desatualizou."
+    }
+   ]
+  },
+  {
    "id": "catalogo.sidra_recorte",
    "sch": "catalogo",
    "nome": "sidra_recorte",
@@ -655,6 +729,94 @@
      "nn": false,
      "pk": false,
      "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.v_resultados",
+   "sch": "catalogo",
+   "nome": "v_resultados",
+   "view": true,
+   "linhas": 0,
+   "bytes": null,
+   "coment": "Resultado mais recente registrado de cada tabela da equipe: em dia, desatualizado (e quais fontes mudaram) ou tabela removida.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "tabela",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "registrado_por",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "registrado_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "versao_banco",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "banco_pendente",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "fontes_declaradas",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "fontes",
+     "t": "jsonb",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "situacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "em dia, desatualizado (alguma fonte usada mudou depois do registro) ou tabela removida."
+    },
+    {
+     "n": "fontes_que_mudaram",
+     "t": "text[]",
+     "nn": false,
+     "pk": false,
+     "c": "Fontes usadas pelo resultado cuja versão atual é maior que a do registro."
     }
    ]
   },

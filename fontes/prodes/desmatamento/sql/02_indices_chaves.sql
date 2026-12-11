@@ -23,5 +23,5 @@ DO $$ BEGIN
     ALTER TABLE prodes_novo.prodes_desmatamento ADD CONSTRAINT prodes_novo_fk_estado FOREIGN KEY (id_estado) REFERENCES dim.estados (id_estado);
   END IF;
 END $$;
-GRANT SELECT ON prodes_novo.prodes_desmatamento TO leitura, geoserver, analistas;
+GRANT SELECT ON prodes_novo.prodes_desmatamento TO leitura, geoserver, equipe;
 ANALYZE prodes_novo.prodes_desmatamento;

@@ -77,7 +77,7 @@ INSERT INTO catalogo.mapa_colunas (tabela, coluna, origem, fonte, observacao) VA
 ON CONFLICT (tabela, coluna) DO UPDATE SET origem = EXCLUDED.origem, fonte = EXCLUDED.fonte, observacao = EXCLUDED.observacao;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON vetorial.funai_terras_indigenas TO etl;      -- DELETE: so para a rotina de retencao
-GRANT SELECT ON vetorial.funai_terras_indigenas TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.funai_terras_indigenas TO leitura, geoserver, equipe;
 GRANT MAINTAIN ON vetorial.funai_terras_indigenas TO etl;
 
 SELECT 'vetorial.funai_terras_indigenas' AS item, count(*)::text AS valor FROM vetorial.funai_terras_indigenas;

@@ -12,25 +12,22 @@ CREATE SCHEMA IF NOT EXISTS catalogo;     -- o que há no banco: datasets, colet
 CREATE SCHEMA IF NOT EXISTS vetorial;     -- fontes geoespaciais em vetor (espelhos versionados)
 CREATE SCHEMA IF NOT EXISTS tabular;      -- fontes sem geometria (SIDRA, PAM, lista suja)
 CREATE SCHEMA IF NOT EXISTS resultados;   -- derivados calculados sob demanda
-CREATE SCHEMA IF NOT EXISTS analises;     -- espaço das pessoas que analisam (cada uma cria objetos aqui)
 
--- Papéis de leitura (sem senha): `leitura` e `geoserver` entram por login; `analistas` é um grupo para quem analisa.
+-- Papéis de leitura (sem senha): `leitura` e `geoserver` entram por login; `equipe` é o grupo dos colegas com login próprio e espaço de trabalho (db/esquema/espacos.sql).
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'leitura') THEN CREATE ROLE leitura LOGIN; END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'geoserver') THEN CREATE ROLE geoserver LOGIN; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'analistas') THEN CREATE ROLE analistas NOLOGIN; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'equipe') THEN CREATE ROLE equipe NOLOGIN; END IF;
 END $$;
 
 GRANT USAGE ON SCHEMA public TO leitura, geoserver;
-GRANT USAGE ON SCHEMA dim, catalogo, vetorial, tabular, resultados TO leitura, geoserver, analistas;
-GRANT USAGE, CREATE ON SCHEMA analises TO analistas;
-GRANT USAGE ON SCHEMA analises TO leitura;
-DO $$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO analistas', current_database()); END $$;
+GRANT USAGE ON SCHEMA dim, catalogo, vetorial, tabular, resultados TO leitura, geoserver, equipe;
+DO $$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO equipe', current_database()); END $$;
 
 -- Tudo o que o administrador criar nestes schemas já nasce legível pelos papéis de leitura.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA dim, catalogo, vetorial, tabular, resultados
-    GRANT SELECT ON TABLES TO leitura, geoserver, analistas;
+    GRANT SELECT ON TABLES TO leitura, geoserver, equipe;
 
 -- Fontes de dados (órgão que publica). As demais fontes se registram sozinhas no SQL da própria fonte.
 CREATE TABLE IF NOT EXISTS dim.fontes (

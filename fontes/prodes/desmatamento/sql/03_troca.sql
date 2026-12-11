@@ -35,7 +35,7 @@ ALTER TABLE prodes_novo.prodes_desmatamento SET SCHEMA vetorial;
 ALTER TABLE vetorial.prodes_desmatamento RENAME CONSTRAINT prodes_novo_fk_fonte  TO prodes_desmatamento_id_fonte_fkey;
 ALTER TABLE vetorial.prodes_desmatamento RENAME CONSTRAINT prodes_novo_fk_bioma  TO prodes_desmatamento_id_bioma_fkey;
 ALTER TABLE vetorial.prodes_desmatamento RENAME CONSTRAINT prodes_novo_fk_estado TO prodes_desmatamento_id_estado_fkey;
-GRANT SELECT ON vetorial.prodes_desmatamento TO leitura, geoserver, analistas;
+GRANT SELECT ON vetorial.prodes_desmatamento TO leitura, geoserver, equipe;
 
 -- 3) catalogo: as coletas e cargas feitas na tabela de construcao passam a ser da tabela definitiva
 UPDATE catalogo.coletas SET dataset = 'vetorial.prodes_desmatamento' WHERE dataset = 'prodes_novo.prodes_desmatamento';
