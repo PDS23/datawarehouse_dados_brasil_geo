@@ -5,33 +5,45 @@ Espelho versionado, em `vetorial.mma_unidades_conservacao`, do **Cadastro Nacion
 Mesma mecânica das outras fontes vivas (regras em `pipelines/dwlib/espelho.py`): UC nova entra; alterada fecha a versão antiga e insere a nova; UC que a edição nova
 não traz tem a versão **fechada** (nada é apagado); UC que sumiu e voltou **idêntica** tem a versão **reaberta**. Vigente = `vigente_ate IS NULL`.
 
-## Esta fonte é uma CARGA MANUAL AUTORIZADA
+## Duas origens
 
-O projeto só carrega dado por pipeline que baixa direto da fonte (regra 8). **Esta é a exceção**, autorizada em 2026-10-27: o MMA publica o shapefile do CNUC mais
-recente (2026_03 e 2026_07) apenas em links do **SharePoint** (com token, instáveis), que não se baixam por script; o CKAN só traz o shapefile até 2025_08. Como o dado
-atualizado importa mais que a automação total, quem opera o banco baixa o zip e o coloca em `bruto/`.
+| Origem | O que traz | Como |
+|---|---|---|
+| **WFS do MMA na INDE** (padrão, automática) | **polígonos** (3.406 na edição 2026_07). Não traz as UCs só com ponto nem o campo `outro_ato` | `unidades_conservacao.py` sem opções |
+| **Zip do CNUC** (`--arquivo`, manual) | polígonos **e** pontos (170 UCs só com ponto esquemático) | quem opera o banco baixa o zip e o coloca em `bruto/` |
+
+O WFS (`geoservicos.inde.gov.br/geoserver/MMA/ows`) tem uma camada por edição (`cnuc_04_2024`, `cnuc_2025_08`, `cnuc_2026_03`, `cnuc_26_07_31`...). O pipeline lê a lista, escolhe a edição mais recente pelo
+título ("07/2026") e baixa os polígonos, conferindo a contagem anunciada pelo servidor. Como o WFS só tem polígonos:
+
+- o **fechamento por ausência vale só para `camada_origem = 'poligonos'`**: as UCs só com ponto continuam vigentes como estão até alguém entregar um zip novo;
+- `outro_ato` (o WFS não publica) mantém o valor vigente;
+- as coordenadas do WFS têm 8 casas decimais e as do banco vêm do shapefile. Se a geometria vigente e a do WFS têm o mesmo número de vértices e nenhum vértice difere mais que
+  `tolerancia_vertice_graus` (2e-7 grau, uns 2 cm), é a mesma geometria e a versão vigente é mantida (senão toda UC pareceria alterada a cada rodada). Geometria que mudou de verdade (mais ou menos vértices,
+  ou deslocamento maior) cria versão nova.
+
+**O zip continua sendo uma carga manual autorizada** (2026-10-27): o shapefile do CNUC mais recente só existe em links do SharePoint do MMA (com token, instáveis); o CKAN só traz até 2025_08. É o único jeito de
+atualizar as UCs só com ponto.
 
 ```
 fontes/mma/unidades_conservacao/
 ├── LEIAME_unidades_conservacao.md
-├── config.yaml                          CKAN, campos esperados, limites de sanidade, caixa do Brasil
+├── config.yaml                          WFS, campos esperados, tolerância de geometria, limites de sanidade, caixa do Brasil
 ├── sql/01_tabela.sql                    fonte em dim.fontes, tabela, índices, mapa de colunas e permissões (rodar como postgres)
-├── scripts/unidades_conservacao.py      lê o zip de bruto/ e reconcilia (usa dwlib/espelho.py); --verificar consulta o CKAN
-└── bruto/cnuc_AAAA_MM.zip               zip baixado à mão (fora do git); o SHA-256 fica em catalogo.coletas
+├── scripts/unidades_conservacao.py      lê o WFS (ou o zip) e reconcilia (usa dwlib/espelho.py)
+└── bruto/cnuc_AAAA_MM.zip               só se usar o zip (fora do git); o SHA-256 fica em catalogo.coletas
 ```
-
-**Para atualizar** (quando o MMA publicar uma edição nova): baixe o zip (SharePoint da página do dataset), coloque em `bruto/` **sem alterar nada** (o nome `cnuc_AAAA_MM.zip` dá a edição) e rode:
 
 ```powershell
-.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --verificar   # o CKAN ja tem link direto? qual edicao o banco tem?
-.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --simular     # ensaio, nada gravado
-.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py               # reconcilia a edicao mais recente de bruto/
+.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --verificar   # camadas do WFS e a edição do banco: há edição nova?
+.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --simular     # ensaio pelo WFS, nada gravado
+.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py               # reconcilia a edição mais recente do WFS (~1 min)
+.\infra\scripts\dw.ps1 etl fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py --arquivo fontes/mma/unidades_conservacao/bruto/cnuc_2026_07.zip   # pelo zip (polígonos e pontos)
 ```
 
-`--verificar` lista os recursos do CKAN e diz se o MMA passou a publicar a edição nova num link direto. Quando isso acontecer, a coleta pode virar automática e esta exceção cai.
-Fica **fora** da atualização agendada (`atualizar_fontes.ps1`): sem o zip novo em `bruto/` não há o que atualizar.
+Numa instalação nova o WFS carrega os 3.406 polígonos; as UCs só com ponto e o `outro_ato` só entram pelo zip. Fica **fora** da atualização agendada (`atualizar_fontes.ps1`): o CNUC muda poucas vezes por ano; rode
+`--verificar` de vez em quando.
 
-## O que o zip traz
+## O que o zip traz (e, em parte, o WFS)
 
 Dois shapefiles em SIRGAS 2000 (EPSG:4674) com UCs **diferentes** (nenhuma se repete):
 
