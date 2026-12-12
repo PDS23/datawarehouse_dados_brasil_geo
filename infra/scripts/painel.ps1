@@ -10,7 +10,7 @@
 param(
     [Parameter(Position = 0, Mandatory = $true)][ValidateSet("up", "down", "restart", "logs", "status")][string]$Comando
 )
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"      # o docker escreve progresso no stderr (no PowerShell 5.1 isso viraria erro)
 $infra = Split-Path -Parent $PSScriptRoot
 $local = Join-Path $infra "dw.local.ps1"
 if (Test-Path $local) { . $local }
