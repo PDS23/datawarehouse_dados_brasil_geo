@@ -4,6 +4,7 @@
 -- REFEITA em 2026-10-20 com a malha municipal 2025 (7.027.719 pares, mesmos 6.880.422 poligonos): para refazer de novo
 -- use analises/ponte_prodes_municipio/scripts/refazer_ponte_municipio.ps1 (mesmo metodo, em lotes paralelos, tabela nova + validacao + troca;
 -- 31 lotes em ~6 min). Este arquivo fica como documentacao do metodo e da estrutura.
+-- Desde 2026-12-12 a estrutura (tabela, índices, FKs, view) é criada na instalação (sql/01_estrutura.sql) e o conteúdo vem de scripts/atualizar_ponte_municipio.ps1 (só acrescenta o que falta).
 -- Rodar no psql (cada comando separado). Pre-requisitos: dim.municipios e
 -- vetorial.prodes_desmatamento com indices GIST.
 

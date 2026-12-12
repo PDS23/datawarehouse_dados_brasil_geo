@@ -50,7 +50,7 @@ Depois da estrutura, o que é de operação:
 4. permissões por coluna do servidor MCP (`servicos/consulta_ia/scripts/gerar_permissoes.py`, veja o LEIAME do servidor);
 5. logins dos colegas e seus espaços (`db/manutencao/novo_colega.sql`, seção abaixo).
 
-**Lacuna conhecida:** a ponte `resultados.prodes_municipio` (e a view `vetorial.v_prodes_municipio`) é calculada sob demanda por `analises/ponte_prodes_municipio`; a instalação não a cria.
+**Ponte PRODES × município.** A instalação cria a estrutura vazia (`resultados.prodes_municipio` e a view `vetorial.v_prodes_municipio`); o conteúdo é calculado depois de carregar a malha municipal e o PRODES, por `analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.ps1` (ver o LEIAME dessa pasta).
 
 ## Equipe, espaços de trabalho e resultados registrados
 

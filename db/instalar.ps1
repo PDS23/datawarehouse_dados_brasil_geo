@@ -62,6 +62,7 @@ $passos = @(
     @("fontes/ibge/territorios_quilombolas/sql/01_tabela.sql", $null),
     @("fontes/ana/bho/sql/01_tabelas.sql", $null),
     @("analises/desmatamento_imovel/sql/desmatamento_imovel_estrutura.sql", $null),
+    @("analises/ponte_prodes_municipio/sql/01_estrutura.sql", $null),
     @("db/esquema/retencao.sql", $null),
     @("db/esquema/manutencao.sql", $null),
     @("db/esquema/views_geoserver.sql", $null),

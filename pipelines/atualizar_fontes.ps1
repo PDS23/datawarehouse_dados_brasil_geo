@@ -6,6 +6,8 @@
 #   1. PRODES        (so baixa e grava o bioma cuja edicao do INPE mudou; os demais sao pulados)
 #   1b. PRODES marco UE, Sisema-MG, IDAF-ES, IBGE quilombolas (incluidos em 2026-12-01) e CNUC pelo WFS (2026-12-11, so poligonos; as UCs so com ponto nao mudam): ANTES de baixar, cada pipeline le o estado da fonte e o do banco (edicao do arquivo, ou
 #       impressao dos atributos: dwlib/impressao.py); se forem iguais, NAO baixa nada e segue para a proxima. A coleta completa e refeita se a ultima tem mais de 30 dias.
+#   1a. Ponte PRODES x municipio (2026-12-12): completa resultados.prodes_municipio com os poligonos vigentes que o PRODES trouxe e ainda nao tem par (so acrescenta; sem isso
+#       eles ficam fora da camada v_prodes_municipio do GeoServer) e registra o resultado em catalogo.v_resultados.
 #   2. MapBiomas Alerta
 #   2b. FUNAI (terras indigenas, ~10 s)
 #   2c. DETER (alertas do INPE, Amazonia e Cerrado, ~8 min na primeira carga; depois so as mudancas)
@@ -23,10 +25,10 @@
 # Uso:
 #   .\pipelines\atualizar_fontes.ps1                 # tudo, de verdade (e o que a tarefa agendada roda)
 #   .\pipelines\atualizar_fontes.ps1 -Simular        # pipelines com --simular e retencao so em relatorio
-#   .\pipelines\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, cnuc, sicar, retencao)
+#   .\pipelines\atualizar_fontes.ps1 -Fontes prodes,mapbiomas   # so algumas (prodes, ponte, marco_ue, mapbiomas, funai, deter, ibama, ibama_autos, icmbio, icmbio_autos, sema, mte, sisema_mg, idaf_es, quilombolas, cnuc, sicar, retencao)
 # Log: infra\logs\atualizacao_AAAAMMDD-HHMMSS.log
 param(
-    [string[]]$Fontes = @("prodes", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "cnuc", "sicar", "retencao"),
+    [string[]]$Fontes = @("prodes", "ponte", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "cnuc", "sicar", "retencao"),
     [switch]$Simular,
     [switch]$SemBackup,         # para testes: nao faz os backups
     [switch]$SemDrive           # para testes: o backup de depois nao copia para o Drive
@@ -83,11 +85,11 @@ try {
             try { & $Dw psql -Papel etl -Sql $sql 2>&1 | Out-Null } catch { Escrever "AVISO: nao consegui registrar a tentativa de $d ($($_.Exception.Message))" }
         }
     }
-    function Passo([string]$nome, [string[]]$argumentos, [string[]]$datasets = @()) {
+    function Passo([string]$nome, [string[]]$argumentos, [string[]]$datasets = @(), [string]$exe = $Dw, [hashtable]$nomeados = @{}) {
         Escrever "--- $nome"
         $inicio = Get-Date
         $saida = New-Object System.Collections.Generic.List[string]
-        & $Dw @argumentos 2>&1 | ForEach-Object { $saida.Add([string]$_); Escrever ("    " + $_) }
+        & $exe @argumentos @nomeados 2>&1 | ForEach-Object { $saida.Add([string]$_); Escrever ("    " + $_) }
         $codigo = $LASTEXITCODE
         $min = [math]::Round(((Get-Date) - $inicio).TotalMinutes, 1)
         if ($codigo -ne 0) {
@@ -129,6 +131,7 @@ try {
     }
 
     if ($Fontes -contains "prodes")    { Passo "PRODES"            (@("etl", "fontes/prodes/desmatamento/scripts/prodes_desmatamento.py") + $sim) @("vetorial.prodes_desmatamento") }
+    if ($Fontes -contains "ponte")     { Passo "Ponte PRODES x municipio" @() @() (Join-Path $Raiz "analises\ponte_prodes_municipio\scripts\atualizar_ponte_municipio.ps1") @{ Simular = $Simular.IsPresent } }   # derivado do PRODES: so acrescenta os poligonos vigentes sem par; registra o resultado no catalogo
     if ($Fontes -contains "marco_ue")  { Passo "PRODES marco UE" (@("etl", "fontes/prodes/marco_ue/scripts/marco_ue.py") + $sim) @("vetorial.prodes_marco_ue") }   # le a edicao do INPE e so baixa (~7 GB) se mudou
     if ($Fontes -contains "mapbiomas") { Passo "MapBiomas Alerta" (@("etl", "fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py") + $sim) @("vetorial.mapbiomas_alerta") }
     if ($Fontes -contains "funai")     { Passo "FUNAI (terras indigenas)" (@("etl", "fontes/funai/terras_indigenas/scripts/terras_indigenas.py") + $sim) @("vetorial.funai_terras_indigenas") }
