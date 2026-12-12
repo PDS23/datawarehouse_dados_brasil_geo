@@ -212,7 +212,7 @@ def main():
     if any(c not in CFG["camadas"] for c in escolhidas):
         raise SystemExit(f"camadas validas: {', '.join(CFG['camadas'])}")
     conn = db.conectar()
-    sessao = http.sessao()
+    sessao = http.sessao(ca_extra=CFG["ca_extra"])
     links = links_do_catalogo(sessao)
     for nome in escolhidas:
         if CFG["camadas"][nome]["type_name"] not in links:

@@ -5,6 +5,8 @@ fonte: SEMA-MT                     # nome exato em dim.fontes
 url_catalogo: "https://geonetwork.sema.mt.gov.br/geonetwork/srv/por/q"      # busca JSON do GeoNetwork (resultType=details)
 url_pagina: "https://geonetwork.sema.mt.gov.br/geonetwork/srv/por/catalog.search"
 busca_catalogo: "embargad*"
+# O servidor nao envia o certificado intermediario (Sectigo DV R36); dwlib/certs/ traz essa intermediaria publica (baixada do endereco AIA do proprio certificado) e a verificacao continua ligada.
+ca_extra: sectigo_dv_r36.pem
 srid_gravado: 4674                 # o shapefile ja vem em SIRGAS 2000
 campos_esperados: [OBJECTID, NOME, CPF_CNPJ, PROPRIEDAD, DANO, ANO_DESMAT, A_INFRAC, T_EMBARGO, DAT_LAVRAT, N_PROCESSO, COORD_X, COORD_Y, FONTE, OBS, AREA_HA]
 camadas:                           # uma tabela por camada, mesmo esquema
