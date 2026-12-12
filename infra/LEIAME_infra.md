@@ -11,6 +11,7 @@ infra/
 ├── docker-compose.etl.yml           contêiner `etl` (Python 3.13) que roda os pipelines de coleta (Dockerfile em pipelines/docker/)
 ├── docker-compose.consulta_ia.yml   servidor MCP de consulta por IA (Dockerfile em servicos/consulta_ia/docker/)
 ├── .env.example                     modelo (copiar para .env; o .env nunca é versionado)
+├── dw.local.ps1.exemplo             modelo da configuração local (pastas do Drive); copiar para dw.local.ps1, que não é versionado
 └── scripts/
     ├── dw.ps1                           comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status, sync-drive
     ├── registrar_tarefa_atualizacao.ps1 registra a atualização periódica no Agendador de Tarefas do Windows (domingos alternados, 00:10)
@@ -30,6 +31,12 @@ docker compose -f docker-compose.stack.yml logs -f    # esperar "Server startup"
 Os pipelines rodam no contêiner `etl` (`docker-compose.etl.yml`), de preferência pelo atalho `scripts/dw.ps1 etl <script> [opções]`; o guia está em
 [`pipelines/LEIAME_pipelines.md`](../pipelines/LEIAME_pipelines.md). Painel do GeoServer (usuário e senha do `.env`):
 `http://localhost:8080/geoserver` (as portas ficam presas em `127.0.0.1` por padrão).
+
+## Configuração local (Drive)
+
+`dw.ps1 sync-drive` (espelho do repositório) e `db/manutencao/backup_banco.ps1 -CopiarDrive` (cópia externa dos backups) precisam saber onde fica o Drive neste computador. Nada disso
+vai para o git: copie `dw.local.ps1.exemplo` para `dw.local.ps1` e ajuste as duas pastas (`$DW_DriveEspelho`, `$DW_DriveBackup`), ou defina as variáveis de ambiente `DW_DRIVE_ESPELHO` e
+`DW_DRIVE_BACKUP`. Sem isso, os dois comandos param com uma mensagem dizendo o que falta.
 
 ## Decisões
 

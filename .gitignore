@@ -46,3 +46,6 @@ servicos/consulta_ia/sql/permissoes_consulta_ia.sql
 
 # Política de acesso e configuração de rede da instalação (contêm e-mails e endereços privados)
 infra/tailscale/
+
+# configuracao local de cada computador (caminhos do Drive); o modelo e infra/dw.local.ps1.exemplo
+*.local.ps1

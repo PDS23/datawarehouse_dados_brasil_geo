@@ -1,0 +1,8 @@
+﻿# Configuração local deste computador (caminhos do Google Drive). Copie para infra\dw.local.ps1 e ajuste: o arquivo real fica fora do git (*.local.ps1 no .gitignore).
+# Lido por infra\scripts\dw.ps1 (sync-drive) e por db\manutencao\backup_banco.ps1 (-CopiarDrive). Sem este arquivo, as variáveis de ambiente DW_DRIVE_ESPELHO e DW_DRIVE_BACKUP valem do mesmo jeito.
+
+# Pasta do Drive que espelha o repositório (só código e documentação), usada por: .\infra\scripts\dw.ps1 sync-drive
+$DW_DriveEspelho = "G:\Meu Drive\caminho\para\data_warehouse"
+
+# Pasta RESTRITA do Drive que recebe a cópia externa dos backups (o Drive para desktop precisa estar aberto)
+$DW_DriveBackup = "G:\Meu Drive\DW_Backups\pasta_restrita"

@@ -25,7 +25,7 @@
 # retencao nao roda: o ultimo backup bom nunca e apagado por causa de uma falha.
 #
 # Copia externa (-CopiarDrive): copia dump\ + MANIFESTO.txt para a pasta RESTRITA do Drive
-# (G:\Meu Drive\DW_Backups\1_privado_somente_dono) e mantem os 4 agendados mais recentes la
+# (a pasta de $DW_DriveBackup em infra\dw.local.ps1, ou DW_DRIVE_BACKUP) e mantem os 4 agendados mais recentes la
 # (-DriveManter). Codigo de saida 2 = backup local OK, copia externa falhou. -SoDrive refaz so a copia.
 # O destino principal (-Destino) continua proibido de ser pasta de nuvem.
 #
@@ -49,7 +49,7 @@ param(
     # -SoDrive: nao faz backup novo, so copia o backup mais recente de -Destino (util para recuperar uma copia que falhou).
     [switch]$CopiarDrive,
     [switch]$SoDrive,
-    [string]$DriveDestino = "G:\Meu Drive\DW_Backups\1_privado_somente_dono",
+    [string]$DriveDestino = "",   # vazio: DW_DRIVE_BACKUP ou infra\dw.local.ps1 ($DW_DriveBackup; modelo: infra\dw.local.ps1.exemplo)
     [int]$DriveManter = 4,
     # exec (padrao): pg_dump DENTRO do dw-postgis pelo socket local (sem senha, sem
     # rede) e docker cp para o destino. rede: conteiner descartavel na rede da
@@ -63,6 +63,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $raizRepo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $envFile = Join-Path $raizRepo 'infra\.env'
+# Pasta do Drive da copia externa (so com -CopiarDrive ou -SoDrive): -DriveDestino, ou DW_DRIVE_BACKUP, ou $DW_DriveBackup em infra\dw.local.ps1.
+$localCfg = Join-Path $raizRepo 'infra\dw.local.ps1'
+if (Test-Path $localCfg) { . $localCfg }
+if (-not $DriveDestino) { $DriveDestino = if ($env:DW_DRIVE_BACKUP) { $env:DW_DRIVE_BACKUP } else { $DW_DriveBackup } }
+if (($CopiarDrive -or $SoDrive) -and -not $DriveDestino) {
+    Write-Host "ERRO: sem pasta de destino no Drive: use -DriveDestino, a variavel DW_DRIVE_BACKUP ou infra\dw.local.ps1 (modelo: infra\dw.local.ps1.exemplo)" -ForegroundColor Red; exit 1
+}
 
 function Falhar($msg) {
     Write-Host "ERRO: $msg" -ForegroundColor Red

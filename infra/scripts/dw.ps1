@@ -29,7 +29,10 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $OutputEncoding = $utf8
 
 $Raiz = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$Drive = "G:\Meu Drive\documentos_notebook_pedro\data_warehouse"
+# Pasta do Drive que espelha o repositorio: DW_DRIVE_ESPELHO ou infra\dw.local.ps1 (modelo: infra\dw.local.ps1.exemplo).
+$Local = Join-Path $Raiz "infra\dw.local.ps1"
+if (Test-Path $Local) { . $Local }
+$Drive = if ($env:DW_DRIVE_ESPELHO) { $env:DW_DRIVE_ESPELHO } else { $DW_DriveEspelho }
 
 function Rodar-Psql([string]$texto, [string[]]$extra, [switch]$SoLeitura) {
     # O SQL vai por ARQUIVO (docker cp + psql -f), nao por pipe: o pipe do PowerShell 5.1 troca letras acentuadas por '?'.
@@ -84,6 +87,7 @@ switch ($Comando) {
                          "*.parquet", "*.dump", "*.backup", "*.log")
         $opcoes = @("/E", "/XD") + $semPastas + @("/XF") + $semArquivos + @("/R:1", "/W:1", "/NFL", "/NDL", "/NP", "/NJH")
         if ($Simular) { $opcoes += "/L" }
+        if (-not $Drive) { Write-Error "sync-drive: defina a pasta do Drive em infra\dw.local.ps1 (modelo: dw.local.ps1.exemplo) ou na variavel DW_DRIVE_ESPELHO"; exit 2 }
         if (-not (Test-Path $Drive)) { Write-Error "Drive nao encontrado: $Drive"; exit 2 }
         & robocopy $Raiz $Drive @opcoes 2>&1 | ForEach-Object { "$_" }
         if ($LASTEXITCODE -ge 8) { exit $LASTEXITCODE }   # robocopy: 0 a 7 = sucesso (com ou sem copias)
