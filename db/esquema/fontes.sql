@@ -80,8 +80,11 @@ WITH base AS (
      ORDER BY b.id, t.iniciada_em DESC
 ), ponto AS (
     SELECT b.id,
+           -- pelo catálogo do PostgreSQL, sem to_regclass: ele exigiria USAGE em cada schema de quem consulta a view (o grupo administradores não tem)
            EXISTS (SELECT 1 FROM unnest(b.tabelas) tb
-                    WHERE COALESCE((SELECT p.reltuples FROM pg_class p WHERE p.oid = to_regclass(tb)), 0) > 0) AS tem_dado
+                     JOIN pg_namespace n ON n.nspname = split_part(tb, '.', 1)
+                     JOIN pg_class p ON p.relnamespace = n.oid AND p.relname = split_part(tb, '.', 2)
+                    WHERE p.reltuples > 0) AS tem_dado
       FROM base b
 ), junto AS (
     SELECT b.*, k.ultima_carga_em, m.ultimo_dado_novo_em, l.linhas_vigentes,

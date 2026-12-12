@@ -1,0 +1,46 @@
+# Painel de administração do banco (servicos/painel): a interface web para quem administra o banco sem programar.
+# Fase 2: só leitura (estado das fontes, backups e espaço). A pessoa entra com o login do banco dela e só passa se for membro de `administradores`
+# (db/esquema/administracao.sql; criar o login: db/manutencao/novo_administrador.sql). O painel não tem senha própria.
+#
+# Escuta SÓ em 127.0.0.1 desta máquina. Abrir para outras máquinas (Tailscale, proxy) é decisão de quem instala e não vem pronto.
+#
+# Subir ou atualizar (a partir de qualquer pasta; o script define a pasta de backups):
+#   .\infra\scripts\painel.ps1 up        # constrói a imagem na primeira vez
+#   .\infra\scripts\painel.ps1 logs
+#   .\infra\scripts\painel.ps1 down
+# Depois: http://127.0.0.1:8088
+#
+# Código novo (o repositório é montado, não copiado): basta reiniciar (painel.ps1 restart).
+services:
+  painel:
+    build:
+      context: ../servicos/painel/docker
+    image: dw-painel:local
+    container_name: dw-painel
+    profiles: ["painel"]
+    restart: unless-stopped
+    depends_on:
+      postgis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PAINEL_PORT:-8088}:8088"
+    environment:
+      PGHOST: postgis
+      PGPORT: "5432"
+      PGDATABASE: data_warehouse
+      TZ: America/Sao_Paulo
+    volumes:
+      - ..:/app:ro                                              # código e documentação: o painel não altera nada no repositório
+      - ${DW_BACKUP_DIR:-../_backups}:/backups:ro               # pasta dos backups, só para listar
+    working_dir: /app
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/saude', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

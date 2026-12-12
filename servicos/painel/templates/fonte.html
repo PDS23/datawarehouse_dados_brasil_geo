@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}{{ registro.nome }} · Painel do banco{% endblock %}
+{% block conteudo %}
+{% set sit = SITUACOES[estado.situacao] %}
+<p class="suave"><a href="/">← Fontes</a></p>
+<h1>{{ registro.nome }} <span class="selo {{ sit[1] }}">{{ sit[0] }}</span></h1>
+<p class="sub">{{ registro.orgao }} · {{ registro.grupo }}</p>
+
+{% if registro.aviso %}<div class="aviso">{{ registro.aviso }}</div>{% endif %}
+{% if estado.ultima_tentativa_status == 'falhou' %}
+<div class="erro-msg"><b>A última tentativa falhou</b> ({{ estado.ultima_tentativa_em | data }}):<br><span class="suave">{{ estado.ultima_tentativa_motivo }}</span></div>
+{% endif %}
+
+<div class="cartao">
+  <p class="topo0">{{ registro.descricao }}</p>
+  <dl class="ficha">
+    <dt>Origem</dt><dd>{% if registro.url and registro.url.startswith('http') %}<a href="{{ registro.url }}" rel="noopener noreferrer" target="_blank">{{ registro.url }}</a>{% else %}—{% endif %}</dd>
+    <dt>Tipo de dado</dt><dd>{{ registro.tipo_dado }}</dd>
+    <dt>Tabelas</dt><dd>{% for t in estado.tabelas %}<code>{{ t }}</code> {% else %}<span class="suave">nenhuma (o raster fica em disco)</span>{% endfor %}</dd>
+    <dt>Modo de carga</dt><dd>{{ {'completa': 'completa: roda sem escolhas', 'parametrizada': 'parametrizada: precisa de parâmetros', 'bloqueada': 'bloqueada: a fonte não permite a coleta hoje'}[registro.modo_de_carga] }}
+      {% if registro.parametros %}<div class="suave">Parâmetros: {{ registro.parametros | join('; ') }}</div>{% endif %}</dd>
+    <dt>Comando</dt><dd><code>{{ registro.comando | join(' ') }}</code></dd>
+  </dl>
+</div>
+
+<h2>Configuração desta instalação</h2>
+<div class="cartao">
+  <dl class="ficha">
+    <dt>Ativa</dt><dd>{{ 'sim' if estado.ativa else 'não' }}</dd>
+    <dt>Na atualização agendada</dt><dd>{% if estado.na_agenda %}sim, a cada {{ estado.frequencia_dias }} dias{% else %}não{% endif %}</dd>
+    <dt>Linhas vigentes</dt><dd>{{ estado.linhas_vigentes | numero }}</dd>
+    <dt>Última carga concluída</dt><dd>{{ estado.ultima_carga_em | data }} <span class="suave">({{ estado.dias_desde_ultima_carga | dias }})</span></dd>
+    <dt>Último dado novo</dt><dd>{{ estado.ultimo_dado_novo_em | data }}</dd>
+  </dl>
+  <p class="suave base0">Nesta fase o painel só mostra. Mudar a configuração e disparar a atualização chegam nas próximas fases.</p>
+</div>
+
+<h2>Últimas tentativas de atualização</h2>
+{% if tentativas %}
+<table>
+  <thead><tr><th>Início</th><th>Tabela</th><th>Origem</th><th>Resultado</th><th>Detalhe</th></tr></thead>
+  <tbody>
+  {% for t in tentativas %}
+  <tr><td>{{ t.iniciada_em | data }}</td><td><code>{{ t.dataset }}</code></td><td>{{ t.origem }}</td>
+      <td><span class="selo {{ {'ok': 'ok', 'sem_mudanca': 'neutro', 'falhou': 'erro'}[t.status] }}">{{ {'ok': 'dado novo', 'sem_mudanca': 'sem mudança', 'falhou': 'falhou'}[t.status] }}</span></td>
+      <td class="suave">{{ (t.motivo or '')[:220] }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="suave">Ainda não há tentativas registradas para esta fonte.</p>{% endif %}
+
+<h2>Últimas versões</h2>
+{% if versoes %}
+<table>
+  <thead><tr><th>Criada em</th><th>Tabela</th><th class="num">Versão</th><th>Edição</th><th class="num">Novos</th><th class="num">Versões novas</th><th class="num">Fechados</th><th class="num">Vigentes</th></tr></thead>
+  <tbody>
+  {% for v in versoes %}
+  <tr><td>{{ v.criada_em | data }}</td><td><code>{{ v.dataset }}</code></td><td class="num">{{ v.versao }}</td><td>{{ v.edicao or '—' }}</td>
+      <td class="num">{{ v.novos | numero }}</td><td class="num">{{ v.versoes_novas | numero }}</td><td class="num">{{ v.fechados | numero }}</td><td class="num">{{ v.linhas_vigentes | numero }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="suave">Nenhuma versão registrada ainda.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Fontes · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Fontes de dados</h1>
+<p class="sub">Estado de cada fonte, calculado do que o banco já registrou (cargas e tentativas). Não consulta as fontes na origem.</p>
+
+<div class="resumo">
+  <a href="/" class="{{ '' if filtro else 'ativo' }}"><b>{{ total }}</b><span>Todas</span></a>
+  {% for chave, nome, tom, n in resumo %}
+  <a href="/?situacao={{ chave }}" class="{{ 'ativo' if filtro == chave else '' }}"><b>{{ n }}</b><span class="selo {{ tom }}">{{ nome }}</span></a>
+  {% endfor %}
+</div>
+
+{% for grupo, fontes in grupos.items() %}
+<h2>{{ grupo }}</h2>
+<table>
+  <thead><tr><th>Fonte</th><th>Situação</th><th>Agenda</th><th class="num">Linhas vigentes</th><th>Última carga</th><th>Última tentativa</th></tr></thead>
+  <tbody>
+  {% for f in fontes %}
+  {% set sit = SITUACOES[f.situacao] %}
+  <tr>
+    <td><a href="/fontes/{{ f.fonte }}">{{ f.nome }}</a><div class="suave">{{ f.orgao }}</div></td>
+    <td><span class="selo {{ sit[1] }}">{{ sit[0] }}</span></td>
+    <td>{% if f.na_agenda %}a cada {{ f.frequencia_dias }} dias{% elif f.ativa %}<span class="suave">só sob pedido</span>{% else %}<span class="suave">—</span>{% endif %}</td>
+    <td class="num">{{ f.linhas_vigentes | numero }}</td>
+    <td>{{ f.ultima_carga_em | data }}<div class="suave">{{ f.dias_desde_ultima_carga | dias }}</div></td>
+    <td>{% if f.ultima_tentativa_em %}{{ f.ultima_tentativa_em | data }}<div class="suave">{{ {'ok': 'trouxe dado novo', 'sem_mudanca': 'sem mudança na fonte', 'falhou': 'falhou'}.get(f.ultima_tentativa_status, f.ultima_tentativa_status) }}</div>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Nenhuma fonte nessa situação.</p>
+{% endfor %}
+{% endblock %}

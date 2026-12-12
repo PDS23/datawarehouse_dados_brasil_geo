@@ -424,7 +424,7 @@ novo.
 ## Serviços (`servicos/`)
 
 O que **usa** o banco, em vez de alimentá-lo, fica em `servicos/<serviço>/`, com a mesma estrutura das fontes (LEIAME, `config.yaml`,
-`sql/`, `scripts/`). Primeiro serviço: `servicos/consulta_ia/`, o servidor MCP de consulta por IA.
+`sql/`, `scripts/`). Serviços: `servicos/consulta_ia/` (servidor MCP de consulta por IA) e `servicos/painel/` (painel web de administração do banco, para quem não programa; entra com o login do banco, grupo `administradores`).
 
 Regras que valem para qualquer serviço:
 - **Papel próprio no banco, com o mínimo necessário.** O `consulta_ia` só faz `SELECT`, coluna a coluna, sem as colunas de `colunas_pessoais`.

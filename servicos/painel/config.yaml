@@ -1,0 +1,7 @@
+# Painel de administração do banco (fase 2: só leitura). Configuração versionada.
+porta: 8088                          # porta DENTRO do contêiner; o compose a publica só em 127.0.0.1
+sessao_minutos: 60                   # a sessão expira depois de tanto tempo sem uso
+login:
+  max_falhas: 5                      # falhas de login seguidas (por origem) antes de travar
+  janela_segundos: 300               # e por quanto tempo ficam travadas
+pasta_backups: /backups              # onde o compose monta a pasta de backups (somente leitura)

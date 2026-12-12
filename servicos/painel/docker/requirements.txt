@@ -1,0 +1,7 @@
+# Painel de administração do banco (servicos/painel). Versões com teto: o painel é pequeno e não deve quebrar com uma versão nova.
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+jinja2>=3.1,<4
+python-multipart>=0.0.12
+psycopg[binary]>=3.2,<4
+PyYAML>=6.0,<7

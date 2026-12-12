@@ -1,0 +1,31 @@
+# Sobe, para e acompanha o painel de administracao do banco (servicos/painel).
+#
+#   .\infra\scripts\painel.ps1 up        # constroi a imagem (1a vez) e sobe em http://127.0.0.1:8088
+#   .\infra\scripts\painel.ps1 restart   # depois de mudar o codigo do painel (o repositorio e montado, nao copiado)
+#   .\infra\scripts\painel.ps1 logs
+#   .\infra\scripts\painel.ps1 down
+#
+# A pasta dos backups (so para listar) vem de $DW_BackupLocal em infra\dw.local.ps1 (modelo: dw.local.ps1.exemplo), ou da variavel de ambiente
+# DW_BACKUP_DIR; sem nenhuma das duas, usa a mesma pasta padrao de db\manutencao\backup_banco.ps1.
+param(
+    [Parameter(Position = 0, Mandatory = $true)][ValidateSet("up", "down", "restart", "logs", "status")][string]$Comando
+)
+$ErrorActionPreference = "Stop"
+$infra = Split-Path -Parent $PSScriptRoot
+$local = Join-Path $infra "dw.local.ps1"
+if (Test-Path $local) { . $local }
+if (-not $env:DW_BACKUP_DIR) { $env:DW_BACKUP_DIR = if ($DW_BackupLocal) { $DW_BackupLocal } else { "D:\backups\data_warehouse" } }
+
+Push-Location $infra
+try {
+    $base = @("compose", "-f", "docker-compose.stack.yml", "-f", "docker-compose.painel.yml", "--profile", "painel")
+    switch ($Comando) {
+        "up"      { & docker @base up -d --build painel; if ($LASTEXITCODE -eq 0) { Write-Host "Painel em http://127.0.0.1:8088 (entre com o login de administrador do banco)." -ForegroundColor Green } }
+        "down"    { & docker @base stop painel; & docker @base rm -f painel }
+        "restart" { & docker restart dw-painel }
+        "logs"    { & docker logs --tail 80 dw-painel }
+        "status"  { & docker ps --filter "name=dw-painel" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" }
+    }
+    exit $LASTEXITCODE
+}
+finally { Pop-Location }

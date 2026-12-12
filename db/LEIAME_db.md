@@ -79,6 +79,17 @@ Consulta rápida do estado:
 SELECT fonte, situacao, linhas_vigentes, ultima_carga_em, dias_desde_ultima_verificacao FROM catalogo.v_estado_fontes ORDER BY grupo, fonte;
 ```
 
+## Administradores do banco e o painel
+
+O grupo `administradores` (`db/esquema/administracao.sql`, criado na instalação) é quem entra no painel de administração (`servicos/painel`). O painel não tem senha própria: a pessoa entra com o login do banco dela. Crie o login e defina a senha de forma interativa:
+
+```powershell
+Get-Content db\manutencao\novo_administrador.sql | docker exec -i dw-postgis psql -U postgres -d data_warehouse -v ON_ERROR_STOP=1 -v nome=admin_dw
+docker exec -it dw-postgis psql -U postgres -c "\password admin_dw"
+```
+
+Onde o `pg_hba.conf` é restritivo, libere o grupo na rede: `host data_warehouse +administradores samenet scram-sha-256` (e `SELECT pg_reload_conf();`). Depois, `.\infra\scripts\painel.ps1 up`.
+
 ## Equipe, espaços de trabalho e resultados registrados
 
 Colegas com login próprio são membros do grupo `equipe`. Cada um tem o seu schema `espaco_<login>`: só a pessoa cria, altera e apaga ali, e os outros membros da equipe leem. As fontes

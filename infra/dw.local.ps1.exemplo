@@ -6,3 +6,6 @@ $DW_DriveEspelho = "G:\Meu Drive\caminho\para\data_warehouse"
 
 # Pasta RESTRITA do Drive que recebe a cópia externa dos backups (o Drive para desktop precisa estar aberto)
 $DW_DriveBackup = "G:\Meu Drive\DW_Backups\pasta_restrita"
+
+# Pasta dos backups locais (so para o painel listar; a mesma onde db\manutencao\backup_banco.ps1 grava). Padrao: D:\backups\data_warehouse
+$DW_BackupLocal = "D:\backups\data_warehouse"

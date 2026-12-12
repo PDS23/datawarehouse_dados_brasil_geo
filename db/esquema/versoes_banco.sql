@@ -177,7 +177,8 @@ FROM (VALUES
     (timestamptz '2026-11-23 10:30:28-03', timestamptz '2026-11-23 10:34:14-03',
      'requests.exceptions.HTTPError: 400 do TerraBrasilis ao ordenar deter-amz:deter_amz por publish_month (extremos), ~4 min de espera; antes de abrir a carga (log atualizacao_20261123-094727)')
 ) AS v(ini, fim, motivo)
-WHERE NOT EXISTS (SELECT 1 FROM catalogo.tentativas_fonte t WHERE t.dataset = 'vetorial.deter_alertas' AND t.iniciada_em BETWEEN v.ini - interval '1 minute' AND v.fim);
+WHERE EXISTS (SELECT 1 FROM catalogo.cargas c WHERE c.dataset = 'vetorial.deter_alertas')      -- só onde o DETER já foi carregado: numa instalação nova esta história não existe
+  AND NOT EXISTS (SELECT 1 FROM catalogo.tentativas_fonte t WHERE t.dataset = 'vetorial.deter_alertas' AND t.iniciada_em BETWEEN v.ini - interval '1 minute' AND v.fim);
 
 -- linhas vigentes da versao mais recente de cada fonte (as antigas ficam NULL: nao ha como saber hoje)
 DO $$

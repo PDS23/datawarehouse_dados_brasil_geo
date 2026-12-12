@@ -1,0 +1,45 @@
+:root { --fundo:#f6f7f9; --cartao:#fff; --texto:#1c2430; --suave:#5b6675; --linha:#dde1e7; --acento:#1d5fa8;
+        --ok:#1a7f4b; --ok-f:#e3f4ea; --atencao:#8a5a00; --atencao-f:#fdf0d5; --erro:#b3261e; --erro-f:#fbe4e2; --neutro:#4a5563; --neutro-f:#e9ecf1; }
+@media (prefers-color-scheme: dark) {
+  :root { --fundo:#14181e; --cartao:#1c222b; --texto:#e6e9ee; --suave:#9aa5b4; --linha:#2d3643; --acento:#6aa9ee;
+          --ok:#59c58d; --ok-f:#17352a; --atencao:#f0bd5a; --atencao-f:#3a2d0e; --erro:#f0817a; --erro-f:#3b1a18; --neutro:#b4beca; --neutro-f:#262e39; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fundo); color:var(--texto); }
+a { color:var(--acento); }
+header.topo { background:var(--cartao); border-bottom:1px solid var(--linha); display:flex; gap:24px; align-items:center; padding:10px 24px; flex-wrap:wrap; }
+header.topo .marca { font-weight:700; }
+header.topo nav { display:flex; gap:4px; flex:1; }
+header.topo nav a { padding:6px 12px; border-radius:6px; text-decoration:none; color:var(--texto); }
+header.topo nav a.ativo { background:var(--neutro-f); font-weight:600; }
+header.topo form { margin:0; display:flex; gap:10px; align-items:center; color:var(--suave); }
+main { max-width:1180px; margin:0 auto; padding:24px; }
+h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:28px 0 8px; }
+p.sub { color:var(--suave); margin:0 0 16px; }
+.cartao { background:var(--cartao); border:1px solid var(--linha); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+.resumo { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 4px; }
+.resumo a { text-decoration:none; color:inherit; border:1px solid var(--linha); background:var(--cartao); border-radius:10px; padding:8px 14px; min-width:110px; }
+.resumo a.ativo { outline:2px solid var(--acento); }
+.resumo b { display:block; font-size:22px; line-height:1.1; }
+.resumo span { color:var(--suave); font-size:13px; }
+table { width:100%; border-collapse:collapse; background:var(--cartao); border:1px solid var(--linha); border-radius:10px; overflow:hidden; }
+th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--linha); vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); background:var(--neutro-f); }
+tr:last-child td { border-bottom:0; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.selo { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.selo.ok { background:var(--ok-f); color:var(--ok); } .selo.atencao { background:var(--atencao-f); color:var(--atencao); }
+.selo.erro { background:var(--erro-f); color:var(--erro); } .selo.neutro { background:var(--neutro-f); color:var(--neutro); }
+.suave { color:var(--suave); font-size:13px; }
+.aviso { border-left:4px solid var(--atencao); background:var(--atencao-f); padding:8px 12px; border-radius:6px; margin:8px 0; }
+.erro-msg { border-left:4px solid var(--erro); background:var(--erro-f); padding:8px 12px; border-radius:6px; margin:0 0 14px; }
+code, pre { font:13px ui-monospace, Consolas, monospace; background:var(--neutro-f); padding:1px 5px; border-radius:4px; }
+pre { padding:10px 12px; overflow:auto; }
+dl.ficha { display:grid; grid-template-columns:200px 1fr; gap:6px 16px; margin:0; } dl.ficha dt { color:var(--suave); } dl.ficha dd { margin:0; }
+progress { display:block; width:100%; height:12px; margin-top:8px; accent-color:var(--acento); }
+.topo0 { margin-top:0; } .base0 { margin-bottom:0; }
+.entrar { max-width:380px; margin:12vh auto; }
+label { display:block; margin:12px 0 4px; font-weight:600; }
+input[type=text], input[type=password] { width:100%; padding:9px 10px; border:1px solid var(--linha); border-radius:6px; background:var(--fundo); color:var(--texto); font:inherit; }
+button { padding:9px 16px; border:0; border-radius:6px; background:var(--acento); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+button.link { background:none; color:var(--acento); padding:4px 8px; font-weight:400; text-decoration:underline; }

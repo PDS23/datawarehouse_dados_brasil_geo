@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Espaço · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Espaço</h1>
+<p class="sub">Tamanho do banco e das maiores tabelas, e o espaço livre no disco dos backups.</p>
+
+<div class="cartao">
+  <dl class="ficha">
+    <dt>Tamanho do banco</dt><dd><b>{{ banco.total | tamanho }}</b></dd>
+    {% if disco %}<dt>Disco dos backups</dt><dd>{{ disco.livre | tamanho }} livres de {{ disco.total | tamanho }} ({{ disco.pct }}% usado)</dd>{% endif %}
+  </dl>
+</div>
+
+<h2>Por schema</h2>
+<table>
+  <thead><tr><th>Schema</th><th class="num">Tabelas</th><th class="num">Tamanho</th></tr></thead>
+  <tbody>{% for s in banco.por_schema %}<tr><td><code>{{ s.schema }}</code></td><td class="num">{{ s.tabelas }}</td><td class="num">{{ s.bytes | tamanho }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Maiores tabelas</h2>
+<table>
+  <thead><tr><th>Tabela</th><th class="num">Linhas (estimativa)</th><th class="num">Tamanho</th></tr></thead>
+  <tbody>{% for t in banco.maiores %}<tr><td><code>{{ t.schema }}.{{ t.tabela }}</code></td><td class="num">{{ t.linhas | numero }}</td><td class="num">{{ t.bytes | tamanho }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="suave">O espaço do volume do Docker e da pasta de trabalho não é visível ao painel; aqui aparece só o disco dos backups.</p>
+{% endblock %}

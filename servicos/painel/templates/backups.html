@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Backups · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Backups</h1>
+<p class="sub">Os backups ficam numa pasta própria, fora do banco e fora de pasta sincronizada. O painel só lista; não lê o conteúdo dos arquivos.</p>
+
+{% if lista is none %}
+<div class="aviso">A pasta de backups não está acessível ao painel. Defina <code>DW_BACKUP_DIR</code> ao subir o painel (infra/scripts/painel.ps1) apontando para a pasta onde o <code>backup_banco.ps1</code> grava.</div>
+{% else %}
+{% if disco %}
+<div class="cartao">
+  <b>Disco dos backups:</b> {{ disco.usado | tamanho }} usados de {{ disco.total | tamanho }} ({{ disco.pct }}%) · {{ disco.livre | tamanho }} livres
+  <progress value="{{ disco.usado }}" max="{{ disco.total }}"></progress>
+</div>
+{% endif %}
+{% if lista %}
+<table>
+  <thead><tr><th>Data</th><th>Tipo</th><th>Situação</th><th class="num">Tamanho</th><th class="num">Duração</th></tr></thead>
+  <tbody>
+  {% for b in lista %}
+  <tr>
+    <td>{{ b.quando.strftime('%d/%m/%Y %H:%M') }}<div class="suave"><code>{{ b.nome }}</code></div></td>
+    <td>{% if b.etiqueta %}manual: {{ b.etiqueta }}{% else %}agendado{% endif %}</td>
+    <td>{% if b.completo %}<span class="selo ok">Completo</span>{% elif b.parcial %}<span class="selo atencao">Parcial</span>{% else %}<span class="selo erro">Sem manifesto</span>{% endif %}</td>
+    <td class="num">{% if b.tamanho_gb %}{{ b.tamanho_gb }} GB{% else %}—{% endif %}</td>
+    <td class="num">{% if b.duracao_min %}{{ b.duracao_min }} min{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nenhum backup na pasta.</p>{% endif %}
+{% endif %}
+<p class="suave">Um backup só vale depois de um teste de restauração. Fazer backup e restaurar chegam nas próximas fases do painel.</p>
+{% endblock %}
