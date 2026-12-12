@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: incra_assentamentos
+nome: "INCRA — assentamentos rurais"
+orgao: "INCRA"
+grupo: "Território e áreas protegidas"
+tipo_dado: vetorial
+url: "https://acervofundiario.incra.gov.br/"
+descricao: "Polígonos de projetos de assentamento, do WFS do Acervo Fundiário do INCRA."
+tabelas: [vetorial.incra_assentamentos]
+comando: ["fontes/incra/assentamentos/scripts/assentamentos.py"]
+modo_de_carga: bloqueada   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+aviso: "Bloqueada: o servidor do Acervo Fundiário deixou de responder. Os dados já carregados continuam no banco."

@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: icmbio_areas_embargadas
+nome: "ICMBio — áreas embargadas"
+orgao: "ICMBio"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://www.gov.br/icmbio/pt-br/assuntos/fiscalizacao-1/areas-embargadas"
+descricao: "Polígonos de áreas embargadas pelo ICMBio, da camada pública do ArcGIS Online do instituto."
+tabelas: [vetorial.icmbio_areas_embargadas]
+comando: ["fontes/icmbio/areas_embargadas/scripts/areas_embargadas.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

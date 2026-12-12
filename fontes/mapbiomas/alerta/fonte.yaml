@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: mapbiomas_alerta
+nome: "MapBiomas Alerta (alertas de desmatamento validados)"
+orgao: "MapBiomas"
+grupo: "Desmatamento e alertas"
+tipo_dado: vetorial
+url: "https://alerta.mapbiomas.org"
+descricao: "Alertas de desmatamento validados com imagens de alta resolução, da camada pública do servidor de mapas do MapBiomas Alerta."
+tabelas: [vetorial.mapbiomas_alerta]
+comando: ["fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

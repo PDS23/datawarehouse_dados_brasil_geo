@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: ibama_autos_infracao
+nome: "IBAMA — autos de infração"
+orgao: "IBAMA"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://dadosabertos.ibama.gov.br/dataset/fiscalizacao-auto-de-infracao"
+descricao: "Autos de infração do IBAMA, do zip dos dados abertos (um CSV por ano do auto, regerado todo dia)."
+tabelas: [vetorial.ibama_autos_infracao]
+comando: ["fontes/ibama/autos_infracao/scripts/autos_infracao.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+aviso: "O zip tem cerca de 125 MB e é baixado inteiro a cada leitura."

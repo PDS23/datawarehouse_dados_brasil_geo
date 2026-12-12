@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: prodes_desmatamento
+nome: "PRODES (desmatamento anual por bioma)"
+orgao: "INPE (TerraBrasilis)"
+grupo: "Desmatamento e alertas"
+tipo_dado: vetorial
+url: "https://terrabrasilis.dpi.inpe.br"
+descricao: "Polígonos de desmatamento por corte raso mapeados anualmente pelo INPE em cada bioma. A atualização lê a edição de cada bioma no catálogo do TerraBrasilis e só baixa e grava os biomas cuja edição mudou."
+tabelas: [vetorial.prodes_desmatamento]
+comando: ["fontes/prodes/desmatamento/scripts/prodes_desmatamento.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+aviso: "Os polígonos vigentes novos ganham pares com os municípios na ponte PRODES × município (analises/ponte_prodes_municipio)."

@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: mte_cadastro_empregadores
+nome: "MTE — Cadastro de Empregadores (lista suja do trabalho escravo)"
+orgao: "MTE"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: tabular
+url: "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao-do-trabalho/areas-de-atuacao/combate-ao-trabalho-escravo-e-analogo-ao-de-escravo"
+descricao: "Cadastro de empregadores flagrados com trabalho análogo ao de escravo, do CSV oficial do portal gov.br (sem geometria)."
+tabelas: [tabular.mte_cadastro_empregadores]
+comando: ["fontes/mte/cadastro_empregadores/scripts/cadastro_empregadores.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

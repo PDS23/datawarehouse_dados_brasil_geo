@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: ibge_municipios
+nome: "IBGE — municípios e estados (localidades)"
+orgao: "IBGE"
+grupo: "Estatísticas e cadastros de referência"
+tipo_dado: tabular
+url: "https://apisidra.ibge.gov.br"
+descricao: "Lista oficial de unidades da federação e municípios (tabela 6579 do SIDRA). É por ela que se descobre município novo. A geometria da malha é uma opção à parte (--geometria)."
+tabelas: [dim.estados, dim.municipios]
+pipelines: [ibge_localidades]
+comando: ["fontes/ibge/municipios/scripts/localidades.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

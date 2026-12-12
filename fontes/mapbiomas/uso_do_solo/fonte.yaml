@@ -1,0 +1,14 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: mapbiomas_uso_do_solo
+nome: "MapBiomas — cobertura e uso da terra (raster, 30 m)"
+orgao: "MapBiomas"
+grupo: "Meio físico e referência espacial"
+tipo_dado: raster
+url: "https://brasil.mapbiomas.org"
+descricao: "Cobertura e uso da terra do Brasil, um ano por vez, exportada do Google Earth Engine e guardada como GeoTIFF em processado/ (fora do banco)."
+tabelas: []
+comando: ["fontes/mapbiomas/uso_do_solo/scripts/exportar_cobertura.py"]
+modo_de_carga: parametrizada   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+parametros: ["--ano (obrigatório)"]
+aviso: "Exige conta no Google Earth Engine, uma pasta do Google Drive sincronizada e o GDAL instalado. Dois passos: exportar_cobertura.py e montar_cobertura.py."

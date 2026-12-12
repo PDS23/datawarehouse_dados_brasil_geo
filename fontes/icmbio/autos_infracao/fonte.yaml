@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: icmbio_autos_infracao
+nome: "ICMBio — autos de infração"
+orgao: "ICMBio"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://www.gov.br/icmbio/pt-br/assuntos/fiscalizacao-1/areas-embargadas"
+descricao: "Autos de infração do ICMBio (um ponto por auto), da camada pública do ArcGIS Online. Lê o total e a data de edição da camada e só baixa se mudou."
+tabelas: [vetorial.icmbio_autos_infracao]
+comando: ["fontes/icmbio/autos_infracao/scripts/autos_infracao.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

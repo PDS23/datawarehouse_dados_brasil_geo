@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: sema_mt_areas_embargadas
+nome: "SEMA-MT — áreas embargadas e desembargadas"
+orgao: "SEMA-MT"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://geonetwork.sema.mt.gov.br/geonetwork/srv/por/catalog.search"
+descricao: "Áreas embargadas e desembargadas pela Secretaria de Meio Ambiente de Mato Grosso, do catálogo GeoNetwork e do WFS do Geoportal (duas tabelas)."
+tabelas: [vetorial.sema_mt_areas_embargadas, vetorial.sema_mt_areas_desembargadas]
+comando: ["fontes/sema_mt/areas_embargadas/scripts/areas_embargadas.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

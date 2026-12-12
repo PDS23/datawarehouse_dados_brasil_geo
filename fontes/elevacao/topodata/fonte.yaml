@@ -1,0 +1,14 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: elevacao_topodata
+nome: "TOPODATA — elevação (raster)"
+orgao: "INPE"
+grupo: "Meio físico e referência espacial"
+tipo_dado: raster
+url: "https://data.inpe.br/bdc/stac/v1/collections/topodata-1"
+descricao: "Folhas de elevação do TOPODATA, baixadas pela API STAC do Brazil Data Cube e guardadas como raster em disco (fora do banco)."
+tabelas: []
+comando: ["fontes/elevacao/topodata/scripts/baixar_topodata_stac.py"]
+modo_de_carga: parametrizada   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+parametros: ["região ou folhas (ver LEIAME_topodata.md)"]
+aviso: "As folhas dependem da região pedida."

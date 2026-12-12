@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: ibge_sidra
+nome: "IBGE — SIDRA (camada genérica)"
+orgao: "IBGE"
+grupo: "Estatísticas e cadastros de referência"
+tipo_dado: tabular
+url: "https://sidra.ibge.gov.br"
+descricao: "Qualquer tabela do SIDRA declarada em config.yaml, numa tabela única de valores. Só carrega o recorte pedido: tabela, categorias, períodos e locais."
+tabelas: [tabular.sidra_valor]
+comando: ["fontes/ibge/sidra/scripts/sidra.py"]
+modo_de_carga: parametrizada   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+parametros: ["--tabela (obrigatório)", "--cat, --periodos, --nivel, --locais (recorte)"]

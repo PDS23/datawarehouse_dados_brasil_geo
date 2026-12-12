@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 245,
+   "linhas": 246,
    "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,7 +100,7 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 272,
+   "linhas": 273,
    "bytes": 204800,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
@@ -458,6 +458,200 @@
    ]
   },
   {
+   "id": "catalogo.fontes_config",
+   "sch": "catalogo",
+   "nome": "fontes_config",
+   "view": false,
+   "linhas": 30,
+   "bytes": 32768,
+   "coment": "Decisões de quem administra este banco para cada fonte: ativa, na atualização agendada e de quanto em quanto tempo. Nasce desligada; nada é carregado sem pedido.",
+   "cols": [
+    {
+     "n": "fonte",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Fonte: aponta para catalogo.fontes_registro."
+    },
+    {
+     "n": "ativa",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a fonte faz parte deste banco. false = não carregar nem atualizar (o dado que já existe fica; apagar é uma ação à parte)."
+    },
+    {
+     "n": "na_agenda",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = entra na atualização agendada. Só vale para fonte ativa."
+    },
+    {
+     "n": "frequencia_dias",
+     "t": "integer",
+     "nn": true,
+     "pk": false,
+     "c": "De quantos em quantos dias a atualização agendada deve rodar a fonte; a situação vira atrasada depois de o dobro disso sem verificação."
+    },
+    {
+     "n": "alterada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando a configuração mudou pela última vez."
+    },
+    {
+     "n": "alterada_por",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Login de quem mudou a configuração."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.fontes_registro",
+   "sch": "catalogo",
+   "nome": "fontes_registro",
+   "view": false,
+   "linhas": 30,
+   "bytes": 65536,
+   "coment": "Registro das fontes de dados: o que cada uma é e como executá-la. Espelho dos manifestos fontes/<órgão>/<fonte>/fonte.yaml; não é editado à mão.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Identificador estável da fonte (minúsculas e sublinhados), igual ao id do manifesto."
+    },
+    {
+     "n": "nome",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Nome da fonte como aparece nas telas."
+    },
+    {
+     "n": "orgao",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Órgão que publica o dado."
+    },
+    {
+     "n": "grupo",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Agrupamento temático usado para organizar as fontes nas telas."
+    },
+    {
+     "n": "tipo_dado",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "vetorial, tabular ou raster (raster fica em disco, fora do banco)."
+    },
+    {
+     "n": "url",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Página ou serviço de onde o dado vem."
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "O que a fonte traz, em uma ou duas frases."
+    },
+    {
+     "n": "pasta",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Pasta da fonte no repositório (fontes/<órgão>/<fonte>)."
+    },
+    {
+     "n": "comando",
+     "t": "text[]",
+     "nn": true,
+     "pk": false,
+     "c": "Script do pipeline (caminho a partir da raiz do repositório) seguido dos argumentos fixos; roda no contêiner etl."
+    },
+    {
+     "n": "modo_de_carga",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "completa = roda sem escolhas; parametrizada = precisa de parâmetros (ano, tabela, culturas...); bloqueada = a fonte não permite a coleta hoje."
+    },
+    {
+     "n": "agendada_no_codigo",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = o repositório já inclui a fonte na atualização agendada (pipelines/atualizar_fontes.ps1). A decisão desta instalação fica em fontes_config."
+    },
+    {
+     "n": "parametros",
+     "t": "text[]",
+     "nn": true,
+     "pk": false,
+     "c": "Para fonte parametrizada: o que precisa ser informado ao rodar."
+    },
+    {
+     "n": "pipelines",
+     "t": "text[]",
+     "nn": true,
+     "pk": false,
+     "c": "Nomes de pipeline (catalogo.cargas.pipeline) que carregam a fonte sem registrar tabela; usado para achar as cargas dela."
+    },
+    {
+     "n": "aviso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Aviso ao administrador: tamanho do download, tempo, dependências ou limitação da fonte."
+    },
+    {
+     "n": "registrado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando o manifesto foi carregado no banco pela última vez."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.fontes_registro_tabelas",
+   "sch": "catalogo",
+   "nome": "fontes_registro_tabelas",
+   "view": false,
+   "linhas": 34,
+   "bytes": 49152,
+   "coment": "Tabelas que cada fonte alimenta (uma fonte pode alimentar várias).",
+   "cols": [
+    {
+     "n": "fonte",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Fonte: aponta para catalogo.fontes_registro."
+    },
+    {
+     "n": "tabela",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Tabela alimentada, no formato schema.tabela."
+    }
+   ]
+  },
+  {
    "id": "catalogo.mapa_colunas",
    "sch": "catalogo",
    "nome": "mapa_colunas",
@@ -508,8 +702,8 @@
    "sch": "catalogo",
    "nome": "resultados_registrados",
    "view": false,
-   "linhas": 0,
-   "bytes": 24576,
+   "linhas": 1,
+   "bytes": 49152,
    "coment": "Resultados gravados nos espaços da equipe (espaco_<login>), com a versão do banco e de cada fonte no momento do registro.",
    "cols": [
     {
@@ -663,7 +857,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 241,
+   "linhas": 242,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -729,6 +923,164 @@
      "nn": false,
      "pk": false,
      "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.v_estado_fontes",
+   "sch": "catalogo",
+   "nome": "v_estado_fontes",
+   "view": true,
+   "linhas": 0,
+   "bytes": null,
+   "coment": "Uma linha por fonte: configuração, última carga, última tentativa, linhas vigentes e a situação (em dia, atrasada, falhou, sem agenda, desativada, não instalada...). Calculada do que o banco já registra; não consulta a fonte na origem.",
+   "cols": [
+    {
+     "n": "fonte",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador da fonte (catalogo.fontes_registro.id)."
+    },
+    {
+     "n": "nome",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome da fonte."
+    },
+    {
+     "n": "orgao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Órgão que publica o dado."
+    },
+    {
+     "n": "grupo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Agrupamento temático."
+    },
+    {
+     "n": "tipo_dado",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "vetorial, tabular ou raster."
+    },
+    {
+     "n": "modo_de_carga",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "completa, parametrizada ou bloqueada."
+    },
+    {
+     "n": "ativa",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "Configuração: a fonte faz parte deste banco."
+    },
+    {
+     "n": "na_agenda",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "Configuração: entra na atualização agendada."
+    },
+    {
+     "n": "frequencia_dias",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Configuração: de quantos em quantos dias a agenda a roda."
+    },
+    {
+     "n": "tem_dado",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": "true = alguma tabela da fonte tem linhas ou há carga concluída registrada."
+    },
+    {
+     "n": "linhas_vigentes",
+     "t": "numeric",
+     "nn": false,
+     "pk": false,
+     "c": "Linhas vigentes na última versão de cada tabela da fonte, somadas. Nulo se a fonte não guarda versões."
+    },
+    {
+     "n": "ultima_carga_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Fim da carga mais recente concluída (ok) de uma tabela da fonte."
+    },
+    {
+     "n": "ultimo_dado_novo_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Quando a fonte trouxe mudança pela última vez (versão nova em catalogo.versoes_fonte)."
+    },
+    {
+     "n": "ultima_tentativa_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Início da tentativa mais recente de atualizar a fonte (inclui as que não acharam mudança e as que falharam)."
+    },
+    {
+     "n": "ultima_tentativa_status",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "ok, sem_mudanca ou falhou."
+    },
+    {
+     "n": "ultima_tentativa_motivo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Motivo registrado na última tentativa (o erro, se falhou)."
+    },
+    {
+     "n": "dias_desde_ultima_carga",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Dias desde ultima_carga_em."
+    },
+    {
+     "n": "dias_desde_ultima_verificacao",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "Dias desde a tentativa ou a carga mais recente (o que for mais novo)."
+    },
+    {
+     "n": "situacao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "raster_em_disco, bloqueada, nao_instalada, ativada_sem_dado, desativada, falhou, atrasada, em_dia ou sem_agenda."
+    },
+    {
+     "n": "tabelas",
+     "t": "text[]",
+     "nn": false,
+     "pk": false,
+     "c": "Tabelas que a fonte alimenta (schema.tabela)."
+    },
+    {
+     "n": "aviso",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Aviso ao administrador sobre a fonte (tamanho, tempo, limitação)."
     }
    ]
   },
@@ -1761,8 +2113,8 @@
    "sch": "resultados",
    "nome": "prodes_municipio",
    "view": false,
-   "linhas": 7084906,
-   "bytes": 926228480,
+   "linhas": 7762909,
+   "bytes": 1019551744,
    "coment": "Resultado derivado: quais polígonos do PRODES cruzam cada município. Guarda o id da versão do PRODES usada.",
    "cols": [
     {
@@ -17386,6 +17738,12 @@
    "colpara": "id_fonte"
   },
   {
+   "de": "catalogo.fontes_config",
+   "col": "fonte",
+   "para": "catalogo.fontes_registro",
+   "colpara": "id"
+  },
+  {
    "de": "tabular.sidra_valor_t5930",
    "col": "id_carga",
    "para": "catalogo.cargas",
@@ -17786,6 +18144,12 @@
    "col": "id_fonte",
    "para": "dim.fontes",
    "colpara": "id_fonte"
+  },
+  {
+   "de": "catalogo.fontes_registro_tabelas",
+   "col": "fonte",
+   "para": "catalogo.fontes_registro",
+   "colpara": "id"
   },
   {
    "de": "catalogo.versoes_fonte",

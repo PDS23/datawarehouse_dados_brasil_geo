@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: ibge_pedologia
+nome: "IBGE — pedologia (BDiA, 1:250.000)"
+orgao: "IBGE"
+grupo: "Meio físico e referência espacial"
+tipo_dado: vetorial
+url: "https://geoftp.ibge.gov.br/informacoes_ambientais/pedologia/vetores/escala_250_mil/"
+descricao: "Mapa de solos do Banco de Informações Ambientais do IBGE."
+tabelas: [vetorial.ibge_pedologia]
+comando: ["fontes/ibge/pedologia/scripts/pedologia.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

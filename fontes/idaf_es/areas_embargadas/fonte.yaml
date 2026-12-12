@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: idaf_es_areas_embargadas
+nome: "IDAF-ES — áreas com embargo"
+orgao: "IDAF-ES"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://ide.geobases.es.gov.br"
+descricao: "Áreas com embargo no Espírito Santo, recorte da camada de fiscalização do IDAF no WFS da IDE do estado. Lê a impressão da camada e só baixa se mudou."
+tabelas: [vetorial.idaf_es_areas_embargadas]
+comando: ["fontes/idaf_es/areas_embargadas/scripts/areas_embargadas.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)

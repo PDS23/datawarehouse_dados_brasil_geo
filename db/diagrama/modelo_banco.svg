@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2530 6758" width="2530" role="img" aria-label="Esquema do banco data_warehouse: dimensões, geometrias, tabelas, resultados e catálogo, com as chaves estrangeiras"><style>svg{--caixa:#ffffff;--linha:#b9c2cc;--zebra:#f3f6f9;--texto:#1c2733;--suave:#5f6f80;--lig:#4b6a88;--destaque:#d9480f;--dim:#0f766e;--vet:#2f7d32;--tab:#b45309;--res:#6d28d9;--cat:#475569;--pk:#b7791f;--fk:#1d4ed8;--geo:#2f7d32;--mono:Consolas,'Courier New',monospace;--sans:'Segoe UI',Arial,sans-serif;background:#f6f8fa}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2530 7022" width="2530" role="img" aria-label="Esquema do banco data_warehouse: dimensões, geometrias, tabelas, resultados e catálogo, com as chaves estrangeiras"><style>svg{--caixa:#ffffff;--linha:#b9c2cc;--zebra:#f3f6f9;--texto:#1c2733;--suave:#5f6f80;--lig:#4b6a88;--destaque:#d9480f;--dim:#0f766e;--vet:#2f7d32;--tab:#b45309;--res:#6d28d9;--cat:#475569;--pk:#b7791f;--fk:#1d4ed8;--geo:#2f7d32;--mono:Consolas,'Courier New',monospace;--sans:'Segoe UI',Arial,sans-serif;background:#f6f8fa}
 .tab .hit{fill:transparent}
 .tab .corpo{fill:var(--caixa);stroke:var(--linha);stroke-width:1.2}
 .tab .cab{fill:var(--c)} .tab.vw .corpo{stroke-dasharray:5 3}
@@ -55,7 +55,9 @@
 <g class="lig" data-de="vetorial.sfb_florestas_publicas" data-para="dim.estados"><path d="M1120 6267.0 C1080 6267.0 1090 303.0 1050 303.0"/><circle cx="1120" cy="6267.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.sfb_florestas_publicas.id_estado → dim.estados.id_estado</title></g>
 <g class="lig" data-de="vetorial.icmbio_areas_embargadas" data-para="dim.estados"><path d="M1480 1137.0 C1265.0 1137.0 1265.0 303.0 1050 303.0"/><circle cx="1480" cy="1137.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.icmbio_areas_embargadas.id_estado → dim.estados.id_estado</title></g>
 <g class="lig" data-de="tabular.mte_cadastro_empregadores" data-para="dim.estados"><path d="M690 1005.0 C730 1005.0 720 303.0 760 303.0"/><circle cx="690" cy="1005.0" r="3.2"/><circle class="alvo" cx="760" cy="303.0" r="3.2"/><title>tabular.mte_cadastro_empregadores.id_estado → dim.estados.id_estado</title></g>
+<g class="lig" data-de="catalogo.fontes_config" data-para="catalogo.fontes_registro"><path d="M692 6789.0 C511.0 6789.0 511.0 6789.0 330 6789.0"/><circle cx="692" cy="6789.0" r="3.2"/><circle class="alvo" cx="330" cy="6789.0" r="3.2"/><title>catalogo.fontes_config.fonte → catalogo.fontes_registro.id</title></g>
 <g class="lig" data-de="vetorial.ibge_territorios_quilombolas" data-para="dim.estados"><path d="M1120 1515.0 C1080 1515.0 1090 303.0 1050 303.0"/><circle cx="1120" cy="1515.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.ibge_territorios_quilombolas.id_estado → dim.estados.id_estado</title></g>
+<g class="lig" data-de="catalogo.fontes_registro_tabelas" data-para="catalogo.fontes_registro"><path d="M366 6789.0 C326 6789.0 370 6789.0 330 6789.0"/><circle cx="366" cy="6789.0" r="3.2"/><circle class="alvo" cx="330" cy="6789.0" r="3.2"/><title>catalogo.fontes_registro_tabelas.fonte → catalogo.fontes_registro.id</title></g>
 <g class="lig" data-de="vetorial.sisema_mg_areas_embargadas" data-para="dim.estados"><path d="M1120 1779.0 C1080 1779.0 1090 303.0 1050 303.0"/><circle cx="1120" cy="1779.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.sisema_mg_areas_embargadas.id_estado → dim.estados.id_estado</title></g>
 <g class="lig" data-de="vetorial.idaf_es_areas_embargadas" data-para="dim.estados"><path d="M1120 2043.0 C1080 2043.0 1090 303.0 1050 303.0"/><circle cx="1120" cy="2043.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.idaf_es_areas_embargadas.id_estado → dim.estados.id_estado</title></g>
 <g class="lig" data-de="vetorial.ibama_autos_infracao" data-para="dim.estados"><path d="M1120 3081.0 C1080 3081.0 1090 303.0 1050 303.0"/><circle cx="1120" cy="3081.0" r="3.2"/><circle class="alvo" cx="1050" cy="303.0" r="3.2"/><title>vetorial.ibama_autos_infracao.id_estado → dim.estados.id_estado</title></g>
@@ -64,6 +66,8 @@
 <g class="lig vw" data-de="vetorial.v_prodes_municipio" data-para="vetorial.prodes_desmatamento"><path d="M1480 256 C1440 256 1450 94 1410 94"/><title>view vetorial.v_prodes_municipio le vetorial.prodes_desmatamento</title></g>
 <g class="lig vw" data-de="tabular.ibge_censoagro2017_estab_lavoura_perm" data-para="tabular.sidra_valor"><path d="M690 358 C740 358 740 622 690 622"/><title>view tabular.ibge_censoagro2017_estab_lavoura_perm le tabular.sidra_valor</title></g>
 <g class="lig vw" data-de="catalogo.v_ultima_coleta" data-para="catalogo.coletas"><path d="M1670 6496 C1326.0 6496 1326.0 6496 982 6496"/><title>view catalogo.v_ultima_coleta le catalogo.coletas</title></g>
+<g class="lig vw" data-de="catalogo.v_estado_fontes" data-para="catalogo.fontes_registro"><path d="M1018 6760 C674.0 6760 674.0 6760 330 6760"/><title>view catalogo.v_estado_fontes le catalogo.fontes_registro</title></g>
+<g class="lig vw" data-de="catalogo.v_estado_fontes" data-para="catalogo.fontes_config"><path d="M1018 6760 C978 6760 1022 6760 982 6760"/><title>view catalogo.v_estado_fontes le catalogo.fontes_config</title></g>
 <g class="tab dim" data-t="dim.cultura" transform="translate(40,70)" tabindex="0" role="button" aria-label="dim.cultura">
 <rect class="corpo" width="290" height="160" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
@@ -1436,7 +1440,7 @@
 <rect class="corpo" width="290" height="124" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">prodes_municipio</text>
-<text class="sub" x="12" y="35">resultados · 7.084.906 linhas · 883 MB</text>
+<text class="sub" x="12" y="35">resultados · 7.762.909 linhas · 972 MB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -1964,7 +1968,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">cargas</text>
-<text class="sub" x="12" y="35">catalogo · 245 linhas · 152 kB</text>
+<text class="sub" x="12" y="35">catalogo · 246 linhas · 152 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2003,7 +2007,7 @@
 <rect class="corpo" width="290" height="226" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">coletas</text>
-<text class="sub" x="12" y="35">catalogo · 272 linhas · 200 kB</text>
+<text class="sub" x="12" y="35">catalogo · 273 linhas · 200 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2144,7 +2148,7 @@
 <rect class="corpo" width="290" height="214" rx="6"/>
 <path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
 <text class="nome" x="12" y="18">resultados_registrados</text>
-<text class="sub" x="12" y="35">catalogo · 0 linhas · 24 kB</text>
+<text class="sub" x="12" y="35">catalogo · 1 linhas · 48 kB</text>
 <text class="m PK" x="10" y="57">PK</text>
 <text class="col pk" x="44" y="57">id</text>
 <text class="tp" x="280" y="57" text-anchor="end">bigint</text>
@@ -2177,4 +2181,124 @@
 <text class="col" x="44" y="201">fontes</text>
 <text class="tp" x="280" y="201" text-anchor="end">jsonb</text>
 <rect class="hit" data-c="fontes" y="188" width="290" height="18"/>
-</g><g transform="translate(2326,6488)"><text class="nota" x="0" y="0">Fora do banco: 7 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>
+</g>
+<g class="tab catalogo" data-t="catalogo.fontes_registro" transform="translate(40,6736)" tabindex="0" role="button" aria-label="catalogo.fontes_registro">
+<rect class="corpo" width="290" height="226" rx="6"/>
+<path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
+<text class="nome" x="12" y="18">fontes_registro</text>
+<text class="sub" x="12" y="35">catalogo · 30 linhas · 64 kB</text>
+<text class="m PK" x="10" y="57">PK</text>
+<text class="col pk" x="44" y="57">id</text>
+<text class="tp" x="280" y="57" text-anchor="end">text</text>
+<rect class="hit" data-c="id" y="44" width="290" height="18"/>
+<rect class="zebra" y="62" width="290" height="18"/>
+<text class="col" x="44" y="75">nome</text>
+<text class="tp" x="280" y="75" text-anchor="end">text</text>
+<rect class="hit" data-c="nome" y="62" width="290" height="18"/>
+<text class="col" x="44" y="93">orgao</text>
+<text class="tp" x="280" y="93" text-anchor="end">text</text>
+<rect class="hit" data-c="orgao" y="80" width="290" height="18"/>
+<rect class="zebra" y="98" width="290" height="18"/>
+<text class="col" x="44" y="111">grupo</text>
+<text class="tp" x="280" y="111" text-anchor="end">text</text>
+<rect class="hit" data-c="grupo" y="98" width="290" height="18"/>
+<text class="col" x="44" y="129">tipo_dado</text>
+<text class="tp" x="280" y="129" text-anchor="end">text</text>
+<rect class="hit" data-c="tipo_dado" y="116" width="290" height="18"/>
+<rect class="zebra" y="134" width="290" height="18"/>
+<text class="col" x="44" y="147">url</text>
+<text class="tp" x="280" y="147" text-anchor="end">text</text>
+<rect class="hit" data-c="url" y="134" width="290" height="18"/>
+<text class="col" x="44" y="165">descricao</text>
+<text class="tp" x="280" y="165" text-anchor="end">text</text>
+<rect class="hit" data-c="descricao" y="152" width="290" height="18"/>
+<rect class="zebra" y="170" width="290" height="18"/>
+<text class="col" x="44" y="183">pasta</text>
+<text class="tp" x="280" y="183" text-anchor="end">text</text>
+<rect class="hit" data-c="pasta" y="170" width="290" height="18"/>
+<text class="col" x="44" y="201">comando</text>
+<text class="tp" x="280" y="201" text-anchor="end">text[]</text>
+<rect class="hit" data-c="comando" y="188" width="290" height="18"/>
+<text class="mais" x="12" y="220">+ 6 colunas (clique para ver todas)</text>
+</g>
+<g class="tab catalogo" data-t="catalogo.fontes_registro_tabelas" transform="translate(366,6736)" tabindex="0" role="button" aria-label="catalogo.fontes_registro_tabelas">
+<rect class="corpo" width="290" height="88" rx="6"/>
+<path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
+<text class="nome" x="12" y="18">fontes_registro_tabelas</text>
+<text class="sub" x="12" y="35">catalogo · 34 linhas · 48 kB</text>
+<text class="m PK" x="10" y="57">PK</text>
+<text class="col pk" x="44" y="57">fonte</text>
+<text class="tp" x="280" y="57" text-anchor="end">text</text>
+<rect class="hit" data-c="fonte" y="44" width="290" height="18"/>
+<rect class="zebra" y="62" width="290" height="18"/>
+<text class="m PK" x="10" y="75">PK</text>
+<text class="col pk" x="44" y="75">tabela</text>
+<text class="tp" x="280" y="75" text-anchor="end">text</text>
+<rect class="hit" data-c="tabela" y="62" width="290" height="18"/>
+</g>
+<g class="tab catalogo" data-t="catalogo.fontes_config" transform="translate(692,6736)" tabindex="0" role="button" aria-label="catalogo.fontes_config">
+<rect class="corpo" width="290" height="160" rx="6"/>
+<path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
+<text class="nome" x="12" y="18">fontes_config</text>
+<text class="sub" x="12" y="35">catalogo · 30 linhas · 32 kB</text>
+<text class="m PK" x="10" y="57">PK</text>
+<text class="col pk" x="44" y="57">fonte</text>
+<text class="tp" x="280" y="57" text-anchor="end">text</text>
+<rect class="hit" data-c="fonte" y="44" width="290" height="18"/>
+<rect class="zebra" y="62" width="290" height="18"/>
+<text class="col" x="44" y="75">ativa</text>
+<text class="tp" x="280" y="75" text-anchor="end">boolean</text>
+<rect class="hit" data-c="ativa" y="62" width="290" height="18"/>
+<text class="col" x="44" y="93">na_agenda</text>
+<text class="tp" x="280" y="93" text-anchor="end">boolean</text>
+<rect class="hit" data-c="na_agenda" y="80" width="290" height="18"/>
+<rect class="zebra" y="98" width="290" height="18"/>
+<text class="col" x="44" y="111">frequencia_dias</text>
+<text class="tp" x="280" y="111" text-anchor="end">integer</text>
+<rect class="hit" data-c="frequencia_dias" y="98" width="290" height="18"/>
+<text class="col" x="44" y="129">alterada_em</text>
+<text class="tp" x="280" y="129" text-anchor="end">timestamptz</text>
+<rect class="hit" data-c="alterada_em" y="116" width="290" height="18"/>
+<rect class="zebra" y="134" width="290" height="18"/>
+<text class="col" x="44" y="147">alterada_por</text>
+<text class="tp" x="280" y="147" text-anchor="end">text</text>
+<rect class="hit" data-c="alterada_por" y="134" width="290" height="18"/>
+</g>
+<g class="tab catalogo vw" data-t="catalogo.v_estado_fontes" transform="translate(1018,6736)" tabindex="0" role="button" aria-label="catalogo.v_estado_fontes">
+<rect class="corpo" width="290" height="226" rx="6"/>
+<path class="cab" d="M0 6a6 6 0 0 1 6-6h278a6 6 0 0 1 6 6v38H0z"/>
+<text class="nome" x="12" y="18">v_estado_fontes</text>
+<text class="sub" x="12" y="35">catalogo · view · </text>
+<text class="col" x="44" y="57">fonte</text>
+<text class="tp" x="280" y="57" text-anchor="end">text</text>
+<rect class="hit" data-c="fonte" y="44" width="290" height="18"/>
+<rect class="zebra" y="62" width="290" height="18"/>
+<text class="col" x="44" y="75">nome</text>
+<text class="tp" x="280" y="75" text-anchor="end">text</text>
+<rect class="hit" data-c="nome" y="62" width="290" height="18"/>
+<text class="col" x="44" y="93">orgao</text>
+<text class="tp" x="280" y="93" text-anchor="end">text</text>
+<rect class="hit" data-c="orgao" y="80" width="290" height="18"/>
+<rect class="zebra" y="98" width="290" height="18"/>
+<text class="col" x="44" y="111">grupo</text>
+<text class="tp" x="280" y="111" text-anchor="end">text</text>
+<rect class="hit" data-c="grupo" y="98" width="290" height="18"/>
+<text class="col" x="44" y="129">tipo_dado</text>
+<text class="tp" x="280" y="129" text-anchor="end">text</text>
+<rect class="hit" data-c="tipo_dado" y="116" width="290" height="18"/>
+<rect class="zebra" y="134" width="290" height="18"/>
+<text class="col" x="44" y="147">modo_de_carga</text>
+<text class="tp" x="280" y="147" text-anchor="end">text</text>
+<rect class="hit" data-c="modo_de_carga" y="134" width="290" height="18"/>
+<text class="col" x="44" y="165">ativa</text>
+<text class="tp" x="280" y="165" text-anchor="end">boolean</text>
+<rect class="hit" data-c="ativa" y="152" width="290" height="18"/>
+<rect class="zebra" y="170" width="290" height="18"/>
+<text class="col" x="44" y="183">na_agenda</text>
+<text class="tp" x="280" y="183" text-anchor="end">boolean</text>
+<rect class="hit" data-c="na_agenda" y="170" width="290" height="18"/>
+<text class="col" x="44" y="201">frequencia_dias</text>
+<text class="tp" x="280" y="201" text-anchor="end">integer</text>
+<rect class="hit" data-c="frequencia_dias" y="188" width="290" height="18"/>
+<text class="mais" x="12" y="220">+ 12 colunas (clique para ver todas)</text>
+</g><g transform="translate(1348,6752)"><text class="nota" x="0" y="0">Fora do banco: 7 rasters (MapBiomas, TOPODATA)</text><text class="nota" x="0" y="16">ficam em arquivo COG e são servidos pelo GeoServer;</text><text class="nota" x="0" y="32">só o catálogo.datasets os registra.</text></g></svg>

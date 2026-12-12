@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: sicar_imoveis
+nome: "SICAR — imóveis rurais (CAR)"
+orgao: "SICAR"
+grupo: "Território e áreas protegidas"
+tipo_dado: vetorial
+url: "https://www.car.gov.br"
+descricao: "Perímetros dos imóveis rurais do Cadastro Ambiental Rural, pelo WFS público do SICAR, uma UF por vez."
+tabelas: [vetorial.sicar_imoveis]
+comando: ["fontes/sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", "AC,AL,AM,AP,BA,CE,DF,ES,GO,MA,MG,MS,MT,PA,PB,PE,PI,PR,RJ,RN,RO,RR,RS,SC,SE,SP,TO"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+aviso: "Cerca de 25 minutos para as 27 UFs, com o computador ligado. É a fonte mais pesada."

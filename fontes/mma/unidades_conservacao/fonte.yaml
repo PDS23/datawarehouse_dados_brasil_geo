@@ -1,0 +1,13 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: mma_unidades_conservacao
+nome: "MMA — unidades de conservação (CNUC)"
+orgao: "MMA"
+grupo: "Território e áreas protegidas"
+tipo_dado: vetorial
+url: "https://dados.mma.gov.br/dataset/44b6dc8a-dc82-4a84-8d95-1b0da7c85dac"
+descricao: "Cadastro Nacional de Unidades de Conservação. A atualização automática lê os polígonos pelo WFS da INDE; as unidades que têm só ponto e o campo outro_ato dependem do zip do MMA, baixado à mão."
+tabelas: [vetorial.mma_unidades_conservacao]
+comando: ["fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+aviso: "Pelo painel entram só os polígonos (WFS). Os pontos e o outro_ato exigem o zip em bruto/ e a opção --arquivo."

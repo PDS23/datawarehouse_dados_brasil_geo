@@ -52,6 +52,33 @@ Depois da estrutura, o que é de operação:
 
 **Ponte PRODES × município.** A instalação cria a estrutura vazia (`resultados.prodes_municipio` e a view `vetorial.v_prodes_municipio`); o conteúdo é calculado depois de carregar a malha municipal e o PRODES, por `analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.ps1` (ver o LEIAME dessa pasta).
 
+## Fontes: registro, configuração e estado
+
+Cada fonte tem um manifesto, `fontes/<órgão>/<fonte>/fonte.yaml`: nome, órgão, grupo, tabelas que alimenta, comando de carga e modo de carga (`completa`, `parametrizada` ou `bloqueada`). O banco guarda isso em três tabelas do schema `catalogo` e uma view (`db/esquema/fontes.sql`):
+
+| Objeto | O que é |
+|---|---|
+| `catalogo.fontes_registro` e `catalogo.fontes_registro_tabelas` | espelho dos manifestos; carregado de `db/esquema/fontes_registro_gerado.sql` |
+| `catalogo.fontes_config` | o que **quem administra este banco** decidiu por fonte: ativa, na atualização agendada, de quantos em quantos dias |
+| `catalogo.v_estado_fontes` | uma linha por fonte: configuração, última carga, última tentativa, linhas vigentes e a situação (`em_dia`, `atrasada`, `falhou`, `sem_agenda`, `desativada`, `nao_instalada`, `bloqueada`...) |
+
+Numa instalação nova todas as fontes nascem **desligadas** (`nao_instalada`): nada é carregado sem pedido. Num banco que já tem dado, a fonte com dado nasce ativa e entra na agenda se o repositório já a agenda.
+
+Depois de criar ou alterar um manifesto:
+
+```powershell
+.\infra\scripts\dw.ps1 etl db/manutencao/gerar_registro_fontes.py          # valida os manifestos e gera o SQL
+.\infra\scripts\dw.ps1 psql -Arquivo db/esquema/fontes_registro_gerado.sql  # carrega no banco (não altera a configuração existente)
+```
+
+O gerador confere se o script de cada fonte existe, se toda pasta de fonte tem manifesto, se as fontes marcadas `agendada: true` são exatamente as que `pipelines/atualizar_fontes.ps1` executa e se cada tabela declarada é criada em algum `.sql` do repositório. `--verificar` só valida e confere se o SQL gerado está em dia.
+
+Consulta rápida do estado:
+
+```sql
+SELECT fonte, situacao, linhas_vigentes, ultima_carga_em, dias_desde_ultima_verificacao FROM catalogo.v_estado_fontes ORDER BY grupo, fonte;
+```
+
 ## Equipe, espaços de trabalho e resultados registrados
 
 Colegas com login próprio são membros do grupo `equipe`. Cada um tem o seu schema `espaco_<login>`: só a pessoa cria, altera e apaga ali, e os outros membros da equipe leem. As fontes

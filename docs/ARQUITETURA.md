@@ -174,6 +174,7 @@ CREATE TABLE catalogo.datasets (
 ```
 <orgao>/<fonte>/                  ex.: fontes/sicar/imoveis, fontes/incra/assentamentos, fontes/ibge/PAM, fontes/prodes/desmatamento
 ├── LEIAME_<fonte>.md             o que é, origem, tabela(s), método, como rodar, limites conhecidos
+├── fonte.yaml                    manifesto: nome, órgão, grupo, tabelas que alimenta, comando e modo de carga (lido por db/manutencao/gerar_registro_fontes.py)
 ├── config.yaml                   URL, parâmetros e tolerâncias (nada fixo no código)
 ├── sql/                          NN_*.sql numerados na ordem de execução
 ├── scripts/                      pipeline(s) da fonte, nomeados pelo que fazem

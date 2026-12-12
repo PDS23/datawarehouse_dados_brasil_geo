@@ -1,0 +1,12 @@
+# Manifesto da fonte: o que ela é e como o painel e o agendador a executam. Validado e carregado no banco por db/manutencao/gerar_registro_fontes.py.
+id: sisema_mg_areas_embargadas
+nome: "Sisema-MG — áreas embargadas"
+orgao: "SISEMA-MG"
+grupo: "Embargos, infrações e trabalho escravo"
+tipo_dado: vetorial
+url: "https://idesisema.meioambiente.mg.gov.br"
+descricao: "Áreas embargadas em Minas Gerais, do WFS aberto da IDE-Sisema. Lê a impressão da camada e só baixa se mudou."
+tabelas: [vetorial.sisema_mg_areas_embargadas]
+comando: ["fontes/sisema_mg/areas_embargadas/scripts/areas_embargadas.py"]
+modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
+agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
