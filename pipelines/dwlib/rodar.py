@@ -12,7 +12,7 @@ as rodadas manuais e qualquer pipeline novo, sem mudar nenhum deles.
 
 Regras:
   - só registra falha (saída diferente de 0 ou exceção). Sucesso sem carga ('sem_mudanca') continua com atualizar_fontes.ps1;
-  - --simular não registra nada (a simulação promete não gravar);
+  - --simular e --verificar não registram nada (prometem não gravar; uma falha de leitura na comparação não é falha da carga);
   - a tabela vem de --destino ou do config.yaml da fonte (<grupo>/<fonte>/config.yaml: destino_padrao e as chaves destino);
     script sem config ou sem destino (utilitários de infra/, por exemplo) não registra;
   - catalogo.registrar_tentativa não duplica: se a carga já registrou a tentativa, ela não grava de novo;
@@ -61,7 +61,7 @@ def destinos(script, argv):
 
 
 def registrar_falha(script, argv, motivo, inicio):
-    if "--simular" in argv:
+    if "--simular" in argv or "--verificar" in argv:
         return
     tabelas = destinos(script, argv)
     if not tabelas:

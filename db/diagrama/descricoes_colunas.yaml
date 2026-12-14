@@ -131,6 +131,7 @@ tabelas:
     parametros: "Para fonte parametrizada: o que precisa ser informado ao rodar."
     pipelines: "Nomes de pipeline (catalogo.cargas.pipeline) que carregam a fonte sem registrar tabela; usado para achar as cargas dela."
     aviso: "Aviso ao administrador: tamanho do download, tempo, dependências ou limitação da fonte."
+    verificavel: "true = o pipeline tem --verificar: compara a fonte com o banco sem baixar a carga nem gravar. O painel oferece \"Comparar com a origem\" só para estas."
     registrado_em: "Quando o manifesto foi carregado no banco pela última vez."
   catalogo.fontes_registro_tabelas:
     _tabela: "Tabelas que cada fonte alimenta (uma fonte pode alimentar várias)."

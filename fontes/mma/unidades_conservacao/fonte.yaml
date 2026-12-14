@@ -10,4 +10,5 @@ tabelas: [vetorial.mma_unidades_conservacao]
 comando: ["fontes/mma/unidades_conservacao/scripts/unidades_conservacao.py"]
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+verificar: true   # o pipeline tem --verificar: compara a fonte com o banco sem baixar nada nem gravar (o painel usa em \"Comparar com a origem\")
 aviso: "Pelo painel entram só os polígonos (WFS). Os pontos e o outro_ato exigem o zip em bruto/ e a opção --arquivo."

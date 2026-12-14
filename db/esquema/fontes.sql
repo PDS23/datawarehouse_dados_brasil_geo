@@ -25,8 +25,10 @@ CREATE TABLE IF NOT EXISTS catalogo.fontes_registro (
     parametros          text[] NOT NULL DEFAULT '{}',
     pipelines           text[] NOT NULL DEFAULT '{}',
     aviso               text,
+    verificavel         boolean NOT NULL DEFAULT false,
     registrado_em       timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE catalogo.fontes_registro ADD COLUMN IF NOT EXISTS verificavel boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS catalogo.fontes_registro_tabelas (
     fonte   text NOT NULL REFERENCES catalogo.fontes_registro (id) ON DELETE CASCADE,

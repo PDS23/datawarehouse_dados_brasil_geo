@@ -7,8 +7,10 @@
 -- Objetos (todos em catalogo):
 --   tarefas, tarefas_log     a fila e o log de cada tarefa
 --   executor_estado          batimento do executor: o painel avisa quando ele está parado
+--   tipos: atualizar_fonte, atualizar_agendadas, backup, verificar_fonte e verificar_fontes (comparar com a origem, só leitura)
 --   solicitar_tarefa(...)    única porta de entrada para quem é de `administradores` (valida o pedido e registra quem pediu)
 --   cancelar_tarefa(id)      cancela um pedido que ainda não começou
+-- (As fontes que o painel pode comparar são as de catalogo.fontes_registro.verificavel, que vem de `verificar: true` no fonte.yaml.)
 -- Papel de serviço `backup` (só leitura de tudo, sem superusuário): o executor faz o backup por ele. Nasce SEM SENHA; defina com
 --   .\infra\scripts\senha_papel_servico.ps1 -Papel backup -Variavel BACKUP_PASSWORD
 --
@@ -27,7 +29,7 @@ GRANT CONNECT ON DATABASE data_warehouse TO backup;
 
 CREATE TABLE IF NOT EXISTS catalogo.tarefas (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    tipo           text NOT NULL CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup')),
+    tipo           text NOT NULL CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes')),
     fonte          text REFERENCES catalogo.fontes_registro (id) ON DELETE SET NULL,
     simular        boolean NOT NULL DEFAULT false,
     etiqueta       text CHECK (etiqueta ~ '^[A-Za-z0-9-]{1,30}$'),
@@ -38,8 +40,12 @@ CREATE TABLE IF NOT EXISTS catalogo.tarefas (
     status         text NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente', 'rodando', 'ok', 'falhou', 'cancelada')),
     codigo_saida   integer,
     resumo         text,
-    CHECK ((tipo = 'atualizar_fonte') = (fonte IS NOT NULL))
+    CONSTRAINT tarefas_fonte_ck CHECK ((tipo IN ('atualizar_fonte', 'verificar_fonte')) = (fonte IS NOT NULL))
 );
+-- tipos de tarefa acrescentados depois (instalações que já têm a tabela): troca as restrições
+ALTER TABLE catalogo.tarefas DROP CONSTRAINT IF EXISTS tarefas_tipo_check, DROP CONSTRAINT IF EXISTS tarefas_check, DROP CONSTRAINT IF EXISTS tarefas_fonte_ck;
+ALTER TABLE catalogo.tarefas ADD CONSTRAINT tarefas_tipo_check CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes')),
+    ADD CONSTRAINT tarefas_fonte_ck CHECK ((tipo IN ('atualizar_fonte', 'verificar_fonte')) = (fonte IS NOT NULL));
 CREATE INDEX IF NOT EXISTS idx_tarefas_status ON catalogo.tarefas (status, id);
 
 CREATE TABLE IF NOT EXISTS catalogo.tarefas_log (
@@ -68,7 +74,7 @@ BEGIN
     IF NOT pg_has_role(quem, 'administradores', 'MEMBER') THEN
         RAISE EXCEPTION 'só administradores do banco podem pedir tarefas';
     END IF;
-    IF p_tipo NOT IN ('atualizar_fonte', 'atualizar_agendadas', 'backup') THEN
+    IF p_tipo NOT IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes') THEN
         RAISE EXCEPTION 'tipo de tarefa desconhecido: %', p_tipo;
     END IF;
     IF p_tipo = 'atualizar_fonte' THEN
@@ -80,10 +86,21 @@ BEGIN
         IF NOT p_ativar AND NOT COALESCE((SELECT ativa FROM catalogo.fontes_config WHERE fonte = p_fonte), false) THEN
             RAISE EXCEPTION 'a fonte % não está ativa neste banco: peça com p_ativar para carregá-la pela primeira vez', p_fonte;
         END IF;
+    ELSIF p_tipo = 'verificar_fonte' THEN
+        SELECT * INTO r FROM catalogo.fontes_registro WHERE id = p_fonte;
+        IF NOT FOUND THEN RAISE EXCEPTION 'fonte inexistente: %', p_fonte; END IF;
+        IF NOT r.verificavel THEN
+            RAISE EXCEPTION 'a fonte % não tem comparação leve com a origem (o pipeline não tem --verificar); use "só simular"', p_fonte;
+        END IF;
+        IF NOT COALESCE((SELECT ativa FROM catalogo.fontes_config WHERE fonte = p_fonte), false) THEN
+            RAISE EXCEPTION 'a fonte % não está ativa neste banco: não há o que comparar', p_fonte;
+        END IF;
+        p_simular := false;
     ELSE
         p_fonte := NULL;
     END IF;
     IF p_tipo = 'backup' AND p_simular THEN RAISE EXCEPTION 'backup não tem simulação'; END IF;
+    IF p_tipo = 'verificar_fontes' THEN p_simular := false; END IF;
     IF p_tipo <> 'backup' THEN p_etiqueta := NULL; END IF;
     IF EXISTS (SELECT 1 FROM catalogo.tarefas WHERE status IN ('pendente', 'rodando') AND tipo = p_tipo
                 AND fonte IS NOT DISTINCT FROM p_fonte AND simular = p_simular) THEN

@@ -36,7 +36,7 @@ nesse caso use HTTPS, porque o login trafega pelo formulário. A pasta de backup
 | Detalhe da fonte | o que é, de onde vem, tabelas, comando, modo de carga, configuração desta instalação, últimas tentativas e últimas versões; se a última tentativa falhou, o erro aparece no topo |
 | Backups | os backups da pasta (data, tipo, completo ou parcial, tamanho, duração) e o espaço livre do disco. Lê só o `MANIFESTO.txt`; nunca o `globals.sql` |
 | Espaço | tamanho do banco, por schema e as maiores tabelas |
-| Ações | atualizar as fontes agendadas (todas de uma vez, ou só simular) e fazer backup agora (com etiqueta opcional); a atualização de **uma** fonte fica no botão da página dela |
+| Ações | atualizar as fontes agendadas (todas de uma vez, ou só simular), comparar as fontes com a origem e fazer backup agora (com etiqueta opcional); atualizar ou comparar **uma** fonte fica nos botões da página dela |
 | Tarefas | tudo o que foi pedido pelo painel: quem pediu, quando, situação e o log (atualiza sozinho enquanto roda) |
 
 As situações vêm de `catalogo.v_estado_fontes` (ver `db/LEIAME_db.md`): o painel mostra o que o banco já registrou e não consulta as fontes na origem.
@@ -53,6 +53,10 @@ O painel **não executa nada**. Ele chama a função `catalogo.solicitar_tarefa(
 - **backup**: `pg_dump` completo (formato diretório, paralelo) pela rede, com o papel `backup` (só leitura), na mesma estrutura de pastas do
   `db/manutencao/backup_banco.ps1`. O `globals.sql` sai **sem as senhas dos papéis** (esse papel não é superusuário): numa restauração os logins voltam sem senha.
   Para ter as senhas no backup, use o `backup_banco.ps1`. A cópia para o Drive e a retenção continuam sendo dele.
+- **comparar com a origem** (só leitura): roda o `--verificar` do pipeline, que consulta a origem (edição, data ou contagem de registros) e mostra ao lado do que o banco
+  tem, **sem baixar a carga nem gravar**. Vale para as fontes com `verificar: true` no `fonte.yaml` (as que têm `--verificar`); para as demais, a página da fonte
+  indica "Só simular". O resultado é o log do próprio pipeline (cada fonte diz o que compara: edição, ano, impressão dos atributos ou total de registros); se a origem
+  estiver fora do ar, só aquela fonte falha. Não registra falha em `catalogo.tentativas_fonte` (uma comparação não é uma carga).
 - **simulação**: roda o pipeline com `--simular` (lê a fonte, mostra o que mudaria, não grava nada).
 - **fila**: um pedido por vez; um pedido igual ao que já está na fila ou rodando é recusado. Pedido ainda não iniciado pode ser cancelado.
 - **sem texto livre**: nada digitado vira comando. A etiqueta do backup aceita só letras, números e hífen.

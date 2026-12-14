@@ -10,4 +10,5 @@ tabelas: [vetorial.prodes_desmatamento]
 comando: ["fontes/prodes/desmatamento/scripts/prodes_desmatamento.py"]
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+verificar: true   # o pipeline tem --verificar: compara a fonte com o banco sem baixar nada nem gravar (o painel usa em \"Comparar com a origem\")
 aviso: "Os polígonos vigentes novos ganham pares com os municípios na ponte PRODES × município (analises/ponte_prodes_municipio)."

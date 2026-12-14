@@ -22,6 +22,19 @@
 </div>
 
 <div class="cartao">
+  <h2 class="topo0">Comparar o banco com a origem</h2>
+  {% if verificaveis %}
+  <p>Pergunta a cada fonte qual é a versão que ela publica hoje e mostra ao lado da que o banco tem. <b>Só leitura</b>: não baixa a carga e não grava nada. Serve para saber, antes de atualizar, se há novidade.</p>
+  <p class="suave">{{ verificaveis | length }} fontes: {% for f in verificaveis %}{{ f.nome }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="verificar_fontes">
+    <p><button type="submit">Continuar…</button></p>
+  </form>
+  {% else %}<p class="suave">Nenhuma fonte ativa tem comparação com a origem.</p>{% endif %}
+  <p class="suave">Para comparar uma só, use o botão na página dela em <a href="/">Fontes</a>.</p>
+</div>
+
+<div class="cartao">
   <h2 class="topo0">Atualizar ou carregar uma fonte</h2>
   <p>Abra a fonte em <a href="/">Fontes</a> e use o botão da página dela. Fontes ainda não instaladas aparecem com “Carregar esta fonte”.</p>
 </div>

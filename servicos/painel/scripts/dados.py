@@ -136,7 +136,8 @@ def autenticar(host, porta, banco_, usuario, senha):
 # ---- tarefas (fase 3): o painel só pede; quem executa é o executor ---------------------------------------------------------------------------------------------------
 
 STATUS_TAREFA = {"pendente": ("Na fila", "neutro"), "rodando": ("Rodando", "atencao"), "ok": ("Concluída", "ok"), "falhou": ("Falhou", "erro"), "cancelada": ("Cancelada", "neutro")}
-TIPOS_TAREFA = {"atualizar_fonte": "Atualizar fonte", "atualizar_agendadas": "Atualizar fontes agendadas", "backup": "Backup"}
+TIPOS_TAREFA = {"atualizar_fonte": "Atualizar fonte", "atualizar_agendadas": "Atualizar fontes agendadas", "backup": "Backup",
+                "verificar_fonte": "Comparar fonte com a origem", "verificar_fontes": "Comparar as fontes com a origem"}
 
 
 def executor(conn):
@@ -171,6 +172,22 @@ def agendadas(conn):
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute("""SELECT fonte, nome, orgao FROM catalogo.v_estado_fontes WHERE ativa AND na_agenda AND modo_de_carga = 'completa' ORDER BY nome""")
         return cur.fetchall()
+
+
+def verificaveis(conn):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT e.fonte, e.nome, e.orgao FROM catalogo.v_estado_fontes e JOIN catalogo.fontes_registro r ON r.id = e.fonte
+                        WHERE e.ativa AND r.verificavel ORDER BY e.nome""")
+        return cur.fetchall()
+
+
+def ultima_comparacao(conn, fonte_id):
+    """A tarefa de comparação mais recente que incluiu esta fonte (individual ou de todas), para a página da fonte."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT id, tipo, status, finalizada_em, solicitada_por FROM catalogo.tarefas
+                        WHERE (tipo = 'verificar_fonte' AND fonte = %s) OR tipo = 'verificar_fontes'
+                        ORDER BY id DESC LIMIT 1""", (fonte_id,))
+        return cur.fetchone()
 
 
 def duracao_media_min(conn, tabelas):

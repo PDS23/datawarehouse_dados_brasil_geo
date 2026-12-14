@@ -14,6 +14,18 @@
   </dl>
   {% if reg.aviso %}<div class="aviso">{{ reg.aviso }}</div>{% endif %}
   <p>{% if simular %}Nada é gravado: o pipeline lê a fonte e mostra o que mudaria.{% else %}O pipeline lê a fonte e só grava se houver mudança. Nada é apagado (as versões antigas ficam fechadas).{% endif %}</p>
+{% elif tipo == 'verificar_fonte' %}
+  <p><b>Comparar a fonte {{ reg.nome }} com a origem</b> <span class="selo neutro">só leitura</span></p>
+  <dl class="ficha">
+    <dt>Origem</dt><dd>{{ reg.orgao }}</dd>
+    <dt>Tabelas</dt><dd>{% for t in estado.tabelas %}<code>{{ t }}</code> {% endfor %}</dd>
+    <dt>Comando</dt><dd><code>{{ reg.comando | join(' ') }} --verificar</code></dd>
+  </dl>
+  <p>Consulta a origem (a edição, a data ou a contagem de registros) e mostra ao lado do que o banco tem. <b>Não baixa a carga e não grava nada.</b> Leva de segundos a poucos minutos.</p>
+{% elif tipo == 'verificar_fontes' %}
+  <p><b>Comparar as {{ verificaveis | length }} fontes com a origem</b> <span class="selo neutro">só leitura</span></p>
+  <ul>{% for f in verificaveis %}<li>{{ f.nome }} <span class="suave">({{ f.orgao }})</span></li>{% endfor %}</ul>
+  <p>Uma por vez. Não baixa nenhuma carga e não grava nada; o resultado de cada fonte aparece no log. Se a origem de uma estiver fora do ar, só ela falha.</p>
 {% elif tipo == 'atualizar_agendadas' %}
   <p><b>Atualizar as {{ agendadas | length }} fontes agendadas</b>{% if simular %} <span class="selo neutro">simulação</span>{% endif %}</p>
   <ul>{% for f in agendadas %}<li>{{ f.nome }} <span class="suave">({{ f.orgao }})</span></li>{% endfor %}</ul>

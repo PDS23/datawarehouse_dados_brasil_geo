@@ -63,6 +63,7 @@ def _dias(v):
 
 modelos.env.filters.update(numero=_numero, tamanho=_tamanho, data=_data, dias=_dias)
 modelos.env.globals["SITUACOES"] = dados.SITUACOES
+modelos.env.globals["tipos"] = dados.TIPOS_TAREFA
 
 
 @app.middleware("http")
@@ -186,9 +187,10 @@ def estado(request: Request, situacao: str = "", s: dict = Depends(exigir)):
 def fonte(request: Request, id_: str, s: dict = Depends(exigir)):
     with _conectar(s) as conn:
         d = dados.fonte(conn, id_)
+        comparacao = dados.ultima_comparacao(conn, id_) if d else None
     if d is None:
         return _pagina(request, s, "erro.html", mensagem="Essa fonte não existe no registro.")
-    return _pagina(request, s, "fonte.html", **d)
+    return _pagina(request, s, "fonte.html", comparacao=comparacao, **d)
 
 
 @app.get("/backups", response_class=HTMLResponse)
@@ -219,14 +221,16 @@ def acoes(request: Request, s: dict = Depends(exigir)):
     with _conectar(s) as conn:
         vivo, visto = dados.executor(conn)
         agendadas = dados.agendadas(conn)
-    return _pagina(request, s, "acoes.html", vivo=vivo, visto=visto, agendadas=agendadas)
+        verificaveis = dados.verificaveis(conn)
+    return _pagina(request, s, "acoes.html", vivo=vivo, visto=visto, agendadas=agendadas, verificaveis=verificaveis)
 
 
 @app.get("/acoes/confirmar", response_class=HTMLResponse)
 def confirmar(request: Request, tipo: str, fonte: str = "", simular: str = "", etiqueta: str = "", s: dict = Depends(exigir)):
     if tipo not in dados.TIPOS_TAREFA:
         return _erro(request, s, "Tipo de ação desconhecido.")
-    ctx = {"tipo": tipo, "fonte": fonte, "simular": simular == "1", "etiqueta": etiqueta.strip(), "ativar": False, "media": None, "agendadas": [], "reg": None}
+    ctx = {"tipo": tipo, "fonte": fonte, "simular": simular == "1", "etiqueta": etiqueta.strip(), "ativar": False, "media": None, "agendadas": [], "reg": None,
+           "verificaveis": []}
     with _conectar(s) as conn:
         if tipo == "atualizar_fonte":
             d = dados.fonte(conn, fonte)
@@ -235,6 +239,20 @@ def confirmar(request: Request, tipo: str, fonte: str = "", simular: str = "", e
             if d["registro"]["modo_de_carga"] != "completa":
                 return _erro(request, s, "O painel só roda fontes de carga completa. Essa precisa de parâmetros ou está bloqueada na origem.")
             ctx.update(reg=d["registro"], estado=d["estado"], ativar=not d["estado"]["ativa"], media=dados.duracao_media_min(conn, d["estado"]["tabelas"]))
+        elif tipo == "verificar_fonte":
+            d = dados.fonte(conn, fonte)
+            if d is None:
+                return _erro(request, s, "Essa fonte não existe no registro.")
+            if not d["registro"]["verificavel"]:
+                return _erro(request, s, "Essa fonte não tem comparação leve com a origem. Use \"Só simular\" na página dela (baixa a fonte, mas não grava).")
+            if not d["estado"]["ativa"]:
+                return _erro(request, s, "Essa fonte não está ativa neste banco: não há o que comparar.")
+            ctx.update(reg=d["registro"], estado=d["estado"], simular=False)
+        elif tipo == "verificar_fontes":
+            ctx["verificaveis"] = dados.verificaveis(conn)
+            ctx["simular"] = False
+            if not ctx["verificaveis"]:
+                return _erro(request, s, "Nenhuma fonte ativa tem comparação com a origem.")
         elif tipo == "atualizar_agendadas":
             ctx["agendadas"] = dados.agendadas(conn)
             if not ctx["agendadas"]:

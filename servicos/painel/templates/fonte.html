@@ -25,6 +25,17 @@
 
 <h2>Ações</h2>
 <div class="cartao">
+{% if registro.verificavel and estado.ativa %}
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="verificar_fonte">
+    <input type="hidden" name="fonte" value="{{ registro.id }}">
+    <p class="topo0"><button type="submit">Comparar com a origem</button> <span class="suave">só leitura: mostra a versão da fonte ao lado da do banco, sem baixar nem gravar</span></p>
+  </form>
+  {% if comparacao %}<p class="suave">Última comparação: <a href="/tarefas/{{ comparacao.id }}">tarefa {{ comparacao.id }}</a> ({{ 'em andamento' if comparacao.status in ('pendente','rodando') else (comparacao.finalizada_em | data) }}, por {{ comparacao.solicitada_por }}).</p>{% endif %}
+  <hr>
+{% elif not registro.verificavel and registro.modo_de_carga == 'completa' %}
+  <p class="suave topo0">Esta fonte não tem comparação leve com a origem; para ver o que mudaria, use "Só simular" (baixa a fonte, mas não grava).</p>
+{% endif %}
 {% if registro.modo_de_carga == 'completa' %}
   <form method="get" action="/acoes/confirmar">
     <input type="hidden" name="tipo" value="atualizar_fonte">

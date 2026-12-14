@@ -5,7 +5,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 246,
+   "linhas": 248,
    "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,7 +100,7 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 273,
+   "linhas": 275,
    "bytes": 204800,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
@@ -458,6 +458,38 @@
    ]
   },
   {
+   "id": "catalogo.executor_estado",
+   "sch": "catalogo",
+   "nome": "executor_estado",
+   "view": false,
+   "linhas": 1,
+   "bytes": 24576,
+   "coment": "Uma linha só: o último sinal de vida do executor das tarefas. O painel avisa quando ele está parado.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": "Sempre 1."
+    },
+    {
+     "n": "visto_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Último sinal de vida do executor (a cada ~5 segundos)."
+    },
+    {
+     "n": "iniciado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando o executor foi iniciado."
+    }
+   ]
+  },
+  {
    "id": "catalogo.fontes_config",
    "sch": "catalogo",
    "nome": "fontes_config",
@@ -516,7 +548,7 @@
    "nome": "fontes_registro",
    "view": false,
    "linhas": 30,
-   "bytes": 65536,
+   "bytes": 90112,
    "coment": "Registro das fontes de dados: o que cada uma é e como executá-la. Espelho dos manifestos fontes/<órgão>/<fonte>/fonte.yaml; não é editado à mão.",
    "cols": [
     {
@@ -623,6 +655,13 @@
      "nn": true,
      "pk": false,
      "c": "Quando o manifesto foi carregado no banco pela última vez."
+    },
+    {
+     "n": "verificavel",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = o pipeline tem --verificar: compara a fonte com o banco sem baixar a carga nem gravar. O painel oferece \"Comparar com a origem\" só para estas."
     }
    ]
   },
@@ -853,11 +892,145 @@
    ]
   },
   {
+   "id": "catalogo.tarefas",
+   "sch": "catalogo",
+   "nome": "tarefas",
+   "view": false,
+   "linhas": 3,
+   "bytes": 49152,
+   "coment": "Fila de tarefas pedidas pelo painel de administração (atualizar fontes, fazer backup): quem pediu, quando, como terminou. O painel só pede; o executor roda.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Número da tarefa."
+    },
+    {
+     "n": "tipo",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "O que fazer: atualizar_fonte, atualizar_agendadas ou backup. Nunca texto livre."
+    },
+    {
+     "n": "fonte",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Fonte a atualizar (catalogo.fontes_registro.id); só para atualizar_fonte."
+    },
+    {
+     "n": "simular",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = rodar o pipeline com --simular (lê a fonte e mostra o que mudaria, sem gravar)."
+    },
+    {
+     "n": "etiqueta",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Etiqueta do backup (letras, números e hífen); backup com etiqueta nunca é apagado pela retenção automática."
+    },
+    {
+     "n": "solicitada_por",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Login de administrador do banco que pediu."
+    },
+    {
+     "n": "solicitada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando o pedido entrou na fila."
+    },
+    {
+     "n": "iniciada_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Quando o executor começou a rodar."
+    },
+    {
+     "n": "finalizada_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Quando terminou (ou foi cancelada)."
+    },
+    {
+     "n": "status",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "pendente, rodando, ok, falhou ou cancelada."
+    },
+    {
+     "n": "codigo_saida",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": "0 se tudo terminou bem; diferente de 0 se alguma fonte falhou."
+    },
+    {
+     "n": "resumo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Frase curta com o resultado (ou o motivo da falha)."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.tarefas_log",
+   "sch": "catalogo",
+   "nome": "tarefas_log",
+   "view": false,
+   "linhas": 725,
+   "bytes": 155648,
+   "coment": "Log de cada tarefa, linha por linha (o que o pipeline ou o backup escreveu). Apagado junto com a tarefa.",
+   "cols": [
+    {
+     "n": "tarefa",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": "Tarefa a que a linha pertence (catalogo.tarefas.id)."
+    },
+    {
+     "n": "seq",
+     "t": "integer",
+     "nn": true,
+     "pk": true,
+     "c": "Ordem da linha no log da tarefa."
+    },
+    {
+     "n": "em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando a linha foi gravada."
+    },
+    {
+     "n": "linha",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Texto da linha (cortado em 2000 caracteres)."
+    }
+   ]
+  },
+  {
    "id": "catalogo.tentativas_fonte",
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 242,
+   "linhas": 246,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -1346,8 +1519,8 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 164,
-   "bytes": 172032,
+   "linhas": 166,
+   "bytes": 188416,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
     {
@@ -11605,8 +11778,8 @@
    "sch": "vetorial",
    "nome": "sema_mt_areas_desembargadas",
    "view": false,
-   "linhas": 4778,
-   "bytes": 12992512,
+   "linhas": 4818,
+   "bytes": 13123584,
    "coment": "Áreas desembargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo ENCERRADO: não conta como embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
@@ -11826,8 +11999,8 @@
    "sch": "vetorial",
    "nome": "sema_mt_areas_embargadas",
    "view": false,
-   "linhas": 8389,
-   "bytes": 20602880,
+   "linhas": 8415,
+   "bytes": 20717568,
    "coment": "Áreas embargadas da SEMA-MT (Secretaria de Estado de Meio Ambiente de Mato Grosso): uma linha por polígono, WFS do Geoportal da SEMA. Espelho versionado. Dado pessoal: CPF só como HMAC (mesma chave do IBAMA), nome como a fonte publica. Embargo vigente. Ver fontes/sema_mt/areas_embargadas/LEIAME_areas_embargadas.md.",
    "cols": [
     {
@@ -18132,6 +18305,18 @@
    "col": "id_variavel",
    "para": "dim.sidra_variavel",
    "colpara": "id_variavel"
+  },
+  {
+   "de": "catalogo.tarefas",
+   "col": "fonte",
+   "para": "catalogo.fontes_registro",
+   "colpara": "id"
+  },
+  {
+   "de": "catalogo.tarefas_log",
+   "col": "tarefa",
+   "para": "catalogo.tarefas",
+   "colpara": "id"
   },
   {
    "de": "vetorial.ibge_territorios_quilombolas",

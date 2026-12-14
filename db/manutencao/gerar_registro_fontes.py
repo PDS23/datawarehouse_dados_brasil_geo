@@ -33,7 +33,7 @@ AGENDADOR = RAIZ / "pipelines" / "atualizar_fontes.ps1"
 TIPOS = {"vetorial", "tabular", "raster"}
 MODOS = {"completa", "parametrizada", "bloqueada"}
 OBRIGATORIOS = ["id", "nome", "orgao", "grupo", "tipo_dado", "descricao", "tabelas", "comando", "modo_de_carga", "agendada"]
-PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso"}
+PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar"}
 
 
 def ler_manifestos():
@@ -65,6 +65,15 @@ def ler_manifestos():
             erros.append(f"{rel}: modo_de_carga '{m['modo_de_carga']}' fora de {sorted(MODOS)}")
         if not isinstance(m["agendada"], bool):
             erros.append(f"{rel}: agendada deve ser true ou false")
+        if "verificar" in m and not isinstance(m["verificar"], bool):
+            erros.append(f"{rel}: verificar deve ser true ou false")
+        if m.get("verificar") is True:
+            fonte_py = (RAIZ / m["comando"][0]) if m.get("comando") else None
+            texto = fonte_py.read_text(encoding="utf-8", errors="replace") if fonte_py and fonte_py.is_file() else ""
+            if "bdia" in texto:      # as fontes do IBGE (BDiA) herdam o --verificar de pipelines/dwlib/bdia.py
+                texto += (RAIZ / "pipelines/dwlib/bdia.py").read_text(encoding="utf-8", errors="replace")
+            if "--verificar" not in texto:
+                erros.append(f"{rel}: verificar: true, mas nem o script nem pipelines/dwlib/bdia.py aceitam --verificar")
         if m["agendada"] and m["modo_de_carga"] != "completa":
             erros.append(f"{rel}: só fonte com modo_de_carga 'completa' pode estar agendada")
         for c in ("tabelas", "comando"):
@@ -144,12 +153,12 @@ def gerar(manifestos):
          ""]
     for m in ms:
         s.append(
-            "INSERT INTO catalogo.fontes_registro (id, nome, orgao, grupo, tipo_dado, url, descricao, pasta, comando, modo_de_carga, agendada_no_codigo, parametros, pipelines, aviso)\n"
+            "INSERT INTO catalogo.fontes_registro (id, nome, orgao, grupo, tipo_dado, url, descricao, pasta, comando, modo_de_carga, agendada_no_codigo, parametros, pipelines, aviso, verificavel)\n"
             f"VALUES ({q(m['id'])}, {q(m['nome'])}, {q(m['orgao'])}, {q(m['grupo'])}, {q(m['tipo_dado'])}, {q(m.get('url'))}, {q(m['descricao'])}, {q(m['_pasta'])},\n"
-            f"        {lista(m['comando'])}, {q(m['modo_de_carga'])}, {'true' if m['agendada'] else 'false'}, {lista(m.get('parametros', []))}, {lista(m.get('pipelines', []))}, {q(m.get('aviso') or None)})\n"
+            f"        {lista(m['comando'])}, {q(m['modo_de_carga'])}, {'true' if m['agendada'] else 'false'}, {lista(m.get('parametros', []))}, {lista(m.get('pipelines', []))}, {q(m.get('aviso') or None)}, {'true' if m.get('verificar') else 'false'})\n"
             "ON CONFLICT (id) DO UPDATE SET nome = EXCLUDED.nome, orgao = EXCLUDED.orgao, grupo = EXCLUDED.grupo, tipo_dado = EXCLUDED.tipo_dado, url = EXCLUDED.url,\n"
             "    descricao = EXCLUDED.descricao, pasta = EXCLUDED.pasta, comando = EXCLUDED.comando, modo_de_carga = EXCLUDED.modo_de_carga,\n"
-            "    agendada_no_codigo = EXCLUDED.agendada_no_codigo, parametros = EXCLUDED.parametros, pipelines = EXCLUDED.pipelines, aviso = EXCLUDED.aviso, registrado_em = now();")
+            "    agendada_no_codigo = EXCLUDED.agendada_no_codigo, parametros = EXCLUDED.parametros, pipelines = EXCLUDED.pipelines, aviso = EXCLUDED.aviso, verificavel = EXCLUDED.verificavel, registrado_em = now();")
     s.append("")
     ids = ", ".join(q(m["id"]) for m in ms)
     s.append(f"DELETE FROM catalogo.fontes_registro WHERE id NOT IN ({ids});")

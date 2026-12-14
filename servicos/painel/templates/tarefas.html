@@ -13,7 +13,7 @@
   {% set st = {'pendente': ('Na fila', 'neutro'), 'rodando': ('Rodando', 'atencao'), 'ok': ('Concluída', 'ok'), 'falhou': ('Falhou', 'erro'), 'cancelada': ('Cancelada', 'neutro')}[t.status] %}
   <tr>
     <td><a href="/tarefas/{{ t.id }}">{{ t.id }}</a></td>
-    <td>{{ {'atualizar_fonte': 'Atualizar fonte', 'atualizar_agendadas': 'Atualizar fontes agendadas', 'backup': 'Backup'}[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}{% if t.etiqueta %} <code>{{ t.etiqueta }}</code>{% endif %}{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</td>
+    <td>{{ tipos[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}{% if t.etiqueta %} <code>{{ t.etiqueta }}</code>{% endif %}{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</td>
     <td>{{ t.solicitada_por }}</td>
     <td>{{ t.solicitada_em | data }}</td>
     <td><span class="selo {{ st[1] }}">{{ st[0] }}</span></td>

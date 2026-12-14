@@ -46,3 +46,4 @@ button.link { background:none; color:var(--acento); padding:4px 8px; font-weight
 pre.log { max-height:560px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-size:12.5px; }
 label.inline { display:inline-block; font-weight:400; margin:6px 0; }
 label.inline input { margin-right:6px; }
+hr { border:0; border-top:1px solid var(--linha); margin:14px 0; }

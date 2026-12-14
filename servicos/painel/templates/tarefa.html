@@ -4,7 +4,7 @@
 {% block conteudo %}
 {% set st = {'pendente': ('Na fila', 'neutro'), 'rodando': ('Rodando', 'atencao'), 'ok': ('Concluída', 'ok'), 'falhou': ('Falhou', 'erro'), 'cancelada': ('Cancelada', 'neutro')}[t.status] %}
 <p class="suave"><a href="/tarefas">← Tarefas</a></p>
-<h1>Tarefa {{ t.id }}: {{ {'atualizar_fonte': 'Atualizar fonte', 'atualizar_agendadas': 'Atualizar fontes agendadas', 'backup': 'Backup'}[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}
+<h1>Tarefa {{ t.id }}: {{ tipos[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}
   <span class="selo {{ st[1] }}">{{ st[0] }}</span>{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</h1>
 <p class="sub">Pedida por {{ t.solicitada_por }} em {{ t.solicitada_em | data }}{% if t.iniciada_em %} · começou {{ t.iniciada_em | data }}{% endif %}{% if t.finalizada_em %} · terminou {{ t.finalizada_em | data }}{% endif %}</p>
 {% if atualizar %}<p class="suave">Atualizando sozinha a cada 3 segundos.</p>{% endif %}

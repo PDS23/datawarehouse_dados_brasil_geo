@@ -6,6 +6,7 @@ Roda num contêiner próprio, SEM porta publicada. Pega pedidos da fila (catalog
 O que executa (nunca texto digitado por alguém):
   atualizar_fonte      o `comando` do manifesto da fonte (catalogo.fontes_registro) pelo lançador dwlib.rodar, como o contêiner etl faz;
   atualizar_agendadas  as fontes ativas e na agenda, uma por vez (uma que falha não derruba as outras);
+  verificar_fonte(s)   o --verificar do pipeline: compara a fonte com o banco sem baixar a carga nem gravar (só as fontes com `verificar: true`);
   backup               servicos/painel/scripts/backup.py (pg_dump pela rede, papel `backup`).
 Depois de uma atualização que gravou algo, fecha uma versão do banco (catalogo.fechar_versao_banco), como pipelines/atualizar_fontes.ps1.
 
@@ -44,6 +45,7 @@ class Log:
 
     def __init__(self, conn, tarefa):
         self.conn, self.tarefa, self.seq, self.buf, self.total = conn, tarefa, 0, [], 0
+        self.ultimo = time.time()
 
     def __call__(self, texto):
         for linha in str(texto).splitlines() or [""]:
@@ -56,10 +58,11 @@ class Log:
             self.total += 1
             self.seq += 1
             self.buf.append((self.tarefa, self.seq, linha[:2000]))
-        if len(self.buf) >= 50:
+        if len(self.buf) >= 50 or time.time() - self.ultimo >= 2:
             self.gravar()
 
     def gravar(self):
+        self.ultimo = time.time()
         if not self.buf:
             return
         with self.conn.cursor() as cur:
@@ -104,7 +107,12 @@ def soltar_trava():
         pass
 
 
-def rodar_comando(log, cmd, env):
+def sem_pilha(linha):
+    """Na comparação, esconde a pilha de erros do Python (frames, 'During handling...') e deixa só as mensagens de erro, que é o que a pessoa lê."""
+    return not (not linha.strip() or linha[0] in " \t" or linha.startswith(("Traceback", "The above exception", "During handling", "...")))
+
+
+def rodar_comando(log, cmd, env, filtro=None):
     """Roda o comando mandando a saída para o log. Devolve o código de saída."""
     log("$ " + " ".join(cmd))
     p = subprocess.Popen(cmd, cwd=RAIZ, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
@@ -123,8 +131,8 @@ def rodar_comando(log, cmd, env):
             l = fila.get(timeout=1)
             if l is None:
                 fim_da_saida = True
-            else:
-                log(l)
+            elif filtro is None or filtro(l):
+                log(l[:400] if filtro else l)
         except queue.Empty:
             pass
         if time.time() - ultimo_flush >= 1:
@@ -145,12 +153,12 @@ def env_pipeline():
     return env
 
 
-def comando_da_fonte(reg, simular):
+def comando_da_fonte(reg, simular, verificar=False):
     cmd = list(reg["comando"])
     script = cmd[0]
     if not (script.startswith("fontes/") and script.endswith(".py") and ".." not in script and (RAIZ / script).is_file()):
         raise ValueError(f"comando inválido no manifesto: {script}")
-    return [sys.executable, "-m", "dwlib.rodar", *cmd] + (["--simular"] if simular else [])
+    return [sys.executable, "-m", "dwlib.rodar", *cmd] + (["--simular"] if simular else []) + (["--verificar"] if verificar else [])
 
 
 def atualizar_uma(conn, log, fonte_id, simular):
@@ -188,6 +196,28 @@ def atualizar_uma(conn, log, fonte_id, simular):
     return True, f"{nome}: ok"
 
 
+def verificar_uma(conn, log, fonte_id):
+    """Compara a fonte com o banco (o --verificar do pipeline: não baixa a carga nem grava). Devolve (ok, texto)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT nome, comando, verificavel FROM catalogo.fontes_registro WHERE id = %s", (fonte_id,))
+        r = cur.fetchone()
+    if r is None or not r[2]:
+        log(f"fonte {fonte_id}: sem comparação leve com a origem")
+        return False, f"{fonte_id}: sem comparação leve"
+    nome, comando, _ = r
+    log(f"--- {nome}: fonte x banco")
+    try:
+        cmd = comando_da_fonte({"comando": comando}, False, verificar=True)
+    except ValueError as e:
+        log(str(e))
+        return False, f"{nome}: {e}"
+    codigo = rodar_comando(log, cmd, env_pipeline(), filtro=sem_pilha)
+    if codigo != 0:
+        log(f"FALHOU a comparação: {nome} (código {codigo}). A origem pode estar fora do ar; nada foi gravado.")
+        return False, f"{nome}: a comparação falhou (código {codigo})"
+    return True, f"{nome}: comparada"
+
+
 def fechar_versao(conn, log, motivo):
     try:
         with conn.cursor() as cur:
@@ -206,6 +236,22 @@ def executar(conn, t):
             resumo = backup.fazer_backup(log, PASTA_BACKUPS, t["etiqueta"], PG["host"], PG["port"], PG["dbname"], os.environ.get("BACKUP_PASSWORD", ""))
             log.gravar()
             finalizar(conn, t["id"], True, resumo, 0)
+            return
+        if tipo in ("verificar_fonte", "verificar_fontes"):      # só leitura: não precisa da trava das atualizações
+            if tipo == "verificar_fonte":
+                ids = [t["fonte"]]
+            else:
+                with conn.cursor() as cur:
+                    cur.execute("""SELECT r.id FROM catalogo.fontes_registro r JOIN catalogo.fontes_config c ON c.fonte = r.id
+                                    WHERE c.ativa AND r.verificavel ORDER BY r.nome""")
+                    ids = [x[0] for x in cur.fetchall()]
+            log(f"=== {tipo} (só leitura: nada é baixado nem gravado) | fontes: {', '.join(ids) or 'nenhuma'} ===")
+            resultados = [verificar_uma(conn, log, i) for i in ids]
+            falhas = [txt for ok, txt in resultados if not ok]
+            resumo = (f"{len(resultados) - len(falhas)} comparada(s), {len(falhas)} com falha: " + "; ".join(falhas)) if falhas else f"{len(resultados)} fonte(s) comparada(s); leia o log"
+            log("=== RESULTADO: " + resumo + " ===")
+            log.gravar()
+            finalizar(conn, t["id"], not falhas, resumo, 1 if falhas else 0)
             return
         # atualizações: trava compartilhada com o agendador do Windows
         if not pegar_trava(t["id"]):

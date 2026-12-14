@@ -156,7 +156,8 @@ def main():
         h.raise_for_status()
         cur = conn.cursor()
         cur.execute(f"SELECT count(*) FROM {T} WHERE vigente_ate IS NULL")
-        log(f"camada do Sisema: {re.search(r'numberMatched=.(\\d+)', h.text).group(1)} poligonos | banco (vigentes): {cur.fetchone()[0]}")
+        achado = re.search(r'numberMatched="(\d+)"', h.text)
+        log(f"camada do Sisema: {achado.group(1) if achado else 'resposta sem numberMatched'} poligonos | banco (vigentes): {cur.fetchone()[0]}")
         return 0
 
     imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], CFG["camada"], CAMPOS_IMPRESSAO, "id", pagina=CFG["pagina"])
