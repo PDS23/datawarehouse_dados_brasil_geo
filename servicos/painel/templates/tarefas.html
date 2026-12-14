@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Tarefas · Painel do banco{% endblock %}
+{% block cabeca %}{% if atualizar %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block conteudo %}
+<h1>Tarefas</h1>
+<p class="sub">O que foi pedido pelo painel, por quem e como terminou.{% if atualizar %} Esta página se atualiza sozinha enquanto houver tarefa em andamento.{% endif %}</p>
+{% if not vivo %}<div class="aviso"><b>O executor não está respondendo.</b> Pedidos na fila esperam por ele.</div>{% endif %}
+{% if lista %}
+<table>
+  <thead><tr><th>#</th><th>O quê</th><th>Pedida por</th><th>Quando</th><th>Situação</th><th>Resultado</th></tr></thead>
+  <tbody>
+  {% for t in lista %}
+  {% set st = {'pendente': ('Na fila', 'neutro'), 'rodando': ('Rodando', 'atencao'), 'ok': ('Concluída', 'ok'), 'falhou': ('Falhou', 'erro'), 'cancelada': ('Cancelada', 'neutro')}[t.status] %}
+  <tr>
+    <td><a href="/tarefas/{{ t.id }}">{{ t.id }}</a></td>
+    <td>{{ {'atualizar_fonte': 'Atualizar fonte', 'atualizar_agendadas': 'Atualizar fontes agendadas', 'backup': 'Backup'}[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}{% if t.etiqueta %} <code>{{ t.etiqueta }}</code>{% endif %}{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</td>
+    <td>{{ t.solicitada_por }}</td>
+    <td>{{ t.solicitada_em | data }}</td>
+    <td><span class="selo {{ st[1] }}">{{ st[0] }}</span></td>
+    <td class="suave">{{ (t.resumo or '')[:160] }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nenhuma tarefa pedida ainda. Peça em <a href="/acoes">Ações</a>.</p>{% endif %}
+{% endblock %}

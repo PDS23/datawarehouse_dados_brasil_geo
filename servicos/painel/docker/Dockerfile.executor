@@ -1,0 +1,28 @@
+# Imagem do executor do painel (servicos/painel): Python + as bibliotecas dos pipelines + cliente do PostgreSQL 18 (pg_dump, pg_restore).
+# As dependências dos pipelines vêm de pipelines/docker/requirements.txt (contexto adicional "pipelines" do compose): uma lista só.
+# O cliente vem do repositório oficial do PostgreSQL (PGDG), na mesma versão principal do servidor (o pg_dump não lê servidor mais novo que ele).
+# O código NÃO vai na imagem: o repositório é montado em /app. Reconstruir só quando os requirements mudarem.
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app/pipelines \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSLo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && . /etc/os-release \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-18 \
+ && apt-get purge -y curl && apt-get autoremove -y \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=pipelines requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt
+
+WORKDIR /app
+ENTRYPOINT ["python", "servicos/painel/scripts/executor.py"]

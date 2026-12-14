@@ -20,11 +20,11 @@ Push-Location $infra
 try {
     $base = @("compose", "-f", "docker-compose.stack.yml", "-f", "docker-compose.painel.yml", "--profile", "painel")
     switch ($Comando) {
-        "up"      { & docker @base up -d --build painel; if ($LASTEXITCODE -eq 0) { Write-Host "Painel em http://127.0.0.1:8088 (entre com o login de administrador do banco)." -ForegroundColor Green } }
-        "down"    { & docker @base stop painel; & docker @base rm -f painel }
-        "restart" { & docker restart dw-painel }
-        "logs"    { & docker logs --tail 80 dw-painel }
-        "status"  { & docker ps --filter "name=dw-painel" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" }
+        "up"      { & docker @base up -d --build painel executor; if ($LASTEXITCODE -eq 0) { Write-Host "Painel em http://127.0.0.1:8088 (entre com o login de administrador do banco)." -ForegroundColor Green } }
+        "down"    { & docker @base stop painel executor; & docker @base rm -f painel executor }
+        "restart" { & docker restart dw-painel dw-executor }
+        "logs"    { & docker logs --tail 60 dw-painel; & docker logs --tail 60 dw-executor }
+        "status"  { & docker ps --filter "name=dw-painel" --filter "name=dw-executor" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" }
     }
     exit $LASTEXITCODE
 }

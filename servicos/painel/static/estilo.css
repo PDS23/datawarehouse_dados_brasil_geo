@@ -43,3 +43,6 @@ label { display:block; margin:12px 0 4px; font-weight:600; }
 input[type=text], input[type=password] { width:100%; padding:9px 10px; border:1px solid var(--linha); border-radius:6px; background:var(--fundo); color:var(--texto); font:inherit; }
 button { padding:9px 16px; border:0; border-radius:6px; background:var(--acento); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
 button.link { background:none; color:var(--acento); padding:4px 8px; font-weight:400; text-decoration:underline; }
+pre.log { max-height:560px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-size:12.5px; }
+label.inline { display:inline-block; font-weight:400; margin:6px 0; }
+label.inline input { margin-right:6px; }

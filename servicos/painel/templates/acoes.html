@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Ações · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Ações</h1>
+<p class="sub">O painel pede; quem executa é o executor, que registra tudo em <a href="/tarefas">Tarefas</a>. Cada ação pede confirmação antes.</p>
+
+{% if not vivo %}
+<div class="aviso"><b>O executor não está respondendo.</b> Os pedidos entram na fila e esperam. Suba-o com <code>.\infra\scripts\painel.ps1 up</code>{% if visto %} (visto pela última vez em {{ visto | data }}){% endif %}.</div>
+{% endif %}
+
+<div class="cartao">
+  <h2 class="topo0">Atualizar as fontes agendadas</h2>
+  {% if agendadas %}
+  <p>Roda, uma por vez, as {{ agendadas | length }} fontes que estão ativas e na agenda. Uma que falha não derruba as outras. Só baixa o que mudou na origem.</p>
+  <p class="suave">{% for f in agendadas %}{{ f.nome }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="atualizar_agendadas">
+    <label class="inline"><input type="checkbox" name="simular" value="1"> Só simular (não grava nada)</label>
+    <p><button type="submit">Continuar…</button></p>
+  </form>
+  {% else %}<p class="suave">Nenhuma fonte está ativa e na agenda neste banco.</p>{% endif %}
+</div>
+
+<div class="cartao">
+  <h2 class="topo0">Atualizar ou carregar uma fonte</h2>
+  <p>Abra a fonte em <a href="/">Fontes</a> e use o botão da página dela. Fontes ainda não instaladas aparecem com “Carregar esta fonte”.</p>
+</div>
+
+<div class="cartao">
+  <h2 class="topo0">Fazer backup agora</h2>
+  <p>Copia o banco inteiro (pg_dump) para a pasta de backups. Pode levar de 10 a 20 minutos para um banco grande; o banco continua em uso.</p>
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="backup">
+    <label for="etiqueta">Etiqueta (opcional)</label>
+    <input type="text" id="etiqueta" name="etiqueta" maxlength="30" pattern="[A-Za-z0-9\-]*" placeholder="ex.: antes-da-limpeza">
+    <p class="suave">Backups com etiqueta nunca são apagados pela retenção automática.</p>
+    <p><button type="submit">Continuar…</button></p>
+  </form>
+</div>
+{% endblock %}

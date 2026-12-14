@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titulo %}Painel do banco{% endblock %}</title>
 <link rel="stylesheet" href="/static/estilo.css">
+{% block cabeca %}{% endblock %}
 </head>
 <body>
 {% if usuario %}
@@ -12,6 +13,8 @@
   <span class="marca">Painel do banco</span>
   <nav>
     <a href="/" class="{{ 'ativo' if atual == '/' or atual.startswith('/fontes') else '' }}">Fontes</a>
+    <a href="/acoes" class="{{ 'ativo' if atual.startswith('/acoes') else '' }}">Ações</a>
+    <a href="/tarefas" class="{{ 'ativo' if atual.startswith('/tarefas') else '' }}">Tarefas</a>
     <a href="/backups" class="{{ 'ativo' if atual == '/backups' else '' }}">Backups</a>
     <a href="/espaco" class="{{ 'ativo' if atual == '/espaco' else '' }}">Espaço</a>
   </nav>

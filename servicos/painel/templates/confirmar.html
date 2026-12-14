@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Confirmar</h1>
+<div class="cartao">
+{% if tipo == 'atualizar_fonte' %}
+  <p><b>{% if ativar %}Carregar{% else %}Atualizar{% endif %} a fonte {{ reg.nome }}</b>{% if simular %} <span class="selo neutro">simulação</span>{% endif %}</p>
+  {% if ativar and not simular %}<div class="aviso">Esta fonte ainda não faz parte do banco. Ao confirmar, ela será <b>ativada</b> e carregada.</div>{% endif %}
+  <dl class="ficha">
+    <dt>Origem</dt><dd>{{ reg.orgao }}</dd>
+    <dt>Tabelas</dt><dd>{% for t in estado.tabelas %}<code>{{ t }}</code> {% endfor %}</dd>
+    <dt>Comando</dt><dd><code>{{ reg.comando | join(' ') }}{% if simular %} --simular{% endif %}</code></dd>
+    <dt>Duração</dt><dd>{% if media %}cerca de {{ '%.0f' | format(media) if media >= 1 else 'menos de 1' }} min (média das cargas anteriores){% else %}sem histórico para estimar{% endif %}</dd>
+  </dl>
+  {% if reg.aviso %}<div class="aviso">{{ reg.aviso }}</div>{% endif %}
+  <p>{% if simular %}Nada é gravado: o pipeline lê a fonte e mostra o que mudaria.{% else %}O pipeline lê a fonte e só grava se houver mudança. Nada é apagado (as versões antigas ficam fechadas).{% endif %}</p>
+{% elif tipo == 'atualizar_agendadas' %}
+  <p><b>Atualizar as {{ agendadas | length }} fontes agendadas</b>{% if simular %} <span class="selo neutro">simulação</span>{% endif %}</p>
+  <ul>{% for f in agendadas %}<li>{{ f.nome }} <span class="suave">({{ f.orgao }})</span></li>{% endfor %}</ul>
+  <p>Roda uma por vez; uma que falha não derruba as outras. {% if simular %}Nada é gravado.{% else %}Só grava o que mudou na origem. O backup <b>não</b> é feito junto: se quiser um antes, faça em <a href="/acoes">Ações</a> primeiro.{% endif %}</p>
+  <div class="aviso">A ponte PRODES × município ainda é atualizada pela tarefa agendada do Windows, não por aqui.</div>
+{% else %}
+  <p><b>Fazer backup do banco</b>{% if etiqueta %} · etiqueta <code>{{ etiqueta }}</code>{% endif %}</p>
+  <p>Grava um dump completo na pasta de backups. A cópia para o Drive e a retenção continuam com o <code>backup_banco.ps1</code> do computador.</p>
+  <div class="aviso">O <code>globals.sql</code> deste backup sai <b>sem as senhas dos papéis</b>: numa restauração, os logins voltam sem senha e as senhas precisam ser definidas de novo. Os dados são completos.</div>
+{% endif %}
+  <form method="post" action="/acoes/executar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="tipo" value="{{ tipo }}">
+    <input type="hidden" name="fonte" value="{{ fonte }}">
+    <input type="hidden" name="simular" value="{{ '1' if simular else '' }}">
+    <input type="hidden" name="etiqueta" value="{{ etiqueta }}">
+    <input type="hidden" name="ativar" value="{{ '1' if ativar else '' }}">
+    <p><button type="submit">Confirmar e pedir</button> <a href="{{ '/fontes/' ~ fonte if fonte else '/acoes' }}">Cancelar</a></p>
+  </form>
+</div>
+{% endblock %}

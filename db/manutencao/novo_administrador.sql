@@ -11,8 +11,8 @@
 CREATE ROLE :"nome" LOGIN IN ROLE administradores CONNECTION LIMIT 5;
 ALTER ROLE :"nome" SET statement_timeout = '60s';
 ALTER ROLE :"nome" SET idle_in_transaction_session_timeout = '60s';
--- Enquanto o painel só lê, o login também só lê (defesa em camadas); sai daqui quando o painel ganhar ações.
-ALTER ROLE :"nome" SET default_transaction_read_only = on;
+-- Não há `default_transaction_read_only` aqui: o painel pede tarefas pela função catalogo.solicitar_tarefa(), que grava na fila.
+-- A proteção é de privilégio: o grupo só tem SELECT no catálogo e EXECUTE nessa função (db/esquema/tarefas.sql); não escreve em nenhuma outra tabela.
 
 SELECT r.rolname, r.rolcanlogin, r.rolconnlimit, r.rolconfig, pg_has_role(r.rolname, 'administradores', 'MEMBER') AS administrador,
        a.rolpassword IS NOT NULL AS tem_senha

@@ -23,6 +23,22 @@
   </dl>
 </div>
 
+<h2>Ações</h2>
+<div class="cartao">
+{% if registro.modo_de_carga == 'completa' %}
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="atualizar_fonte">
+    <input type="hidden" name="fonte" value="{{ registro.id }}">
+    <label class="inline"><input type="checkbox" name="simular" value="1"> Só simular (não grava nada)</label>
+    <p class="base0"><button type="submit">{% if estado.ativa %}Atualizar agora{% else %}Carregar esta fonte{% endif %}</button></p>
+  </form>
+{% elif registro.modo_de_carga == 'parametrizada' %}
+  <p class="base0 topo0">Esta fonte precisa de parâmetros ({{ registro.parametros | join('; ') }}). O painel ainda não roda fontes assim; use o comando no terminal.</p>
+{% else %}
+  <p class="base0 topo0">A fonte não permite a coleta hoje.</p>
+{% endif %}
+</div>
+
 <h2>Configuração desta instalação</h2>
 <div class="cartao">
   <dl class="ficha">
@@ -32,7 +48,7 @@
     <dt>Última carga concluída</dt><dd>{{ estado.ultima_carga_em | data }} <span class="suave">({{ estado.dias_desde_ultima_carga | dias }})</span></dd>
     <dt>Último dado novo</dt><dd>{{ estado.ultimo_dado_novo_em | data }}</dd>
   </dl>
-  <p class="suave base0">Nesta fase o painel só mostra. Mudar a configuração e disparar a atualização chegam nas próximas fases.</p>
+  <p class="suave base0">Mudar a configuração (agenda e frequência) chega na próxima fase.</p>
 </div>
 
 <h2>Últimas tentativas de atualização</h2>

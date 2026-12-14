@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Tarefa {{ t.id }} · Painel do banco{% endblock %}
+{% block cabeca %}{% if atualizar %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block conteudo %}
+{% set st = {'pendente': ('Na fila', 'neutro'), 'rodando': ('Rodando', 'atencao'), 'ok': ('Concluída', 'ok'), 'falhou': ('Falhou', 'erro'), 'cancelada': ('Cancelada', 'neutro')}[t.status] %}
+<p class="suave"><a href="/tarefas">← Tarefas</a></p>
+<h1>Tarefa {{ t.id }}: {{ {'atualizar_fonte': 'Atualizar fonte', 'atualizar_agendadas': 'Atualizar fontes agendadas', 'backup': 'Backup'}[t.tipo] }}{% if t.fonte_nome %}: {{ t.fonte_nome }}{% endif %}
+  <span class="selo {{ st[1] }}">{{ st[0] }}</span>{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</h1>
+<p class="sub">Pedida por {{ t.solicitada_por }} em {{ t.solicitada_em | data }}{% if t.iniciada_em %} · começou {{ t.iniciada_em | data }}{% endif %}{% if t.finalizada_em %} · terminou {{ t.finalizada_em | data }}{% endif %}</p>
+{% if atualizar %}<p class="suave">Atualizando sozinha a cada 3 segundos.</p>{% endif %}
+{% if t.status == 'pendente' and not vivo %}<div class="aviso">O executor não está respondendo; o pedido espera na fila.</div>{% endif %}
+{% if t.resumo %}<div class="{{ 'erro-msg' if t.status == 'falhou' else 'cartao' }}">{{ t.resumo }}</div>{% endif %}
+{% if t.status == 'pendente' %}
+<form method="post" action="/tarefas/{{ t.id }}/cancelar"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Cancelar o pedido</button></form>
+{% endif %}
+<h2>Log</h2>
+{% if linhas %}
+<p class="suave">{% if total > linhas | length %}Mostrando as últimas {{ linhas | length }} de {{ total }} linhas. <a href="/tarefas/{{ t.id }}?completo=1">Ver tudo</a>{% else %}{{ total }} linhas{% endif %}</p>
+<pre class="log">{% for l in linhas %}{{ l.linha }}
+{% endfor %}</pre>
+{% else %}<p class="suave">Ainda sem log.</p>{% endif %}
+{% endblock %}

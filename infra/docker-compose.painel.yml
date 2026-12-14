@@ -1,5 +1,5 @@
 # Painel de administração do banco (servicos/painel): a interface web para quem administra o banco sem programar.
-# Fase 2: só leitura (estado das fontes, backups e espaço). A pessoa entra com o login do banco dela e só passa se for membro de `administradores`
+# Fase 3: além de mostrar, o painel PEDE tarefas (atualizar fontes, fazer backup); quem executa é o serviço `executor`, sem porta publicada. A pessoa entra com o login do banco dela e só passa se for membro de `administradores`
 # (db/esquema/administracao.sql; criar o login: db/manutencao/novo_administrador.sql). O painel não tem senha própria.
 #
 # Escuta SÓ em 127.0.0.1 desta máquina. Abrir para outras máquinas (Tailscale, proxy) é decisão de quem instala e não vem pronto.
@@ -44,3 +44,35 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+  # Executa o que o administrador pede no painel (fila catalogo.tarefas): atualizar fontes (como o contêiner etl) e fazer backup (pg_dump pela rede).
+  # Sem porta publicada. Guarda a senha do papel etl (pipelines) e a do papel backup: por isso é separado do painel, que fica exposto em 127.0.0.1.
+  # BACKUP_PASSWORD: infra/scripts/senha_papel_servico.ps1 -Papel backup -Variavel BACKUP_PASSWORD (sem ela, só o backup falha).
+  executor:
+    build:
+      context: ../servicos/painel/docker
+      dockerfile: Dockerfile.executor
+      additional_contexts:
+        pipelines: ../pipelines/docker
+    image: dw-executor:local
+    container_name: dw-executor
+    profiles: ["painel"]
+    restart: unless-stopped
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      PGHOST: postgis
+      PGPORT: "5432"
+      PGDATABASE: data_warehouse
+      ETL_PASSWORD: ${ETL_PASSWORD:?defina ETL_PASSWORD no .env (rode infra/scripts/criar_papel_etl.ps1)}
+      BACKUP_PASSWORD: ${BACKUP_PASSWORD:-}
+      DW_PASTA_BACKUPS: /backups
+      TZ: America/Sao_Paulo
+    volumes:
+      - ..:/app                                                 # como o contêiner etl: os pipelines gravam em bruto/ e processado/
+      - ${DW_BACKUP_DIR:-../_backups}:/backups                  # onde o backup grava
+    working_dir: /app
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

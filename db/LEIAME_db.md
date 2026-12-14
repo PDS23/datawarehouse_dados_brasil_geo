@@ -90,6 +90,12 @@ docker exec -it dw-postgis psql -U postgres -c "\password admin_dw"
 
 Onde o `pg_hba.conf` é restritivo, libere o grupo na rede: `host data_warehouse +administradores samenet scram-sha-256` (e `SELECT pg_reload_conf();`). Depois, `.\infra\scripts\painel.ps1 up`.
 
+O que o administrador pede pelo painel (atualizar fontes, fazer backup) passa pela fila `catalogo.tarefas` (`db/esquema/tarefas.sql`): o grupo só **lê** o catálogo e
+só **escreve** chamando `catalogo.solicitar_tarefa()` (que confere o grupo, valida o pedido e grava quem pediu); o contêiner executor, com o papel `etl`, roda e grava o
+log em `catalogo.tarefas_log`. O papel `backup` (só leitura de todos os dados, nasce sem senha) faz o `pg_dump` do botão de backup: defina a senha com
+`.\infra\scripts\senha_papel_servico.ps1 -Papel backup -Variavel BACKUP_PASSWORD` e, onde o `pg_hba.conf` é restritivo, libere-o
+(`host data_warehouse backup samenet scram-sha-256`). Detalhes em [`servicos/painel/LEIAME_painel.md`](../servicos/painel/LEIAME_painel.md).
+
 ## Equipe, espaços de trabalho e resultados registrados
 
 Colegas com login próprio são membros do grupo `equipe`. Cada um tem o seu schema `espaco_<login>`: só a pessoa cria, altera e apaga ali, e os outros membros da equipe leem. As fontes

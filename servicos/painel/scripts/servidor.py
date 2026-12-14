@@ -1,12 +1,13 @@
-"""Painel de administração do banco (fase 2: só leitura).
+"""Painel de administração do banco (fase 3: lê e pede tarefas).
 
-Páginas: estado das fontes, detalhe de cada fonte, backups e espaço. A pessoa entra com o login do banco dela e só passa se for membro do grupo
+Páginas: estado das fontes, detalhe de cada fonte, ações (atualizar fontes, fazer backup), tarefas, backups e espaço. A pessoa entra com o login do banco dela e só passa se for membro do grupo
 `administradores`. Não há senha própria do painel nem senha padrão; a senha digitada fica só na memória do servidor, durante a sessão, e nunca vai
 para o cookie. Escuta só dentro do contêiner; o compose a publica em 127.0.0.1 (ver infra/docker-compose.painel.yml).
 
 Rodar (já é o comando do contêiner):  python servicos/painel/scripts/servidor.py
 """
 import os
+import re
 import secrets
 import sys
 import time
@@ -201,6 +202,88 @@ def espaco(request: Request, s: dict = Depends(exigir)):
     with _conectar(s) as conn:
         b = dados.banco(conn)
     return _pagina(request, s, "espaco.html", banco=b, disco=dados.disco(CFG["pasta_backups"]))
+
+
+def _erro(request, s, mensagem, status=400):
+    resposta = _pagina(request, s, "erro.html", mensagem=mensagem)
+    resposta.status_code = status
+    return resposta
+
+
+def _csrf_ok(s, valor):
+    return bool(valor) and secrets.compare_digest(valor, s["csrf"])
+
+
+@app.get("/acoes", response_class=HTMLResponse)
+def acoes(request: Request, s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        vivo, visto = dados.executor(conn)
+        agendadas = dados.agendadas(conn)
+    return _pagina(request, s, "acoes.html", vivo=vivo, visto=visto, agendadas=agendadas)
+
+
+@app.get("/acoes/confirmar", response_class=HTMLResponse)
+def confirmar(request: Request, tipo: str, fonte: str = "", simular: str = "", etiqueta: str = "", s: dict = Depends(exigir)):
+    if tipo not in dados.TIPOS_TAREFA:
+        return _erro(request, s, "Tipo de ação desconhecido.")
+    ctx = {"tipo": tipo, "fonte": fonte, "simular": simular == "1", "etiqueta": etiqueta.strip(), "ativar": False, "media": None, "agendadas": [], "reg": None}
+    with _conectar(s) as conn:
+        if tipo == "atualizar_fonte":
+            d = dados.fonte(conn, fonte)
+            if d is None:
+                return _erro(request, s, "Essa fonte não existe no registro.")
+            if d["registro"]["modo_de_carga"] != "completa":
+                return _erro(request, s, "O painel só roda fontes de carga completa. Essa precisa de parâmetros ou está bloqueada na origem.")
+            ctx.update(reg=d["registro"], estado=d["estado"], ativar=not d["estado"]["ativa"], media=dados.duracao_media_min(conn, d["estado"]["tabelas"]))
+        elif tipo == "atualizar_agendadas":
+            ctx["agendadas"] = dados.agendadas(conn)
+            if not ctx["agendadas"]:
+                return _erro(request, s, "Nenhuma fonte está ativa e na atualização agendada neste banco.")
+        else:
+            if ctx["etiqueta"] and not re.fullmatch(r"[A-Za-z0-9-]{1,30}", ctx["etiqueta"]):
+                return _erro(request, s, "A etiqueta aceita só letras, números e hífen (até 30 caracteres).")
+            ctx["simular"] = False
+    return _pagina(request, s, "confirmar.html", **ctx)
+
+
+@app.post("/acoes/executar")
+def executar(request: Request, tipo: str = Form(...), fonte: str = Form(""), simular: str = Form(""), etiqueta: str = Form(""), ativar: str = Form(""),
+             csrf: str = Form(""), s: dict = Depends(exigir)):
+    if not _csrf_ok(s, csrf):
+        return _erro(request, s, "Pedido recusado (sessão inválida). Volte e tente de novo.", 403)
+    with _conectar(s) as conn:
+        novo, erro = dados.solicitar(conn, tipo, fonte or None, simular == "1", etiqueta.strip() or None, ativar == "1")
+    if erro:
+        return _erro(request, s, "O banco recusou o pedido: " + erro)
+    return RedirectResponse(f"/tarefas/{novo}", status_code=303)
+
+
+@app.get("/tarefas", response_class=HTMLResponse)
+def lista_tarefas(request: Request, s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        lista = dados.tarefas(conn)
+        vivo, visto = dados.executor(conn)
+    ativa = any(t["status"] in ("pendente", "rodando") for t in lista)
+    return _pagina(request, s, "tarefas.html", lista=lista, vivo=vivo, atualizar=ativa)
+
+
+@app.get("/tarefas/{id_}", response_class=HTMLResponse)
+def ver_tarefa(request: Request, id_: int, completo: str = "", s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        t, linhas, total = dados.tarefa(conn, id_, 100000 if completo == "1" else 400)
+        vivo, visto = dados.executor(conn)
+    if t is None:
+        return _erro(request, s, "Essa tarefa não existe.", 404)
+    return _pagina(request, s, "tarefa.html", t=t, linhas=linhas, total=total, vivo=vivo, atualizar=t["status"] in ("pendente", "rodando"), completo=completo == "1")
+
+
+@app.post("/tarefas/{id_}/cancelar")
+def cancelar_tarefa(request: Request, id_: int, csrf: str = Form(""), s: dict = Depends(exigir)):
+    if not _csrf_ok(s, csrf):
+        return _erro(request, s, "Pedido recusado (sessão inválida). Volte e tente de novo.", 403)
+    with _conectar(s) as conn:
+        dados.cancelar(conn, id_)
+    return RedirectResponse(f"/tarefas/{id_}", status_code=303)
 
 
 if __name__ == "__main__":

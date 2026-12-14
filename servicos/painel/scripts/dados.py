@@ -131,3 +131,77 @@ def autenticar(host, porta, banco_, usuario, senha):
     except psycopg.OperationalError:
         return False, "recusado"
     return (True, "") if eh_admin else (False, "sem_papel")
+
+
+# ---- tarefas (fase 3): o painel só pede; quem executa é o executor ---------------------------------------------------------------------------------------------------
+
+STATUS_TAREFA = {"pendente": ("Na fila", "neutro"), "rodando": ("Rodando", "atencao"), "ok": ("Concluída", "ok"), "falhou": ("Falhou", "erro"), "cancelada": ("Cancelada", "neutro")}
+TIPOS_TAREFA = {"atualizar_fonte": "Atualizar fonte", "atualizar_agendadas": "Atualizar fontes agendadas", "backup": "Backup"}
+
+
+def executor(conn):
+    """(vivo, visto_em): o executor grava um batimento a cada ~5 s; parado há mais de 30 s = não está rodando."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT visto_em, now() - visto_em < interval '30 seconds' AS vivo FROM catalogo.executor_estado WHERE id = 1")
+        r = cur.fetchone()
+    return (bool(r and r["vivo"]), r["visto_em"] if r else None)
+
+
+def tarefas(conn, limite=40):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT t.*, r.nome AS fonte_nome FROM catalogo.tarefas t LEFT JOIN catalogo.fontes_registro r ON r.id = t.fonte
+                        ORDER BY t.id DESC LIMIT %s""", (limite,))
+        return cur.fetchall()
+
+
+def tarefa(conn, id_, ultimas=400):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT t.*, r.nome AS fonte_nome FROM catalogo.tarefas t LEFT JOIN catalogo.fontes_registro r ON r.id = t.fonte WHERE t.id = %s""", (id_,))
+        t = cur.fetchone()
+        if t is None:
+            return None, [], 0
+        cur.execute("SELECT count(*) AS n FROM catalogo.tarefas_log WHERE tarefa = %s", (id_,))
+        total = cur.fetchone()["n"]
+        cur.execute("""SELECT em, linha FROM (SELECT seq, em, linha FROM catalogo.tarefas_log WHERE tarefa = %s ORDER BY seq DESC LIMIT %s) x ORDER BY seq""", (id_, ultimas))
+        linhas = cur.fetchall()
+    return t, linhas, total
+
+
+def agendadas(conn):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT fonte, nome, orgao FROM catalogo.v_estado_fontes WHERE ativa AND na_agenda AND modo_de_carga = 'completa' ORDER BY nome""")
+        return cur.fetchall()
+
+
+def duracao_media_min(conn, tabelas):
+    if not tabelas:
+        return None
+    with conn.cursor() as cur:
+        cur.execute("""SELECT avg(extract(epoch FROM finalizada_em - iniciada_em)) / 60 FROM catalogo.cargas
+                        WHERE status = 'ok' AND finalizada_em IS NOT NULL AND dataset = ANY (%s)""", (tabelas,))
+        v = cur.fetchone()[0]
+    return None if v is None else float(v)
+
+
+def solicitar(conn, tipo, fonte=None, simular=False, etiqueta=None, ativar=False):
+    """Pede a tarefa pela função do banco (que valida e registra quem pediu). Devolve (id, erro)."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT catalogo.solicitar_tarefa(%s, %s, %s, %s, %s)", (tipo, fonte, simular, etiqueta or None, ativar))
+            novo = cur.fetchone()[0]
+        conn.commit()
+        return novo, None
+    except psycopg.errors.RaiseException as e:
+        conn.rollback()
+        return None, str(e).splitlines()[0]
+    except psycopg.errors.CheckViolation:
+        conn.rollback()
+        return None, "pedido inválido (confira a etiqueta: só letras, números e hífen, até 30)"
+
+
+def cancelar(conn, id_):
+    with conn.cursor() as cur:
+        cur.execute("SELECT catalogo.cancelar_tarefa(%s)", (id_,))
+        ok = cur.fetchone()[0]
+    conn.commit()
+    return ok
