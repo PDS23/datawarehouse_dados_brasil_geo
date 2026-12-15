@@ -88,14 +88,16 @@ A agenda é a tabela `catalogo.agenda`: uma linha por rotina (comparar com a ori
   quem dispara é só o papel `etl`, pela função `catalogo.disparar_agenda()`;
 - o painel avisa quando o executor está parado: **com ele parado a agenda não dispara**.
 
-Ainda **não** estão na agenda: a ponte PRODES × município (é um script do Windows, `analises/ponte_prodes_municipio`) e a cópia do backup para o Drive. Enquanto isso, as tarefas
-agendadas do Windows seguem fazendo a atualização completa, e a agenda interna pode rodar em paralelo (veja "Convivência com o Windows").
+A **ponte PRODES × município** acompanha o PRODES: depois de uma atualização do PRODES que terminou bem (pelo botão ou pela agenda), o executor roda
+`analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.py` (só acrescenta os pares dos polígonos novos e registra o resultado). Ainda **não** está na agenda a cópia do backup
+para o Drive, que depende do Drive instalado no Windows. Enquanto isso, as tarefas agendadas do Windows seguem fazendo a atualização completa, e a agenda interna pode rodar em
+paralelo (veja "Convivência com o Windows").
 
 ## Convivência com o Windows
 
 As tarefas agendadas do Windows (`pipelines/atualizar_fontes.ps1`, `db/manutencao/backup_banco.ps1`) continuam valendo e não foram alteradas. A atualização do painel e a do Windows usam a mesma
 trava, então nunca rodam juntas (a que chegar depois avisa e não roda). Para testar a agenda interna sem duplicar trabalho, ligue só as rotinas que não duplicam: comparar com a origem (só
-leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualização e a retenção reais no Windows até a ponte do PRODES e a cópia para o Drive terem passagem para o painel.
+leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualização e a retenção reais no Windows até a agenda interna provar um ciclo e a cópia para o Drive ter para onde ir.
 
 ## Segurança em camadas
 

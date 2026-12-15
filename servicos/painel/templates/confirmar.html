@@ -30,7 +30,7 @@
   <p><b>Atualizar as {{ agendadas | length }} fontes agendadas</b>{% if simular %} <span class="selo neutro">simulação</span>{% endif %}</p>
   <ul>{% for f in agendadas %}<li>{{ f.nome }} <span class="suave">({{ f.orgao }})</span></li>{% endfor %}</ul>
   <p>Roda uma por vez; uma que falha não derruba as outras. {% if simular %}Nada é gravado.{% else %}Só grava o que mudou na origem. O backup <b>não</b> é feito junto: se quiser um antes, faça em <a href="/acoes">Ações</a> primeiro.{% endif %}</p>
-  <div class="aviso">A ponte PRODES × município ainda é atualizada pela tarefa agendada do Windows, não por aqui.</div>
+  <p class="suave">Depois do PRODES, roda também a ponte PRODES × município (só acrescenta os pares dos polígonos novos).</p>
 {% elif tipo == 'retencao' %}
   <p><b>Retenção das versões fechadas</b> {% if simular %}<span class="selo neutro">só relatório</span>{% else %}<span class="selo erro">apaga de vez</span>{% endif %}</p>
   {% if simular %}

@@ -11,6 +11,7 @@ O que executa (nunca texto digitado por alguém):
                        `backups_manter` (catalogo.configuracao) e, se o pedido veio da agenda, pula quando já há um backup recente;
   retencao             db/manutencao/limpar_versoes_fechadas.py (apaga as versões fechadas além do prazo de db/retencao.yaml; com simular, só relata).
 Também dispara a AGENDA (catalogo.agenda): a cada ~20 s pede, pela função catalogo.disparar_agenda(), o que venceu; o pedido entra na mesma fila.
+Depois de uma fonte que tem resultado derivado (DERIVADOS: a ponte PRODES x município depois do PRODES), roda o passo derivado, com ou sem --simular como a fonte.
 Depois de uma atualização que gravou algo, fecha uma versão do banco (catalogo.fechar_versao_banco), como pipelines/atualizar_fontes.ps1.
 
 Convive com a atualização agendada do Windows: as duas usam a mesma trava (infra/logs/atualizar_fontes.lock) e nunca rodam ao mesmo tempo.
@@ -37,6 +38,8 @@ TRAVA = RAIZ / "infra" / "logs" / "atualizar_fontes.lock"
 PASTA_BACKUPS = os.environ.get("DW_PASTA_BACKUPS", "/backups")
 PG = {"host": os.environ.get("PGHOST", "postgis"), "port": int(os.environ.get("PGPORT", "5432")), "dbname": os.environ.get("PGDATABASE", "data_warehouse")}
 MAX_LINHAS = 20000
+# resultados derivados que acompanham uma fonte: depois dela (ok), o mesmo comando com o mesmo --simular. Como em pipelines/atualizar_fontes.ps1.
+DERIVADOS = {"prodes_desmatamento": [("Ponte PRODES x município", "analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.py")]}
 LIMITE_FONTE_SEGUNDOS = 6 * 3600
 INICIADO = datetime.now().astimezone()
 
@@ -256,6 +259,27 @@ def atualizar_uma(conn, log, fonte_id, simular):
     return True, f"{nome}: ok"
 
 
+def derivados_de(log, fonte_id, simular):
+    """Roda os resultados derivados da fonte (se houver). Devolve uma lista de (ok, texto), uma por passo."""
+    saida = []
+    for nome, script in DERIVADOS.get(fonte_id, []):
+        log(f"--- {nome}{' (simulação)' if simular else ''}")
+        if not (script.startswith("analises/") and script.endswith(".py") and ".." not in script and (RAIZ / script).is_file()):
+            log(f"script inválido ou ausente: {script}")
+            saida.append((False, f"{nome}: script ausente"))
+            continue
+        inicio = time.time()
+        codigo = rodar_comando(log, [sys.executable, "-m", "dwlib.rodar", script] + (["--simular"] if simular else []), env_pipeline())
+        minutos = (time.time() - inicio) / 60
+        if codigo != 0:
+            log(f"FALHOU: {nome} (código {codigo}, {minutos:.1f} min)")
+            saida.append((False, f"{nome}: falhou (código {codigo})"))
+        else:
+            log(f"ok: {nome} ({minutos:.1f} min)")
+            saida.append((True, f"{nome}: ok"))
+    return saida
+
+
 def verificar_uma(conn, log, fonte_id):
     """Compara a fonte com o banco (o --verificar do pipeline: não baixa a carga nem grava). Devolve (ok, texto)."""
     with conn.cursor() as cur:
@@ -352,7 +376,12 @@ def executar(conn, t):
                                     WHERE c.ativa AND c.na_agenda AND r.modo_de_carga = 'completa' ORDER BY r.id""")
                     ids = [x[0] for x in cur.fetchall()]
             log(f"=== {tipo} | simular: {t['simular']} | fontes: {', '.join(ids) or 'nenhuma'} ===")
-            resultados = [atualizar_uma(conn, log, i, t["simular"]) for i in ids]
+            resultados = []
+            for i in ids:
+                r = atualizar_uma(conn, log, i, t["simular"])
+                resultados.append(r)
+                if r[0]:                                              # a ponte só faz sentido se a fonte terminou bem
+                    resultados += derivados_de(log, i, t["simular"])
             falhas = [txt for ok, txt in resultados if not ok]
             if not t["simular"] and any(ok for ok, _ in resultados):
                 fechar_versao(conn, log, "atualização pelo painel em " + datetime.now().strftime("%Y-%m-%d %H:%M"))
@@ -360,7 +389,7 @@ def executar(conn, t):
                 resumo = f"{len(resultados) - len(falhas)} ok, {len(falhas)} com falha: " + "; ".join(falhas)
                 log("=== RESULTADO: " + resumo + " ===")
             else:
-                resumo = f"{len(resultados)} fonte(s) ok" + (" (simulação)" if t["simular"] else "")
+                resumo = f"{len(resultados)} passo(s) ok" + (" (simulação)" if t["simular"] else "")
                 log("=== RESULTADO: tudo ok ===")
             log.gravar()
             finalizar(conn, t["id"], not falhas, resumo, 1 if falhas else 0)

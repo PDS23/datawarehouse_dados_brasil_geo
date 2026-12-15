@@ -63,6 +63,7 @@ $passos = @(
     @("fontes/ana/bho/sql/01_tabelas.sql", $null),
     @("analises/desmatamento_imovel/sql/desmatamento_imovel_estrutura.sql", $null),
     @("analises/ponte_prodes_municipio/sql/01_estrutura.sql", $null),
+    @("analises/ponte_prodes_municipio/sql/02_permissoes_etl.sql", $null),
     @("db/esquema/fontes.sql", $null),
     @("db/esquema/fontes_registro_gerado.sql", $null),
     @("db/esquema/administracao.sql", $null),

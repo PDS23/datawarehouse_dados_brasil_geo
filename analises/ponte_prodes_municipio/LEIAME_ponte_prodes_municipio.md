@@ -12,8 +12,10 @@ cruzam a divisa entre municípios (uma coluna única esconderia o município viz
 ```
 analises/ponte_prodes_municipio/
 ├── sql/01_estrutura.sql                 tabela vazia, índices, chaves estrangeiras, view e permissões (a instalação do zero roda este arquivo)
+├── sql/02_permissoes_etl.sql            o papel `etl` (executor do painel) pode acrescentar pares e registrar o resultado desta ponte (função própria, nada além)
 └── scripts/
     ├── atualizar_ponte_municipio.ps1    completa a ponte com os polígonos vigentes que ainda não têm par (carga inicial e depois de cada atualização do PRODES)
+    ├── atualizar_ponte_municipio.py     o mesmo em Python, pelo papel `etl` (é o que o executor do painel roda depois do PRODES; aceita --simular, --paralelo, --lote)
     ├── refazer_ponte_municipio.ps1      reconstrói tudo ao lado e troca depois de validar (quando a malha municipal mudar)
     └── construir_ponte_municipio.sql    o método e a estrutura originais, como documentação
 ```
@@ -27,6 +29,7 @@ Depois de `db/instalar.ps1`, de carregar a malha municipal (`fontes/ibge/municip
 .\analises\ponte_prodes_municipio\scripts\atualizar_ponte_municipio.ps1            # calcula e grava (lotes em paralelo), valida e registra
 ```
 
+- **Pelo painel:** depois de atualizar o PRODES (botão ou agenda), o executor roda sozinho a versão `.py`. As duas versões fazem a mesma coisa; o `.ps1` continua sendo o que a tarefa agendada do Windows chama.
 - **Só acrescenta.** Nenhum par existente é apagado ou alterado. Uma versão fechada do PRODES mantém os pares até a retenção (`db/retencao.yaml`) removê-la junto; a view só mostra polígonos vigentes.
 - **Idempotente.** O índice único `(id_prodes, id_municipio)` e a checagem de existência impedem duplicata; um lote que falhou se refaz rodando de novo.
 - **Quando rodar.** Na atualização agendada (`pipelines/atualizar_fontes.ps1`, fonte `ponte`) ela roda logo depois do PRODES, e `-Fontes ponte` roda só ela. À mão, depois de qualquer carga do PRODES que traga polígonos novos. Polígonos novos sem par ficam fora da `v_prodes_municipio` (e da camada do GeoServer) até o script rodar.
