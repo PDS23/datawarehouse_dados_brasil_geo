@@ -2,7 +2,7 @@
 {% block titulo %}Ações · Painel do banco{% endblock %}
 {% block conteudo %}
 <h1>Ações</h1>
-<p class="sub">O painel pede; quem executa é o executor, que registra tudo em <a href="/tarefas">Tarefas</a>. Cada ação pede confirmação antes.</p>
+<p class="sub">O painel pede; quem executa é o executor, que registra tudo em <a href="/tarefas">Tarefas</a>. Cada ação pede confirmação antes. Para rodar sozinho em horários fixos, veja <a href="/agenda">Agenda</a>.</p>
 
 {% if not vivo %}
 <div class="aviso"><b>O executor não está respondendo.</b> Os pedidos entram na fila e esperam. Suba-o com <code>.\infra\scripts\painel.ps1 up</code>{% if visto %} (visto pela última vez em {{ visto | data }}){% endif %}.</div>
@@ -37,6 +37,16 @@
 <div class="cartao">
   <h2 class="topo0">Atualizar ou carregar uma fonte</h2>
   <p>Abra a fonte em <a href="/">Fontes</a> e use o botão da página dela. Fontes ainda não instaladas aparecem com “Carregar esta fonte”.</p>
+</div>
+
+<div class="cartao">
+  <h2 class="topo0">Retenção das versões antigas</h2>
+  <p>As fontes vivas guardam as versões que a origem retirou, fechadas, por um prazo (<code>db/retencao.yaml</code>). Esta ação lista o que passou do prazo ou <b>apaga de vez</b>. O backup é o único caminho de volta: faça um antes (abaixo).</p>
+  <form method="get" action="/acoes/confirmar">
+    <input type="hidden" name="tipo" value="retencao">
+    <label class="inline"><input type="checkbox" name="simular" value="1" checked> Só relatar (não apaga nada)</label>
+    <p><button type="submit">Continuar…</button></p>
+  </form>
 </div>
 
 <div class="cartao">

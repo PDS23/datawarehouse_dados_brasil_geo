@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Configuração · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Configuração</h1>
+<p class="sub">Ajustes que o executor lê a cada uso. Cada valor é conferido pelo banco antes de ser aceito.</p>
+{% if salvo %}<div class="aviso">Configuração salva.</div>{% endif %}
+<div class="cartao">
+  <form method="post" action="/configuracao">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for c in itens %}
+    <label for="c_{{ c.chave }}">{{ c.chave }}</label>
+    <input class="curto-texto" type="text" id="c_{{ c.chave }}" name="{{ c.chave }}" value="{{ c.valor }}" maxlength="60">
+    <p class="suave">{{ c.descricao }}{% if c.alterada_por %} · alterada por {{ c.alterada_por }} em {{ c.alterada_em | data }}{% endif %}</p>
+    {% endfor %}
+    <p><button type="submit">Salvar</button></p>
+  </form>
+</div>
+<div class="cartao">
+  <h2 class="topo0">Onde ficam os backups</h2>
+  <p>Pasta: <code>{{ pasta }}</code> (como o executor a enxerga){% if disco %} · espaço livre: {{ disco.livre | tamanho }} de {{ disco.total | tamanho }}{% endif %}.</p>
+  <p class="suave">Para trocar a pasta, defina <code>$DW_BackupLocal</code> em <code>infra/dw.local.ps1</code> (ou a variável <code>DW_BACKUP_DIR</code>) e rode <code>.\infra\scripts\painel.ps1 restart</code>: o contêiner só enxerga a pasta que o compose monta. A cópia para o Drive continua com o <code>backup_banco.ps1</code> do computador.</p>
+</div>
+{% endblock %}

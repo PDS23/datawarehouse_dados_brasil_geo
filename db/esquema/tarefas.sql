@@ -7,7 +7,8 @@
 -- Objetos (todos em catalogo):
 --   tarefas, tarefas_log     a fila e o log de cada tarefa
 --   executor_estado          batimento do executor: o painel avisa quando ele está parado
---   tipos: atualizar_fonte, atualizar_agendadas, backup, verificar_fonte e verificar_fontes (comparar com a origem, só leitura)
+--   tipos: atualizar_fonte, atualizar_agendadas, backup, verificar_fonte e verificar_fontes (comparar com a origem, só leitura) e retencao (apagar as versões
+--          fechadas além do prazo de db/retencao.yaml; com simular, só relata)
 --   solicitar_tarefa(...)    única porta de entrada para quem é de `administradores` (valida o pedido e registra quem pediu)
 --   cancelar_tarefa(id)      cancela um pedido que ainda não começou
 -- (As fontes que o painel pode comparar são as de catalogo.fontes_registro.verificavel, que vem de `verificar: true` no fonte.yaml.)
@@ -29,7 +30,7 @@ GRANT CONNECT ON DATABASE data_warehouse TO backup;
 
 CREATE TABLE IF NOT EXISTS catalogo.tarefas (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    tipo           text NOT NULL CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes')),
+    tipo           text NOT NULL CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes', 'retencao')),
     fonte          text REFERENCES catalogo.fontes_registro (id) ON DELETE SET NULL,
     simular        boolean NOT NULL DEFAULT false,
     etiqueta       text CHECK (etiqueta ~ '^[A-Za-z0-9-]{1,30}$'),
@@ -44,7 +45,7 @@ CREATE TABLE IF NOT EXISTS catalogo.tarefas (
 );
 -- tipos de tarefa acrescentados depois (instalações que já têm a tabela): troca as restrições
 ALTER TABLE catalogo.tarefas DROP CONSTRAINT IF EXISTS tarefas_tipo_check, DROP CONSTRAINT IF EXISTS tarefas_check, DROP CONSTRAINT IF EXISTS tarefas_fonte_ck;
-ALTER TABLE catalogo.tarefas ADD CONSTRAINT tarefas_tipo_check CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes')),
+ALTER TABLE catalogo.tarefas ADD CONSTRAINT tarefas_tipo_check CHECK (tipo IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes', 'retencao')),
     ADD CONSTRAINT tarefas_fonte_ck CHECK ((tipo IN ('atualizar_fonte', 'verificar_fonte')) = (fonte IS NOT NULL));
 CREATE INDEX IF NOT EXISTS idx_tarefas_status ON catalogo.tarefas (status, id);
 
@@ -74,7 +75,7 @@ BEGIN
     IF NOT pg_has_role(quem, 'administradores', 'MEMBER') THEN
         RAISE EXCEPTION 'só administradores do banco podem pedir tarefas';
     END IF;
-    IF p_tipo NOT IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes') THEN
+    IF p_tipo NOT IN ('atualizar_fonte', 'atualizar_agendadas', 'backup', 'verificar_fonte', 'verificar_fontes', 'retencao') THEN
         RAISE EXCEPTION 'tipo de tarefa desconhecido: %', p_tipo;
     END IF;
     IF p_tipo = 'atualizar_fonte' THEN

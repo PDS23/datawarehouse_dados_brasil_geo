@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Agenda · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Agenda</h1>
+<p class="sub">Rotinas que o executor pede sozinho nos horários abaixo (fuso <code>{{ fuso }}</code>, ajustável em <a href="/configuracao">Configuração</a>). Cada pedido entra na fila como qualquer outro e aparece em <a href="/tarefas">Tarefas</a>, com a agenda como autora. Tudo começa desligado.</p>
+
+{% if not vivo %}
+<div class="aviso"><b>O executor não está respondendo, então a agenda está parada.</b> Nada será pedido até ele voltar{% if visto %} (visto pela última vez em {{ visto | data }}){% endif %}. Suba-o com <code>.\infra\scripts\painel.ps1 up</code>. Se o horário passar enquanto ele está parado, o pedido é feito quando ele voltar, desde que dentro da janela de recuperação de cada rotina.</div>
+{% endif %}
+{% if salvo %}<div class="aviso">Agenda salva. Horários que já passaram não disparam: a rotina vale a partir de agora.</div>{% endif %}
+
+{% for a in itens %}
+<div class="cartao">
+  <h2 class="topo0">{{ a.nome }} {% if a.ativo %}<span class="selo ok">ligada</span>{% else %}<span class="selo neutro">desligada</span>{% endif %}{% if a.simular %} <span class="selo neutro">só simulação</span>{% endif %}</h2>
+  <p>{{ a.descricao }}</p>
+  <dl class="ficha">
+    <dt>Próxima</dt><dd>{% if a.ativo and a.proxima %}{{ a.proxima | data }}{% elif a.ativo %}nenhuma nos próximos 100 dias{% else %}— (desligada){% endif %}</dd>
+    <dt>Última</dt><dd>{% if a.ultima_disparada %}{{ a.ultima_disparada | data }}{% if a.ultima_nota %} · {{ a.ultima_nota }}{% endif %}{% if a.ultima_tarefa %} · <a href="/tarefas/{{ a.ultima_tarefa }}">tarefa {{ a.ultima_tarefa }}</a>{% if a.ultima_tarefa_status %} ({{ a.ultima_tarefa_status }}){% endif %}{% endif %}{% else %}nunca pedida{% endif %}</dd>
+  </dl>
+  <form method="post" action="/agenda/{{ a.id }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="dias">
+      <label>Dias da semana</label>
+      {% for n, nome in dias %}<label class="inline"><input type="checkbox" name="dias" value="{{ n }}" {{ 'checked' if n in a.dias_semana }}> {{ nome }}</label>{% endfor %}
+    </div>
+    <div class="linha-campos">
+      <div><label for="h_{{ a.id }}">Hora</label><input class="curto" type="text" id="h_{{ a.id }}" name="hora" value="{{ a.hora.strftime('%H:%M') }}" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5"></div>
+      <div><label for="s_{{ a.id }}">A cada quantas semanas</label><input class="curto" type="text" id="s_{{ a.id }}" name="a_cada_semanas" value="{{ a.a_cada_semanas }}" inputmode="numeric" maxlength="2"></div>
+      <div><label for="r_{{ a.id }}">Recuperar até (horas)</label><input class="curto" type="text" id="r_{{ a.id }}" name="recuperar_horas" value="{{ a.recuperar_horas }}" inputmode="numeric" maxlength="3"></div>
+    </div>
+    <p class="suave">“A cada N semanas” conta a partir da semana de {{ a.ancora.strftime('%d/%m/%Y') }}. “Recuperar até” é por quantas horas, depois do horário, o pedido ainda é feito se o computador ou o executor estava parado (0 = só no horário).</p>
+    <label class="inline"><input type="checkbox" name="ativo" value="1" {{ 'checked' if a.ativo }}> Ligada</label>
+    <p><button type="submit">Salvar</button></p>
+  </form>
+</div>
+{% endfor %}
+
+<div class="cartao">
+  <p class="suave">A ponte PRODES × município e a cópia do backup para o Drive ainda são feitas pelas tarefas agendadas do Windows, não por esta agenda.</p>
+</div>
+{% endblock %}

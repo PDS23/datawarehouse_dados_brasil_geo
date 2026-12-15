@@ -94,7 +94,9 @@ O que o administrador pede pelo painel (atualizar fontes, fazer backup) passa pe
 só **escreve** chamando `catalogo.solicitar_tarefa()` (que confere o grupo, valida o pedido e grava quem pediu); o contêiner executor, com o papel `etl`, roda e grava o
 log em `catalogo.tarefas_log`. O papel `backup` (só leitura de todos os dados, nasce sem senha) faz o `pg_dump` do botão de backup: defina a senha com
 `.\infra\scripts\senha_papel_servico.ps1 -Papel backup -Variavel BACKUP_PASSWORD` e, onde o `pg_hba.conf` é restritivo, libere-o
-(`host data_warehouse backup samenet scram-sha-256`). Detalhes em [`servicos/painel/LEIAME_painel.md`](../servicos/painel/LEIAME_painel.md).
+(`host data_warehouse backup samenet scram-sha-256`). Os horários em que o executor pede rotinas sozinho (comparar com a origem, atualizar as fontes agendadas, retenção, backup) ficam em `catalogo.agenda` e os ajustes em
+`catalogo.configuracao` (`db/esquema/agenda.sql`): tudo nasce desligado, só `administradores` editam (pelas funções `alterar_agenda` e `alterar_configuracao`) e só o papel `etl`
+dispara (`disparar_agenda`). Detalhes em [`servicos/painel/LEIAME_painel.md`](../servicos/painel/LEIAME_painel.md).
 
 ## Equipe, espaços de trabalho e resultados registrados
 

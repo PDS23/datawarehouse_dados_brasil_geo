@@ -137,7 +137,8 @@ def autenticar(host, porta, banco_, usuario, senha):
 
 STATUS_TAREFA = {"pendente": ("Na fila", "neutro"), "rodando": ("Rodando", "atencao"), "ok": ("Concluída", "ok"), "falhou": ("Falhou", "erro"), "cancelada": ("Cancelada", "neutro")}
 TIPOS_TAREFA = {"atualizar_fonte": "Atualizar fonte", "atualizar_agendadas": "Atualizar fontes agendadas", "backup": "Backup",
-                "verificar_fonte": "Comparar fonte com a origem", "verificar_fontes": "Comparar as fontes com a origem"}
+                "verificar_fonte": "Comparar fonte com a origem", "verificar_fontes": "Comparar as fontes com a origem",
+                "retencao": "Retenção de versões antigas"}
 
 
 def executor(conn):
@@ -222,3 +223,46 @@ def cancelar(conn, id_):
         ok = cur.fetchone()[0]
     conn.commit()
     return ok
+
+
+# ---- agenda e configuração (fase 4) ----------------------------------------------------------------------------------------------------------------------------------
+
+DIAS_SEMANA = [(1, "Seg"), (2, "Ter"), (3, "Qua"), (4, "Qui"), (5, "Sex"), (6, "Sáb"), (7, "Dom")]
+
+
+def agenda(conn):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT * FROM catalogo.v_agenda ORDER BY hora, id")
+        return cur.fetchall()
+
+
+def configuracao(conn):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT * FROM catalogo.configuracao ORDER BY chave")
+        return cur.fetchall()
+
+
+def alterar_agenda(conn, id_, ativo, dias, hora, a_cada, recuperar):
+    """Devolve None se salvou, ou a mensagem do banco."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT catalogo.alterar_agenda(%s, %s, %s::smallint[], %s::time, %s, %s)", (id_, ativo, dias, hora, a_cada, recuperar))
+        conn.commit()
+        return None
+    except psycopg.errors.RaiseException as e:
+        conn.rollback()
+        return str(e).splitlines()[0]
+    except (psycopg.errors.DataError, psycopg.errors.InvalidDatetimeFormat):
+        conn.rollback()
+        return "valor inválido (confira a hora no formato HH:MM)"
+
+
+def alterar_configuracao(conn, chave, valor):
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT catalogo.alterar_configuracao(%s, %s)", (chave, valor))
+        conn.commit()
+        return None
+    except psycopg.errors.RaiseException as e:
+        conn.rollback()
+        return str(e).splitlines()[0]

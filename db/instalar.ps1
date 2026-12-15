@@ -67,6 +67,7 @@ $passos = @(
     @("db/esquema/fontes_registro_gerado.sql", $null),
     @("db/esquema/administracao.sql", $null),
     @("db/esquema/tarefas.sql", $null),
+    @("db/esquema/agenda.sql", $null),
     @("db/esquema/retencao.sql", $null),
     @("db/esquema/manutencao.sql", $null),
     @("db/esquema/views_geoserver.sql", $null),

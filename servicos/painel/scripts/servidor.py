@@ -1,6 +1,6 @@
-"""Painel de administração do banco (fase 3: lê e pede tarefas).
+"""Painel de administração do banco (fase 4: lê, pede tarefas e edita a agenda e a configuração).
 
-Páginas: estado das fontes, detalhe de cada fonte, ações (atualizar fontes, fazer backup), tarefas, backups e espaço. A pessoa entra com o login do banco dela e só passa se for membro do grupo
+Páginas: estado das fontes, detalhe de cada fonte, ações (atualizar fontes, fazer backup), tarefas, agenda, configuração, backups e espaço. A pessoa entra com o login do banco dela e só passa se for membro do grupo
 `administradores`. Não há senha própria do painel nem senha padrão; a senha digitada fica só na memória do servidor, durante a sessão, e nunca vai
 para o cookie. Escuta só dentro do contêiner; o compose a publica em 127.0.0.1 (ver infra/docker-compose.painel.yml).
 
@@ -253,6 +253,8 @@ def confirmar(request: Request, tipo: str, fonte: str = "", simular: str = "", e
             ctx["simular"] = False
             if not ctx["verificaveis"]:
                 return _erro(request, s, "Nenhuma fonte ativa tem comparação com a origem.")
+        elif tipo == "retencao":
+            pass
         elif tipo == "atualizar_agendadas":
             ctx["agendadas"] = dados.agendadas(conn)
             if not ctx["agendadas"]:
@@ -274,6 +276,58 @@ def executar(request: Request, tipo: str = Form(...), fonte: str = Form(""), sim
     if erro:
         return _erro(request, s, "O banco recusou o pedido: " + erro)
     return RedirectResponse(f"/tarefas/{novo}", status_code=303)
+
+
+@app.get("/agenda", response_class=HTMLResponse)
+def ver_agenda(request: Request, salvo: str = "", s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        itens = dados.agenda(conn)
+        vivo, visto = dados.executor(conn)
+        fuso = next((c["valor"] for c in dados.configuracao(conn) if c["chave"] == "fuso"), "")
+    return _pagina(request, s, "agenda.html", itens=itens, vivo=vivo, visto=visto, fuso=fuso, dias=dados.DIAS_SEMANA, salvo=salvo)
+
+
+@app.post("/agenda/{id_}")
+async def salvar_agenda(request: Request, id_: str, s: dict = Depends(exigir)):
+    form = await request.form()
+    if not _csrf_ok(s, str(form.get("csrf", ""))):
+        return _erro(request, s, "Pedido recusado (sessão inválida). Volte e tente de novo.", 403)
+    try:
+        dias = sorted({int(x) for x in form.getlist("dias")})
+        a_cada = int(form.get("a_cada_semanas", "1"))
+        recuperar = int(form.get("recuperar_horas", "24"))
+    except ValueError:
+        return _erro(request, s, "Valores inválidos: dias, intervalo e janela são números.")
+    hora = str(form.get("hora", "")).strip()
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", hora):
+        return _erro(request, s, "A hora precisa estar no formato HH:MM (por exemplo 03:00).")
+    with _conectar(s) as conn:
+        erro = dados.alterar_agenda(conn, id_, form.get("ativo") == "1", dias, hora, a_cada, recuperar)
+    if erro:
+        return _erro(request, s, "O banco recusou a alteração: " + erro)
+    return RedirectResponse(f"/agenda?salvo={id_}", status_code=303)
+
+
+@app.get("/configuracao", response_class=HTMLResponse)
+def ver_configuracao(request: Request, salvo: str = "", s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        itens = dados.configuracao(conn)
+    return _pagina(request, s, "configuracao.html", itens=itens, salvo=salvo, pasta=CFG["pasta_backups"], disco=dados.disco(CFG["pasta_backups"]))
+
+
+@app.post("/configuracao")
+async def salvar_configuracao(request: Request, s: dict = Depends(exigir)):
+    form = await request.form()
+    if not _csrf_ok(s, str(form.get("csrf", ""))):
+        return _erro(request, s, "Pedido recusado (sessão inválida). Volte e tente de novo.", 403)
+    with _conectar(s) as conn:
+        for c in dados.configuracao(conn):
+            novo = str(form.get(c["chave"], c["valor"])).strip()
+            if novo != c["valor"]:
+                erro = dados.alterar_configuracao(conn, c["chave"], novo)
+                if erro:
+                    return _erro(request, s, f"O banco recusou \"{c['chave']}\": " + erro)
+    return RedirectResponse("/configuracao?salvo=1", status_code=303)
 
 
 @app.get("/tarefas", response_class=HTMLResponse)

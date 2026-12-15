@@ -47,3 +47,10 @@ pre.log { max-height:560px; overflow:auto; white-space:pre-wrap; word-break:brea
 label.inline { display:inline-block; font-weight:400; margin:6px 0; }
 label.inline input { margin-right:6px; }
 hr { border:0; border-top:1px solid var(--linha); margin:14px 0; }
+
+/* agenda e configuração (fase 4) */
+.dias label.inline { margin-right:10px; }
+input.curto { width:90px; padding:7px 9px; border:1px solid var(--linha); border-radius:6px; background:var(--fundo); color:var(--texto); font:inherit; }
+input.curto-texto { width:260px; padding:7px 9px; border:1px solid var(--linha); border-radius:6px; background:var(--fundo); color:var(--texto); font:inherit; }
+.linha-campos { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:flex-end; }
+.linha-campos label { margin-top:8px; }

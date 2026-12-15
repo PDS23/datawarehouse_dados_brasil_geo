@@ -7,7 +7,10 @@ O que executa (nunca texto digitado por alguém):
   atualizar_fonte      o `comando` do manifesto da fonte (catalogo.fontes_registro) pelo lançador dwlib.rodar, como o contêiner etl faz;
   atualizar_agendadas  as fontes ativas e na agenda, uma por vez (uma que falha não derruba as outras);
   verificar_fonte(s)   o --verificar do pipeline: compara a fonte com o banco sem baixar a carga nem gravar (só as fontes com `verificar: true`);
-  backup               servicos/painel/scripts/backup.py (pg_dump pela rede, papel `backup`).
+  backup               servicos/painel/scripts/backup.py (pg_dump pela rede, papel `backup`); depois dele apaga os backups sem etiqueta além de
+                       `backups_manter` (catalogo.configuracao) e, se o pedido veio da agenda, pula quando já há um backup recente;
+  retencao             db/manutencao/limpar_versoes_fechadas.py (apaga as versões fechadas além do prazo de db/retencao.yaml; com simular, só relata).
+Também dispara a AGENDA (catalogo.agenda): a cada ~20 s pede, pela função catalogo.disparar_agenda(), o que venceu; o pedido entra na mesma fila.
 Depois de uma atualização que gravou algo, fecha uma versão do banco (catalogo.fechar_versao_banco), como pipelines/atualizar_fontes.ps1.
 
 Convive com a atualização agendada do Windows: as duas usam a mesma trava (infra/logs/atualizar_fontes.lock) e nunca rodam ao mesmo tempo.
@@ -15,6 +18,8 @@ Conecta como `etl` (pipelines) e usa BACKUP_PASSWORD só no backup.
 """
 import os
 import queue
+import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -80,9 +85,64 @@ def pegar_tarefa(conn):
     with conn.cursor() as cur:
         cur.execute("""UPDATE catalogo.tarefas SET status = 'rodando', iniciada_em = now()
                         WHERE id = (SELECT id FROM catalogo.tarefas WHERE status = 'pendente' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED)
-                    RETURNING id, tipo, fonte, simular, etiqueta""")
+                    RETURNING id, tipo, fonte, simular, etiqueta, solicitada_por""")
         r = cur.fetchone()
-    return None if r is None else dict(zip(("id", "tipo", "fonte", "simular", "etiqueta"), r))
+    return None if r is None else dict(zip(("id", "tipo", "fonte", "simular", "etiqueta", "solicitada_por"), r))
+
+
+def configuracao(conn, chave, padrao):
+    """Valor inteiro de catalogo.configuracao (se faltar ou estiver inválido, o padrão)."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT valor FROM catalogo.configuracao WHERE chave = %s", (chave,))
+            r = cur.fetchone()
+        return int(r[0]) if r else padrao
+    except (psycopg.Error, ValueError):
+        return padrao
+
+
+def disparar_agenda(conn):
+    """Pede à fila o que a agenda marcou para agora (ou ficou atrasado enquanto o executor/PC estava parado). Devolve quantos pedidos fez."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT catalogo.disparar_agenda()")
+        return cur.fetchone()[0]
+
+
+_BACKUP_SEM_ETIQUETA = re.compile(r"^\d{8}-\d{6}$")
+_BACKUP_QUALQUER = re.compile(r"^\d{8}-\d{6}(?:-.+)?$")
+
+
+def _completo(d: Path):
+    return d.is_dir() and (d / "MANIFESTO.txt").is_file() and (d / "dump").is_dir()
+
+
+def backup_recente(pasta, horas):
+    """Nome do backup completo (com ou sem etiqueta) mais novo que `horas`, ou None."""
+    base = Path(pasta)
+    if horas <= 0 or not base.is_dir():
+        return None
+    for d in sorted(base.iterdir(), reverse=True):
+        if _BACKUP_QUALQUER.match(d.name) and _completo(d) and time.time() - d.stat().st_mtime < horas * 3600:
+            return d.name
+    return None
+
+
+def apagar_backups_antigos(log, pasta, manter):
+    """Guarda os `manter` backups completos mais novos SEM etiqueta e apaga os outros sem etiqueta. Etiquetados, .parcial e pastas
+    desconhecidas nunca são tocados. manter = 0: não apaga nada."""
+    base = Path(pasta).resolve()
+    if manter <= 0 or not base.is_dir():
+        return 0
+    candidatos = sorted((d for d in base.iterdir() if _BACKUP_SEM_ETIQUETA.match(d.name) and _completo(d)), key=lambda d: d.name, reverse=True)
+    apagados = 0
+    for d in candidatos[manter:]:
+        if d.resolve().parent != base:          # nunca fora da pasta de backups
+            continue
+        log(f"retenção dos backups: apagando {d.name} (guardo os {manter} mais novos sem etiqueta)")
+        shutil.rmtree(d)
+        apagados += 1
+    log(f"retenção dos backups: {apagados} apagado(s), {min(len(candidatos), manter)} sem etiqueta guardado(s)")
+    return apagados
 
 
 def finalizar(conn, tarefa, ok, resumo, codigo=None):
@@ -232,8 +292,22 @@ def executar(conn, t):
     tipo = t["tipo"]
     try:
         if tipo == "backup":
-            log(f"=== backup | etiqueta: {t['etiqueta'] or '-'} ===")
+            log(f"=== backup | etiqueta: {t['etiqueta'] or '-'} | pedido por: {t['solicitada_por']} ===")
+            if t["solicitada_por"].startswith("agenda"):          # só o backup agendado se pula; o do botão sempre roda
+                recente = backup_recente(PASTA_BACKUPS, configuracao(conn, "backup_pular_se_recente_horas", 6))
+                if recente:
+                    resumo = f"pulado: já existe {recente} de menos de {configuracao(conn, 'backup_pular_se_recente_horas', 6)} h"
+                    log("=== RESULTADO: " + resumo + " ===")
+                    log.gravar()
+                    finalizar(conn, t["id"], True, resumo, 0)
+                    return
             resumo = backup.fazer_backup(log, PASTA_BACKUPS, t["etiqueta"], PG["host"], PG["port"], PG["dbname"], os.environ.get("BACKUP_PASSWORD", ""))
+            try:
+                n = apagar_backups_antigos(log, PASTA_BACKUPS, configuracao(conn, "backups_manter", 4))
+                if n:
+                    resumo += f"; {n} backup(s) antigo(s) apagado(s)"
+            except OSError as e:                                  # o backup está feito: falhar na limpeza não o invalida
+                log(f"AVISO: não consegui apagar os backups antigos ({e})")
             log.gravar()
             finalizar(conn, t["id"], True, resumo, 0)
             return
@@ -261,6 +335,15 @@ def executar(conn, t):
             finalizar(conn, t["id"], False, msg)
             return
         try:
+            if tipo == "retencao":
+                apagar = not t["simular"]
+                log(f"=== retenção das versões fechadas | {'APAGANDO' if apagar else 'só relatório (simulação)'} | pedido por: {t['solicitada_por']} ===")
+                codigo = rodar_comando(log, [sys.executable, "-m", "dwlib.rodar", "db/manutencao/limpar_versoes_fechadas.py"] + (["--apagar"] if apagar else []), env_pipeline())
+                resumo = "retenção concluída" + ("" if apagar else " (simulação)") if codigo == 0 else f"a retenção falhou (código {codigo})"
+                log("=== RESULTADO: " + resumo + " ===")
+                log.gravar()
+                finalizar(conn, t["id"], codigo == 0, resumo, codigo)
+                return
             if tipo == "atualizar_fonte":
                 ids = [t["fonte"]]
             else:
@@ -303,8 +386,21 @@ def main():
                     cur.execute("""UPDATE catalogo.tarefas SET status = 'falhou', finalizada_em = now(), resumo = 'interrompida: o executor reiniciou'
                                     WHERE status = 'rodando'""")
                 soltar_trava() if TRAVA.exists() and TRAVA.read_text(encoding="utf-8", errors="replace").startswith("executor do painel") else None
+                proxima_agenda = 0.0
                 while True:
                     batimento(conn)
+                    if time.time() >= proxima_agenda:                 # a agenda pede o que venceu (e o que ficou atrasado enquanto o executor estava parado)
+                        proxima_agenda = time.time() + 20
+                        try:
+                            n = disparar_agenda(conn)
+                            if n:
+                                print(f"agenda: {n} pedido(s) feito(s)", flush=True)
+                        except psycopg.errors.InsufficientPrivilege:
+                            print("agenda: db/esquema/agenda.sql ainda não foi aplicado neste banco", flush=True)
+                            proxima_agenda = time.time() + 300
+                        except psycopg.errors.UndefinedFunction:
+                            print("agenda: db/esquema/agenda.sql ainda não foi aplicado neste banco", flush=True)
+                            proxima_agenda = time.time() + 300
                     t = pegar_tarefa(conn)
                     if t:
                         print(f"tarefa {t['id']}: {t['tipo']} {t['fonte'] or ''}", flush=True)

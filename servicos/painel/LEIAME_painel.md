@@ -1,8 +1,8 @@
 # Painel de administração do banco
 
 Interface web para quem administra o banco **sem programar**: ver o estado de cada fonte de dados, os backups e o espaço usado, **atualizar fontes
-e fazer backup** com um clique (cada ação pede confirmação e fica registrada com o nome de quem pediu). Mudar a configuração das fontes (quais ficam no banco,
-de quanto em quanto tempo atualizar e fazer backup) chega na próxima fase.
+e fazer backup** com um clique (cada ação pede confirmação e fica registrada com o nome de quem pediu) e **agendar** essas rotinas (dias, hora, de quantas em quantas semanas),
+ajustando quantos backups guardar. Quais fontes ficam no banco muda na página de cada fonte.
 
 ## Quem entra
 
@@ -36,8 +36,10 @@ nesse caso use HTTPS, porque o login trafega pelo formulário. A pasta de backup
 | Detalhe da fonte | o que é, de onde vem, tabelas, comando, modo de carga, configuração desta instalação, últimas tentativas e últimas versões; se a última tentativa falhou, o erro aparece no topo |
 | Backups | os backups da pasta (data, tipo, completo ou parcial, tamanho, duração) e o espaço livre do disco. Lê só o `MANIFESTO.txt`; nunca o `globals.sql` |
 | Espaço | tamanho do banco, por schema e as maiores tabelas |
-| Ações | atualizar as fontes agendadas (todas de uma vez, ou só simular), comparar as fontes com a origem e fazer backup agora (com etiqueta opcional); atualizar ou comparar **uma** fonte fica nos botões da página dela |
-| Tarefas | tudo o que foi pedido pelo painel: quem pediu, quando, situação e o log (atualiza sozinho enquanto roda) |
+| Ações | atualizar as fontes agendadas (todas de uma vez, ou só simular), comparar as fontes com a origem, retenção das versões antigas (relatório ou apagar) e fazer backup agora (com etiqueta opcional); atualizar ou comparar **uma** fonte fica nos botões da página dela |
+| Tarefas | tudo o que foi pedido pelo painel ou pela agenda: quem pediu, quando, situação e o log (atualiza sozinho enquanto roda) |
+| Agenda | as rotinas que o executor pede sozinho: comparar com a origem, atualizar as fontes agendadas, retenção das versões antigas e backup. Cada uma tem dias da semana, hora, "a cada N semanas", janela de recuperação e liga/desliga; mostra a próxima execução e como foi a última |
+| Configuração | fuso dos horários da agenda, quantos backups sem etiqueta guardar e quando pular um backup agendado por já haver um recente |
 
 As situações vêm de `catalogo.v_estado_fontes` (ver `db/LEIAME_db.md`): o painel mostra o que o banco já registrou e não consulta as fontes na origem.
 
@@ -52,7 +54,11 @@ O painel **não executa nada**. Ele chama a função `catalogo.solicitar_tarefa(
   A trava é a mesma da atualização agendada do Windows (`infra/logs/atualizar_fontes.lock`): as duas nunca rodam juntas.
 - **backup**: `pg_dump` completo (formato diretório, paralelo) pela rede, com o papel `backup` (só leitura), na mesma estrutura de pastas do
   `db/manutencao/backup_banco.ps1`. O `globals.sql` sai **sem as senhas dos papéis** (esse papel não é superusuário): numa restauração os logins voltam sem senha.
-  Para ter as senhas no backup, use o `backup_banco.ps1`. A cópia para o Drive e a retenção continuam sendo dele.
+  Para ter as senhas no backup, use o `backup_banco.ps1`. Depois de um backup bem-sucedido, o executor apaga os backups **sem etiqueta** além dos `backups_manter` mais novos
+  (Configuração); backup com etiqueta, pasta `.parcial` e pasta que não é de backup completo nunca são tocados. Um backup **agendado** é pulado se já houver outro completo com menos
+  de `backup_pular_se_recente_horas` (o do botão nunca é pulado). A cópia para o Drive continua sendo do `backup_banco.ps1`, que depende do Drive instalado no computador.
+- **retenção das versões antigas**: roda `db/manutencao/limpar_versoes_fechadas.py` (prazos em `db/retencao.yaml`). Pedida com "só relatar", não apaga nada; sem isso, **apaga de vez**
+  as versões fechadas além do prazo (com a trava de volume por tabela do próprio script). Usa a mesma trava das atualizações.
 - **comparar com a origem** (só leitura): roda o `--verificar` do pipeline, que consulta a origem (edição, data ou contagem de registros) e mostra ao lado do que o banco
   tem, **sem baixar a carga nem gravar**. Vale para as fontes com `verificar: true` no `fonte.yaml` (as que têm `--verificar`); para as demais, a página da fonte
   indica "Só simular". O resultado é o log do próprio pipeline (cada fonte diz o que compara: edição, ano, impressão dos atributos ou total de registros); se a origem
@@ -65,6 +71,31 @@ O painel **não executa nada**. Ele chama a função `catalogo.solicitar_tarefa(
 O papel `backup` precisa de senha antes do primeiro backup: `.\infra\scripts\senha_papel_servico.ps1 -Papel backup -Variavel BACKUP_PASSWORD`
 (grava no `infra\.env`, sem mostrar), e uma linha no `pg_hba.conf` se ele for restritivo (`host data_warehouse backup samenet scram-sha-256`).
 Sem isso, só o backup falha; a atualização de fontes funciona (usa o papel `etl` dos pipelines).
+
+## Agenda: como funciona
+
+A agenda é a tabela `catalogo.agenda`: uma linha por rotina (comparar com a origem, atualizar as fontes agendadas, retenção, backup), com dias da semana, hora, "a cada N semanas"
+(contadas desde a semana de referência da própria rotina), janela de recuperação e liga/desliga. As rotinas são fixas: o painel não cria rotina nova nem escreve comando.
+
+- o executor olha a agenda a cada ~20 s (`catalogo.disparar_agenda()`) e **põe o pedido na mesma fila** dos botões (`solicitada_por = 'agenda (<rotina>)'`): mesma trava, mesmo log,
+  mesma tela de Tarefas. A agenda não executa nada por conta própria;
+- **recuperação**: se o computador ou o executor estava parado no horário, o pedido é feito assim que ele volta, desde que dentro da janela da rotina (padrão 24 h). Passada a janela,
+  fica anotado "perdida" e espera a próxima. Se já havia um pedido igual na fila, anota "pulada". A tela mostra a anotação da última execução;
+- **ligar ou editar vale a partir de agora**: horários que já passaram não disparam;
+- tudo nasce **desligado** (coleta só sob demanda); o administrador liga o que quiser;
+- os horários são lidos no fuso de `catalogo.configuracao` (`fuso`, padrão `America/Sao_Paulo`);
+- só `administradores` alteram a agenda e a configuração, pelas funções `catalogo.alterar_agenda()` e `catalogo.alterar_configuracao()` (o banco valida cada valor);
+  quem dispara é só o papel `etl`, pela função `catalogo.disparar_agenda()`;
+- o painel avisa quando o executor está parado: **com ele parado a agenda não dispara**.
+
+Ainda **não** estão na agenda: a ponte PRODES × município (é um script do Windows, `analises/ponte_prodes_municipio`) e a cópia do backup para o Drive. Enquanto isso, as tarefas
+agendadas do Windows seguem fazendo a atualização completa, e a agenda interna pode rodar em paralelo (veja "Convivência com o Windows").
+
+## Convivência com o Windows
+
+As tarefas agendadas do Windows (`pipelines/atualizar_fontes.ps1`, `db/manutencao/backup_banco.ps1`) continuam valendo e não foram alteradas. A atualização do painel e a do Windows usam a mesma
+trava, então nunca rodam juntas (a que chegar depois avisa e não roda). Para testar a agenda interna sem duplicar trabalho, ligue só as rotinas que não duplicam: comparar com a origem (só
+leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualização e a retenção reais no Windows até a ponte do PRODES e a cópia para o Drive terem passagem para o painel.
 
 ## Segurança em camadas
 
@@ -87,4 +118,5 @@ Sem isso, só o backup falha; a atualização de fontes funciona (usa o papel `e
 | `config.yaml` | porta, tempo de sessão, limite de tentativas, pasta de backups |
 | `docker/` | imagens: `Dockerfile` (painel) e `Dockerfile.executor` (Python dos pipelines + cliente PostgreSQL 18) |
 | `../../db/esquema/tarefas.sql` | fila, log, funções de pedido e o papel `backup` |
+| `../../db/esquema/agenda.sql` | agenda, configuração e as funções que as alteram e disparam |
 | `../../infra/docker-compose.painel.yml`, `../../infra/scripts/painel.ps1` | serviço e atalho para subir |
