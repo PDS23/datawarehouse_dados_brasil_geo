@@ -42,6 +42,21 @@ de retenção e de manutenção, as views do GeoServer e o papel do servidor MCP
 Recusa rodar num banco que já tem estrutura. Se a instalação parar no meio, recrie o banco vazio e rode de novo (os arquivos não foram feitos para repetição sobre uma instalação parcial).
 Para provar sem risco, rode num contêiner descartável: `docker run -d --name dw-teste -e POSTGRES_PASSWORD=teste -e POSTGRES_DB=data_warehouse postgis/postgis:18-3.6`.
 
+## Atualizar uma instalação que já existe
+
+Quando o repositório muda a estrutura do banco, a instalação do zero já nasce com a versão nova, mas quem já tem o banco recebe a mudança por **migrações**: arquivos numerados em
+[`db/migracoes/`](migracoes/LEIAME_migracoes.md), cada um aplicado uma única vez, em ordem, numa transação, e registrado em `catalogo.migracoes` (`db/esquema/migracoes.sql`, com o hash de cada
+arquivo; o script avisa se um arquivo já aplicado foi editado). A pasta começa vazia: o esquema instalado hoje é a base.
+
+```powershell
+.\infra\scripts\atualizar_sistema.ps1 -Simular     # mostra o que mudaria, sem alterar nada
+.\infra\scripts\atualizar_sistema.ps1              # código novo (git pull só de avanço), backup "antes-atualizar", migrações, reinício do painel e do executor
+.\db\manutencao\migrar_esquema.ps1 -Status         # só as migrações: aplicadas e pendentes
+```
+
+Os dados das fontes não são tocados. Esses scripts rodam no computador, com o papel administrador do banco; o painel (tela **Sistema**) só mostra a versão do código, a do banco e as migrações
+pendentes, porque dar ao painel o poder de alterar a estrutura do banco aumentaria muito o estrago de um login de administrador invadido.
+
 Depois da estrutura, o que é de operação:
 
 1. senhas dos papéis (`infra/scripts/criar_papel_etl.ps1` e `senha_papel_servico.ps1`; `leitura`, `geoserver` e `consulta_ia` nascem sem senha);

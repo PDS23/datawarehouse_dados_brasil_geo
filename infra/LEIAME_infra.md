@@ -15,6 +15,7 @@ infra/
 ├── dw.local.ps1.exemplo             modelo da configuração local (pastas opcionais: cópia externa dos backups e espelho do repositório); copiar para dw.local.ps1, que não é versionado
 └── scripts/
     ├── dw.ps1                           comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status, sync-drive
+    ├── atualizar_sistema.ps1            atualiza esta instalação: código novo (git), backup, migrações do esquema e reinício dos serviços (veja db/LEIAME_db.md)
     ├── registrar_tarefa_atualizacao.ps1 registra a atualização periódica no Agendador de Tarefas do Windows (domingos alternados, 00:10)
     ├── criar_papel_etl.ps1              cria o papel de serviço `etl` com senha aleatória, sem exibi-la
     └── senha_papel_servico.ps1          troca a senha de um papel de serviço sem exibi-la

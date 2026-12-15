@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Sistema · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Sistema</h1>
+<p class="sub">A versão do código, do banco e da estrutura (esquema) desta instalação. O painel só mostra; atualizar e restaurar rodam no computador, por scripts.</p>
+
+<div class="cartao">
+  <dl class="ficha">
+    <dt>Código</dt>
+    <dd>{% if codigo %}ramo <code>{{ codigo.ramo }}</code>, commit <code>{{ codigo.commit }}</code>{% if codigo.assunto %}<div class="suave">{{ codigo.assunto }}</div>{% endif %}{% else %}<span class="suave">não foi possível ler (o repositório não está visível ao painel)</span>{% endif %}</dd>
+    <dt>Banco</dt>
+    <dd>{{ versao_postgres }}{% if versao_postgis %} · PostGIS {{ versao_postgis }}{% endif %}</dd>
+    <dt>Último teste de restauração que deu certo</dt>
+    <dd>{% if teste %}<span class="selo ok">Restaurou</span> <code>{{ teste.backup }}</code> em {{ teste.concluido_em.strftime('%d/%m/%Y %H:%M') }}{% else %}<span class="selo atencao">nenhum ainda</span> <span class="suave">veja <a href="/backups">Backups</a></span>{% endif %}</dd>
+  </dl>
+</div>
+
+<h2>Migrações do esquema</h2>
+{% if not controle_iniciado %}
+<p class="suave">O controle de migrações ainda não foi iniciado neste banco. Ele nasce na primeira vez que se roda <code>.\infra\scripts\atualizar_sistema.ps1</code> (ou <code>.\db\manutencao\migrar_esquema.ps1</code>).</p>
+{% endif %}
+{% if migracoes %}
+<table>
+  <thead><tr><th>Arquivo</th><th>Situação</th><th>Aplicada em</th></tr></thead>
+  <tbody>
+  {% for m in migracoes %}
+  <tr>
+    <td><code>{{ m.arquivo }}</code></td>
+    <td>{% if m.estado == 'aplicada' %}<span class="selo ok">Aplicada</span>{% elif m.estado == 'pendente' %}<span class="selo atencao">Pendente</span>{% else %}<span class="selo erro">Arquivo mudou depois de aplicada</span>{% endif %}{% if m.marcada %} <span class="suave">(já veio na instalação)</span>{% endif %}</td>
+    <td>{% if m.aplicada_em %}{{ m.aplicada_em.strftime('%d/%m/%Y %H:%M') }}{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Nenhuma migração no repositório: o esquema instalado é o de partida.</p>
+{% endif %}
+{% if pendentes %}
+<div class="aviso"><b>{{ pendentes }}</b> migração(ões) pendente(s). Para atualizar, no computador: <code>.\infra\scripts\atualizar_sistema.ps1</code> (faz backup antes de mexer na estrutura).</div>
+{% endif %}
+
+<h2>Como atualizar</h2>
+<p>No computador onde o banco roda, a partir da pasta do repositório:</p>
+<ul>
+  <li><code>.\infra\scripts\atualizar_sistema.ps1 -Simular</code> mostra o que mudaria, sem alterar nada;</li>
+  <li><code>.\infra\scripts\atualizar_sistema.ps1</code> baixa o código novo, faz backup, aplica as migrações e reinicia o painel e o executor.</li>
+</ul>
+<p class="suave">Por segurança, esses passos não rodam por aqui: alterar a estrutura do banco exige um papel que o painel e o executor não têm.</p>
+{% endblock %}

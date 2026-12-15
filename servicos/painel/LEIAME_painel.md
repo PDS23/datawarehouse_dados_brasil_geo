@@ -34,8 +34,9 @@ nesse caso use HTTPS, porque o login trafega pelo formulário. A pasta de backup
 |---|---|
 | Fontes | uma linha por fonte, agrupadas por tema: situação (em dia, atrasada, falhou, sem agenda, desativada, não instalada, bloqueada), agenda, linhas vigentes, última carga e última tentativa; filtro por situação |
 | Detalhe da fonte | o que é, de onde vem, tabelas, comando, modo de carga, configuração desta instalação, últimas tentativas e últimas versões; se a última tentativa falhou, o erro aparece no topo |
-| Backups | os backups da pasta (data, tipo, completo ou parcial, tamanho, duração) e o espaço livre do disco. Lê só o `MANIFESTO.txt`; nunca o `globals.sql` |
+| Backups | os backups da pasta (data, tipo, completo ou parcial, tamanho, duração, resultado do último teste de restauração) e o espaço livre do disco. Lê só o `MANIFESTO.txt`; nunca o `globals.sql` |
 | Espaço | tamanho do banco, por schema e as maiores tabelas |
+| Sistema | versão do código (ramo e commit), do PostgreSQL e do PostGIS, migrações do esquema aplicadas e pendentes e o último teste de restauração que deu certo. Só leitura: atualizar roda no computador (`infra/scripts/atualizar_sistema.ps1`) |
 | Ações | atualizar as fontes agendadas (todas de uma vez, ou só simular), comparar as fontes com a origem, retenção das versões antigas (relatório ou apagar) e fazer backup agora (com etiqueta opcional); atualizar ou comparar **uma** fonte fica nos botões da página dela |
 | Tarefas | tudo o que foi pedido pelo painel ou pela agenda: quem pediu, quando, situação e o log (atualiza sozinho enquanto roda) |
 | Agenda | as rotinas que o executor pede sozinho: comparar com a origem, atualizar as fontes agendadas, retenção das versões antigas e backup. Cada uma tem dias da semana, hora, "a cada N semanas", janela de recuperação e liga/desliga; mostra a próxima execução e como foi a última |
@@ -121,5 +122,6 @@ leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualizaç
 | `docker/` | imagens: `Dockerfile` (painel) e `Dockerfile.executor` (Python dos pipelines + cliente PostgreSQL 18) |
 | `../../db/esquema/tarefas.sql` | fila, log, funções de pedido e o papel `backup` |
 | `../../db/esquema/agenda.sql` | agenda, configuração e as funções que as alteram e disparam |
+| `../../db/esquema/migracoes.sql`, `../../db/migracoes/`, `../../db/manutencao/migrar_esquema.ps1`, `../../infra/scripts/atualizar_sistema.ps1` | controle e script das migrações do esquema e a atualização do sistema |
 | `../../db/esquema/restauracao.sql`, `../../db/manutencao/testar_restauracao.ps1` | registro e script do teste de restauração (a tela Backups mostra o último teste de cada backup) |
 | `../../infra/docker-compose.painel.yml`, `../../infra/scripts/painel.ps1` | serviço e atalho para subir |

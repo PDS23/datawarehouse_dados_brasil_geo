@@ -193,6 +193,13 @@ def fonte(request: Request, id_: str, s: dict = Depends(exigir)):
     return _pagina(request, s, "fonte.html", comparacao=comparacao, **d)
 
 
+@app.get("/sistema", response_class=HTMLResponse)
+def sistema(request: Request, s: dict = Depends(exigir)):
+    with _conectar(s) as conn:
+        info = dados.sistema(conn, RAIZ.parents[1])
+    return _pagina(request, s, "sistema.html", **info)
+
+
 @app.get("/backups", response_class=HTMLResponse)
 def backups(request: Request, s: dict = Depends(exigir)):
     pasta = CFG["pasta_backups"]

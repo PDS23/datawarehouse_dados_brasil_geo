@@ -70,6 +70,7 @@ $passos = @(
     @("db/esquema/tarefas.sql", $null),
     @("db/esquema/agenda.sql", $null),
     @("db/esquema/restauracao.sql", $null),
+    @("db/esquema/migracoes.sql", $null),
     @("db/esquema/retencao.sql", $null),
     @("db/esquema/manutencao.sql", $null),
     @("db/esquema/views_geoserver.sql", $null),
@@ -115,4 +116,7 @@ foreach ($p in $passos) {
     if ($r.Codigo -ne 0) { Write-Output "FALHA  $($p[0])"; Write-Output $r.Saida; exit 1 }
     Write-Output "ok     $($p[0])"
 }
+# A instalacao ja nasce com a estrutura mais recente: as migracoes que existem na pasta db/migracoes ficam registradas como aplicadas, sem rodar.
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Raiz "db\manutencao\migrar_esquema.ps1") -Marcar -Conteiner $Conteiner -Banco $Banco -Papel $Papel 2>&1 | ForEach-Object { Write-Output "$_" }
+if ($LASTEXITCODE -ne 0) { throw "nao consegui registrar as migracoes existentes (db/manutencao/migrar_esquema.ps1 -Marcar)" }
 Write-Output "instalacao concluida: estrutura criada em $Banco. Proximos passos em db/LEIAME_db.md."

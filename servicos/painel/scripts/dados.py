@@ -1,6 +1,8 @@
 """Leituras do painel: o que vem do banco (catálogo das fontes) e do disco (backups e espaço). Só leitura."""
+import hashlib
 import re
 import shutil
+import zlib
 from datetime import datetime
 from pathlib import Path
 
@@ -118,9 +120,90 @@ def testes_restauracao(conn):
             cur.execute("""SELECT DISTINCT ON (backup) backup, ok, concluido_em, duracao_min, detalhe
                             FROM catalogo.testes_restauracao ORDER BY backup, iniciado_em DESC""")
             return {r["backup"]: r for r in cur.fetchall()}
-    except psycopg.errors.UndefinedTable:
+    except (psycopg.errors.UndefinedTable, psycopg.errors.InsufficientPrivilege):
         conn.rollback()
         return {}
+
+
+def _codigo(raiz: Path):
+    """Ramo e commit do código, lidos direto de .git (o contêiner não tem o git). Sem .git, devolve None."""
+    git = Path(raiz) / ".git"
+    try:
+        cabeca = (git / "HEAD").read_text().strip()
+        if cabeca.startswith("ref: "):
+            ref = cabeca[5:]
+            ramo = ref.rsplit("/", 1)[-1]
+            arq = git / ref
+            if arq.is_file():
+                sha = arq.read_text().strip()
+            else:
+                sha = next((l.split()[0] for l in (git / "packed-refs").read_text().splitlines() if l.endswith(" " + ref)), "")
+        else:
+            ramo, sha = "(solto)", cabeca
+    except OSError:
+        return None
+    if not sha:
+        return None
+    assunto = ""
+    obj = git / "objects" / sha[:2] / sha[2:]
+    try:
+        texto = zlib.decompress(obj.read_bytes()).decode("utf-8", "replace")
+        assunto = texto.split("\n\n", 1)[1].splitlines()[0]
+    except (OSError, zlib.error, IndexError):
+        pass            # objeto empacotado: só mostra o código do commit
+    return {"ramo": ramo, "commit": sha[:7], "assunto": assunto}
+
+
+def _hash_migracao(arq: Path):
+    """Mesmo cálculo de db/manutencao/migrar_esquema.ps1: SHA-256 do texto sem BOM e com fim de linha LF."""
+    texto = arq.read_text(encoding="utf-8").lstrip("\ufeff").replace("\r\n", "\n")
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def sistema(conn, raiz):
+    """Versão do código, do banco e do esquema (migrações aplicadas e pendentes), e o último teste de restauração que deu certo. Só leitura."""
+    raiz = Path(raiz)
+    r = {"codigo": _codigo(raiz), "migracoes": [], "controle_iniciado": False, "versao_postgres": "", "versao_postgis": "", "teste": None}
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("SELECT split_part(version(), ' on ', 1) AS pg")
+        r["versao_postgres"] = cur.fetchone()["pg"]
+        try:
+            cur.execute("SELECT postgis_version() AS v")
+            r["versao_postgis"] = cur.fetchone()["v"].split(" ")[0]
+        except psycopg.Error:
+            conn.rollback()
+    aplicadas = {}
+    try:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("SELECT arquivo, hash, aplicada_em, marcada_sem_rodar FROM catalogo.migracoes")
+            aplicadas = {x["arquivo"]: x for x in cur.fetchall()}
+        r["controle_iniciado"] = True
+    except (psycopg.errors.UndefinedTable, psycopg.errors.InsufficientPrivilege):
+        conn.rollback()
+    pasta = raiz / "db" / "migracoes"
+    arquivos = sorted(pasta.glob("[0-9][0-9][0-9][0-9]_*.sql")) if pasta.is_dir() else []
+    for a in arquivos:
+        ap = aplicadas.get(a.name)
+        if ap is None:
+            estado = "pendente"
+        elif ap["hash"] != _hash_migracao(a):
+            estado = "alterada"
+        else:
+            estado = "aplicada"
+        r["migracoes"].append({"arquivo": a.name, "estado": estado, "aplicada_em": ap["aplicada_em"] if ap else None, "marcada": bool(ap and ap["marcada_sem_rodar"])})
+    r["pendentes"] = sum(1 for m in r["migracoes"] if m["estado"] == "pendente")
+    r["teste"] = ultimo_teste_bom(conn)
+    return r
+
+
+def ultimo_teste_bom(conn):
+    try:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("SELECT backup, concluido_em FROM catalogo.testes_restauracao WHERE ok ORDER BY iniciado_em DESC LIMIT 1")
+            return cur.fetchone()
+    except (psycopg.errors.UndefinedTable, psycopg.errors.InsufficientPrivilege):
+        conn.rollback()
+        return None
 
 
 def disco(pasta):
