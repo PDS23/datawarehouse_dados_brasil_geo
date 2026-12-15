@@ -13,7 +13,7 @@
 #   2c. DETER (alertas do INPE, Amazonia e Cerrado, ~8 min na primeira carga; depois so as mudancas)
 #   3. SICAR         (as 27 UFs; ~25 min com o PC ligado)
 #   4. retencao      (apaga as versoes fechadas alem do prazo de db/retencao.yaml; trava de 20% por tabela)
-#   5. BACKUP DEPOIS (backup_banco.ps1 com copia para o Drive). Como acontece no domingo, o backup agendado das 03:00 (DW-Backup-Domingo-3h)
+#   5. BACKUP DEPOIS (backup_banco.ps1; com copia externa se quem cuida do banco configurou um destino: DW_BACKUP_EXTERNO ou infra\dw.local.ps1). Como acontece no domingo, o backup agendado das 03:00 (DW-Backup-Domingo-3h)
 #      usa -PularSeRecenteHoras 6 e nao duplica. Backups sem etiqueta seguem a retencao (-Manter) do backup_banco.ps1.
 # O SIDRA NAO entra: so roda sob demanda, por produto pedido. INCRA (assentamentos e SIGEF) fica de fora enquanto o servidor
 # do Acervo Fundiario nao voltar.
@@ -31,7 +31,7 @@ param(
     [string[]]$Fontes = @("prodes", "ponte", "marco_ue", "mapbiomas", "funai", "deter", "ibama", "ibama_autos", "icmbio", "icmbio_autos", "sema", "mte", "sisema_mg", "idaf_es", "quilombolas", "cnuc", "sicar", "retencao"),
     [switch]$Simular,
     [switch]$SemBackup,         # para testes: nao faz os backups
-    [switch]$SemDrive           # para testes: o backup de depois nao copia para o Drive
+    [Alias("SemDrive")][switch]$SemCopiaExterna   # para testes: o backup de depois nao faz a copia externa
 )
 
 $ErrorActionPreference = "Continue"
@@ -106,17 +106,21 @@ try {
     $sim = if ($Simular) { @("--simular") } else { @() }
     $fazerBackup = -not $Simular -and -not $SemBackup
     $Backup = Join-Path $Raiz "db\manutencao\backup_banco.ps1"
-    function Fazer-Backup([string]$rotulo, [bool]$drive) {
+    # Copia externa e opcional: so quando ha destino configurado (variavel de ambiente ou infra\dw.local.ps1; nomes antigos DW_DRIVE_BACKUP e $DW_DriveBackup valem).
+    $cfgLocal = Join-Path $Raiz "infra\dw.local.ps1"
+    if (Test-Path $cfgLocal) { . $cfgLocal }
+    $temDestinoExterno = [bool]($env:DW_BACKUP_EXTERNO -or $env:DW_DRIVE_BACKUP -or $DW_BackupExterno -or $DW_DriveBackup)
+    function Fazer-Backup([string]$rotulo, [bool]$externa) {
         Escrever "--- Backup $rotulo"
         $inicio = Get-Date
         $extra = @{ Manter = 6 }                      # hashtable: parametros NOMEADOS (uma lista viraria argumentos posicionais)
-        if ($drive) { $extra.CopiarDrive = $true }
+        if ($externa) { $extra.CopiarExterno = $true }
         if ($rotulo -eq "antes") { $extra.PularSeRecenteHoras = 24 }   # ja existe backup completo de menos de 24 h (ex.: o de 00:10)? reaproveita
         & $Backup @extra 2>&1 | ForEach-Object { Escrever ("    " + $_) }
         $codigo = $LASTEXITCODE
         $min = [math]::Round(((Get-Date) - $inicio).TotalMinutes, 1)
-        # 0 = ok; 2 = backup local ok, so a copia para o Drive falhou (segue, mas avisa)
-        if ($codigo -eq 2) { Escrever "AVISO: backup $rotulo local ok, copia para o Drive falhou ($min min)"; $script:falhas += "Backup $rotulo (copia Drive)" }
+        # 0 = ok; 2 = backup local ok, so a copia externa falhou (segue, mas avisa)
+        if ($codigo -eq 2) { Escrever "AVISO: backup $rotulo local ok, copia externa falhou ($min min)"; $script:falhas += "Backup $rotulo (copia externa)" }
         elseif ($codigo -ne 0) { Escrever "FALHOU: Backup $rotulo (codigo $codigo, $min min)"; $script:falhas += "Backup $rotulo" }
         else { Escrever "ok: Backup $rotulo ($min min)" }
         $script:codigoBackup = $codigo                # variavel de script: `return` misturaria a saida de Escrever com o codigo
@@ -158,7 +162,7 @@ try {
         if ($LASTEXITCODE -eq 0) { Escrever "--- versao do banco fechada (consulte: SELECT * FROM catalogo.versao_banco_atual())" } else { Escrever "AVISO: nao consegui fechar a versao do banco (codigo $LASTEXITCODE)"; $script:falhas += "Versao do banco" }
     }
 
-    if ($fazerBackup) { Fazer-Backup "depois" (-not $SemDrive) }
+    if ($fazerBackup) { Fazer-Backup "depois" ($temDestinoExterno -and -not $SemCopiaExterna) }
 
     Escrever "--- ultimas cargas registradas"
     & $Dw status 2>&1 | ForEach-Object { Escrever ("    " + $_) }

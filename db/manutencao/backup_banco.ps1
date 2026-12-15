@@ -24,13 +24,16 @@
 # pelo script (apague a mao quando perderem a utilidade). Se o backup falha, a
 # retencao nao roda: o ultimo backup bom nunca e apagado por causa de uma falha.
 #
-# Copia externa (-CopiarDrive): copia dump\ + MANIFESTO.txt para a pasta RESTRITA do Drive
-# (a pasta de $DW_DriveBackup em infra\dw.local.ps1, ou DW_DRIVE_BACKUP) e mantem os 4 agendados mais recentes la
-# (-DriveManter). Codigo de saida 2 = backup local OK, copia externa falhou. -SoDrive refaz so a copia.
+# Copia externa (-CopiarExterno): copia dump\ + MANIFESTO.txt para OUTRO lugar, a escolha de quem cuida do banco:
+# outro disco, pendrive, pasta de rede (NAS) ou pasta de um servico de nuvem. E opcional: sem -CopiarExterno nao ha
+# copia nenhuma e o banco nao pressupoe nenhum destino. O lugar vem de -DestinoExterno, da variavel DW_BACKUP_EXTERNO
+# ou de $DW_BackupExterno em infra\dw.local.ps1 (arquivo pessoal, fora do git); mantem os 4 agendados mais recentes la
+# (-ExternoManter). Codigo de saida 2 = backup local OK, copia externa falhou. -SoExterno refaz so a copia.
+# Nomes antigos continuam valendo: -CopiarDrive, -SoDrive, -DriveDestino, -DriveManter, DW_DRIVE_BACKUP, $DW_DriveBackup.
 # O destino principal (-Destino) continua proibido de ser pasta de nuvem.
 #
 # ATENCAO: globals.sql contem hashes de senha dos papeis. Trate a pasta de
-# backup como sensivel: o globals.sql NUNCA vai para o Drive nem para pasta
+# backup como sensivel: o globals.sql NUNCA vai para a copia externa nem para pasta
 # compartilhada (a copia externa o deixa de fora de proposito).
 #
 # Um backup so vale depois de um teste de restauracao: pg_restore -j 4 num banco
@@ -45,12 +48,13 @@ param(
     # Usado no backup agendado de domingo para nao duplicar o que atualizar_fontes.ps1 acabou de fazer.
     [int]$PularSeRecenteHoras = 0,
     [switch]$Simular,
-    # Copia externa: depois do backup, copia dump\ + MANIFESTO.txt (NUNCA o globals.sql) para a pasta RESTRITA do Drive.
-    # -SoDrive: nao faz backup novo, so copia o backup mais recente de -Destino (util para recuperar uma copia que falhou).
-    [switch]$CopiarDrive,
-    [switch]$SoDrive,
-    [string]$DriveDestino = "",   # vazio: DW_DRIVE_BACKUP ou infra\dw.local.ps1 ($DW_DriveBackup; modelo: infra\dw.local.ps1.exemplo)
-    [int]$DriveManter = 4,
+    # Copia externa (opcional, destino a escolha de quem cuida do banco): depois do backup, copia dump\ + MANIFESTO.txt
+    # (NUNCA o globals.sql) para -DestinoExterno.
+    # -SoExterno: nao faz backup novo, so copia o backup mais recente de -Destino (util para recuperar uma copia que falhou).
+    [Alias('CopiarDrive')][switch]$CopiarExterno,
+    [Alias('SoDrive')][switch]$SoExterno,
+    [Alias('DriveDestino')][string]$DestinoExterno = "",   # vazio: DW_BACKUP_EXTERNO ou infra\dw.local.ps1 ($DW_BackupExterno; modelo: infra\dw.local.ps1.exemplo)
+    [Alias('DriveManter')][int]$ExternoManter = 4,
     # exec (padrao): pg_dump DENTRO do dw-postgis pelo socket local (sem senha, sem
     # rede) e docker cp para o destino. rede: conteiner descartavel na rede da
     # stack, entrando como postgres com a senha do .env; so funciona enquanto o
@@ -63,12 +67,15 @@ param(
 $ErrorActionPreference = 'Stop'
 $raizRepo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $envFile = Join-Path $raizRepo 'infra\.env'
-# Pasta do Drive da copia externa (so com -CopiarDrive ou -SoDrive): -DriveDestino, ou DW_DRIVE_BACKUP, ou $DW_DriveBackup em infra\dw.local.ps1.
+# Pasta da copia externa (so com -CopiarExterno ou -SoExterno): -DestinoExterno, ou DW_BACKUP_EXTERNO, ou $DW_BackupExterno em infra\dw.local.ps1
+# (os nomes antigos DW_DRIVE_BACKUP e $DW_DriveBackup tambem valem).
 $localCfg = Join-Path $raizRepo 'infra\dw.local.ps1'
 if (Test-Path $localCfg) { . $localCfg }
-if (-not $DriveDestino) { $DriveDestino = if ($env:DW_DRIVE_BACKUP) { $env:DW_DRIVE_BACKUP } else { $DW_DriveBackup } }
-if (($CopiarDrive -or $SoDrive) -and -not $DriveDestino) {
-    Write-Host "ERRO: sem pasta de destino no Drive: use -DriveDestino, a variavel DW_DRIVE_BACKUP ou infra\dw.local.ps1 (modelo: infra\dw.local.ps1.exemplo)" -ForegroundColor Red; exit 1
+if (-not $DestinoExterno) {
+    $DestinoExterno = if ($env:DW_BACKUP_EXTERNO) { $env:DW_BACKUP_EXTERNO } elseif ($env:DW_DRIVE_BACKUP) { $env:DW_DRIVE_BACKUP } elseif ($DW_BackupExterno) { $DW_BackupExterno } else { $DW_DriveBackup }
+}
+if (($CopiarExterno -or $SoExterno) -and -not $DestinoExterno) {
+    Write-Host "ERRO: sem pasta de destino para a copia externa: use -DestinoExterno, a variavel DW_BACKUP_EXTERNO ou infra\dw.local.ps1 (modelo: infra\dw.local.ps1.exemplo)" -ForegroundColor Red; exit 1
 }
 
 function Falhar($msg) {
@@ -91,39 +98,39 @@ function Aplicar-Retencao($pasta, $manter, $simular) {
     if (-not $antigos) { Write-Host "retencao: nada a remover (mantendo ate $manter agendados)" }
 }
 
-# Copia um backup para o Drive (so dump\ e MANIFESTO.txt). Retorna $true se a copia conferiu (mesmos arquivos e bytes).
-# Nunca derruba o backup local: quem chama decide o codigo de saida. O Drive para desktop precisa estar aberto (G:).
-function Copiar-ParaDrive($origem, $nome, $driveDestino, $manter) {
-    $raizDrive = Split-Path -Parent (Split-Path -Parent $driveDestino)        # G:\Meu Drive
-    # Ao ligar o PC (backup de recuperacao na segunda de manha) o Drive pode demorar a montar G: : espera ate 5 min.
-    for ($i = 0; $i -lt 10 -and -not (Test-Path -LiteralPath $raizDrive); $i++) {
-        Write-Host "aguardando o Drive ($raizDrive) ... $($i + 1)/10"
+# Copia um backup para o destino externo (so dump\ e MANIFESTO.txt). Retorna $true se a copia conferiu (mesmos arquivos e bytes).
+# Nunca derruba o backup local: quem chama decide o codigo de saida. O disco ou a pasta de rede precisa estar disponivel.
+function Copiar-ParaExterno($origem, $nome, $destinoExterno, $manter) {
+    $raizExterna = [System.IO.Path]::GetPathRoot($destinoExterno)        # ex.: G:\ ou \\servidor\compartilhamento
+    # Ao ligar o PC (backup de recuperacao na segunda de manha) um disco de rede ou de nuvem pode demorar a montar: espera ate 5 min.
+    for ($i = 0; $i -lt 10 -and -not (Test-Path -LiteralPath $raizExterna); $i++) {
+        Write-Host "aguardando o destino externo ($raizExterna) ... $($i + 1)/10"
         Start-Sleep -Seconds 30
     }
-    if (-not (Test-Path -LiteralPath $raizDrive)) {
-        Write-Host "AVISO: Drive indisponivel ($raizDrive): copia externa NAO feita. Rode -SoDrive quando o Drive abrir." -ForegroundColor Yellow
+    if (-not (Test-Path -LiteralPath $raizExterna)) {
+        Write-Host "AVISO: destino externo indisponivel ($raizExterna): copia externa NAO feita. Rode -SoExterno quando ele estiver disponivel." -ForegroundColor Yellow
         return $false
     }
-    $destino = Join-Path $driveDestino $nome
+    $destino = Join-Path $destinoExterno $nome
     New-Item -ItemType Directory -Force $destino | Out-Null
-    Write-Host "[$nome] copiando dump\ para o Drive ($destino), sem o globals.sql ..."
+    Write-Host "[$nome] copiando dump\ para o destino externo ($destino), sem o globals.sql ..."
     robocopy (Join-Path $origem 'dump') (Join-Path $destino 'dump') /E /R:3 /W:10 /NP /NFL /NDL /NJH | Out-Null
     if ($LASTEXITCODE -ge 8) { Write-Host "AVISO: robocopy falhou (codigo $LASTEXITCODE)" -ForegroundColor Yellow; return $false }
     Copy-Item -LiteralPath (Join-Path $origem 'MANIFESTO.txt') (Join-Path $destino 'MANIFESTO.txt') -Force
     $a = Get-ChildItem (Join-Path $origem 'dump') -File | Measure-Object Length -Sum
     $b = Get-ChildItem (Join-Path $destino 'dump') -File | Measure-Object Length -Sum
     if ($a.Count -ne $b.Count -or $a.Sum -ne $b.Sum) {
-        Write-Host "AVISO: copia no Drive NAO confere ($($b.Count) arquivos/$($b.Sum) bytes x origem $($a.Count)/$($a.Sum))" -ForegroundColor Yellow
+        Write-Host "AVISO: copia externa NAO confere ($($b.Count) arquivos/$($b.Sum) bytes x origem $($a.Count)/$($a.Sum))" -ForegroundColor Yellow
         return $false
     }
-    Write-Host ("[{0}] Drive OK: {1} arquivos, {2:N2} GB" -f $nome, $b.Count, ($b.Sum / 1GB)) -ForegroundColor Green
-    # retencao no Drive: so os agendados (nome so com data e hora), alem dos $manter mais recentes; com etiqueta nunca
+    Write-Host ("[{0}] copia externa OK: {1} arquivos, {2:N2} GB" -f $nome, $b.Count, ($b.Sum / 1GB)) -ForegroundColor Green
+    # retencao no destino externo: so os agendados (nome so com data e hora), alem dos $manter mais recentes; com etiqueta nunca
     if ($manter -gt 0) {
-        $antigos = Get-ChildItem $driveDestino -Directory | Where-Object { $PSItem.Name -match '^\d{8}-\d{6}$' } |
+        $antigos = Get-ChildItem $destinoExterno -Directory | Where-Object { $PSItem.Name -match '^\d{8}-\d{6}$' } |
             Sort-Object Name -Descending | Select-Object -Skip $manter
         foreach ($a2 in $antigos) {
-            if (-not $a2.FullName.StartsWith($driveDestino)) { continue }
-            Write-Host "retencao no Drive: removendo $($a2.FullName)"
+            if (-not $a2.FullName.StartsWith($destinoExterno)) { continue }
+            Write-Host "retencao na copia externa: removendo $($a2.FullName)"
             Remove-Item -LiteralPath $a2.FullName -Recurse -Force
         }
     }
@@ -141,7 +148,7 @@ if ($resolvido -match 'Google Drive|My Drive|Meu Drive|OneDrive|^G:\\') {
 New-Item -ItemType Directory -Force $resolvido | Out-Null
 Start-Transcript -Path (Join-Path $resolvido 'backup.log') -Append | Out-Null
 Write-Host "=== backup_banco.ps1 $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | Manter=$Manter Etiqueta='$Etiqueta' SoRetencao=$SoRetencao ==="
-if ($PularSeRecenteHoras -gt 0 -and -not $SoRetencao -and -not $SoDrive) {
+if ($PularSeRecenteHoras -gt 0 -and -not $SoRetencao -and -not $SoExterno) {
     $recente = Get-ChildItem $resolvido -Directory -ErrorAction SilentlyContinue |
         Where-Object { $PSItem.Name -match '^\d{8}-\d{6}' -and $PSItem.Name -notmatch '\.parcial$' -and (Test-Path (Join-Path $PSItem.FullName 'MANIFESTO.txt')) -and
                        ((Get-Date) - $PSItem.LastWriteTime).TotalHours -lt $PularSeRecenteHoras } |
@@ -158,11 +165,11 @@ if ($SoRetencao) {
     exit 0
 }
 
-if ($SoDrive) {
+if ($SoExterno) {
     $ultimo = Get-ChildItem $resolvido -Directory | Where-Object { $PSItem.Name -match '^\d{8}-\d{6}' -and $PSItem.Name -notmatch '\.parcial$' } |
         Sort-Object Name -Descending | Select-Object -First 1
     if (-not $ultimo) { Falhar "nenhum backup encontrado em $resolvido" }
-    $ok = Copiar-ParaDrive $ultimo.FullName $ultimo.Name $DriveDestino $DriveManter
+    $ok = Copiar-ParaExterno $ultimo.FullName $ultimo.Name $DestinoExterno $ExternoManter
     Stop-Transcript | Out-Null
     exit $(if ($ok) { 0 } else { 2 })
 }
@@ -267,10 +274,10 @@ Write-Host ("[{0}] OK: {1:N2} GB em {2:N1} min -> {3}" -f $nome, ($bytes / 1GB),
 # --- retencao: so depois de um backup bem-sucedido -------------------------
 Aplicar-Retencao $resolvido $Manter $Simular
 
-# --- copia externa (Drive): o backup local ja esta salvo; falha aqui da codigo 2, nao 1 ---
+# --- copia externa (opcional): o backup local ja esta salvo; falha aqui da codigo 2, nao 1 ---
 $codigo = 0
-if ($CopiarDrive) {
-    if (-not (Copiar-ParaDrive $final $nome $DriveDestino $DriveManter)) { $codigo = 2 }
+if ($CopiarExterno) {
+    if (-not (Copiar-ParaExterno $final $nome $DestinoExterno $ExternoManter)) { $codigo = 2 }
 }
 Stop-Transcript | Out-Null
 exit $codigo

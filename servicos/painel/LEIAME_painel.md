@@ -56,7 +56,7 @@ O painel **não executa nada**. Ele chama a função `catalogo.solicitar_tarefa(
   `db/manutencao/backup_banco.ps1`. O `globals.sql` sai **sem as senhas dos papéis** (esse papel não é superusuário): numa restauração os logins voltam sem senha.
   Para ter as senhas no backup, use o `backup_banco.ps1`. Depois de um backup bem-sucedido, o executor apaga os backups **sem etiqueta** além dos `backups_manter` mais novos
   (Configuração); backup com etiqueta, pasta `.parcial` e pasta que não é de backup completo nunca são tocados. Um backup **agendado** é pulado se já houver outro completo com menos
-  de `backup_pular_se_recente_horas` (o do botão nunca é pulado). A cópia para o Drive continua sendo do `backup_banco.ps1`, que depende do Drive instalado no computador.
+  de `backup_pular_se_recente_horas` (o do botão nunca é pulado). A cópia externa do backup (outro disco, rede ou nuvem, a escolha de quem cuida do banco) continua sendo do `backup_banco.ps1 -CopiarExterno`, que roda no computador e enxerga as pastas dele; o contêiner do executor não.
 - **retenção das versões antigas**: roda `db/manutencao/limpar_versoes_fechadas.py` (prazos em `db/retencao.yaml`). Pedida com "só relatar", não apaga nada; sem isso, **apaga de vez**
   as versões fechadas além do prazo (com a trava de volume por tabela do próprio script). Usa a mesma trava das atualizações.
 - **comparar com a origem** (só leitura): roda o `--verificar` do pipeline, que consulta a origem (edição, data ou contagem de registros) e mostra ao lado do que o banco
@@ -89,15 +89,15 @@ A agenda é a tabela `catalogo.agenda`: uma linha por rotina (comparar com a ori
 - o painel avisa quando o executor está parado: **com ele parado a agenda não dispara**.
 
 A **ponte PRODES × município** acompanha o PRODES: depois de uma atualização do PRODES que terminou bem (pelo botão ou pela agenda), o executor roda
-`analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.py` (só acrescenta os pares dos polígonos novos e registra o resultado). Ainda **não** está na agenda a cópia do backup
-para o Drive, que depende do Drive instalado no Windows. Enquanto isso, as tarefas agendadas do Windows seguem fazendo a atualização completa, e a agenda interna pode rodar em
+`analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.py` (só acrescenta os pares dos polígonos novos e registra o resultado). Ainda **não** está na agenda a cópia externa do backup,
+que depende de pastas do computador. Enquanto isso, as tarefas agendadas do Windows seguem fazendo a atualização completa, e a agenda interna pode rodar em
 paralelo (veja "Convivência com o Windows").
 
 ## Convivência com o Windows
 
 As tarefas agendadas do Windows (`pipelines/atualizar_fontes.ps1`, `db/manutencao/backup_banco.ps1`) continuam valendo e não foram alteradas. A atualização do painel e a do Windows usam a mesma
 trava, então nunca rodam juntas (a que chegar depois avisa e não roda). Para testar a agenda interna sem duplicar trabalho, ligue só as rotinas que não duplicam: comparar com a origem (só
-leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualização e a retenção reais no Windows até a agenda interna provar um ciclo e a cópia para o Drive ter para onde ir.
+leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualização e a retenção reais no Windows até a agenda interna provar um ciclo e a cópia externa (se você usa uma) ter como rodar.
 
 ## Segurança em camadas
 

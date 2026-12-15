@@ -6,7 +6,7 @@ O dump nasce em <nome>.parcial e só vira <nome> depois de conferido; quem lista
 Diferenças em relação ao backup_banco.ps1 (que roda no computador e usa o socket local do dw-postgis):
   - globals.sql sai com --no-role-passwords: o papel `backup` não é superusuário e não lê os hashes de senha. Numa restauração, os logins voltam sem senha
     e as senhas precisam ser definidas de novo (\\password). O dump dos dados é completo e igual.
-  - não copia para o Drive nem aplica retenção (isso fica com o backup_banco.ps1 no computador, e com as configurações do painel em fase futura).
+  - não faz a cópia externa nem aplica retenção nela (isso fica com o backup_banco.ps1 no computador, e com as configurações do painel em fase futura).
 """
 import os
 import re

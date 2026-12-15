@@ -41,7 +41,7 @@
   <p class="suave">Roda como as atualizações: se houver outra em andamento, este pedido falha e você tenta de novo depois.</p>
 {% else %}
   <p><b>Fazer backup do banco</b>{% if etiqueta %} · etiqueta <code>{{ etiqueta }}</code>{% endif %}</p>
-  <p>Grava um dump completo na pasta de backups e, depois dele, apaga os backups <b>sem etiqueta</b> mais antigos além do número guardado em <a href="/configuracao">Configuração</a>. A cópia para o Drive continua com o <code>backup_banco.ps1</code> do computador.</p>
+  <p>Grava um dump completo na pasta de backups e, depois dele, apaga os backups <b>sem etiqueta</b> mais antigos além do número guardado em <a href="/configuracao">Configuração</a>. A cópia externa (se você usa uma) continua com o <code>backup_banco.ps1</code> do computador.</p>
   <div class="aviso">O <code>globals.sql</code> deste backup sai <b>sem as senhas dos papéis</b>: numa restauração, os logins voltam sem senha e as senhas precisam ser definidas de novo. Os dados são completos.</div>
 {% endif %}
   <form method="post" action="/acoes/executar">

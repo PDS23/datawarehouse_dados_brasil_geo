@@ -12,7 +12,7 @@ infra/
 ├── docker-compose.consulta_ia.yml   servidor MCP de consulta por IA (Dockerfile em servicos/consulta_ia/docker/)
 ├── docker-compose.painel.yml        painel de administração do banco, só em 127.0.0.1, e o executor das tarefas pedidas nele (Dockerfiles em servicos/painel/docker/; sobe com scripts/painel.ps1)
 ├── .env.example                     modelo (copiar para .env; o .env nunca é versionado)
-├── dw.local.ps1.exemplo             modelo da configuração local (pastas do Drive); copiar para dw.local.ps1, que não é versionado
+├── dw.local.ps1.exemplo             modelo da configuração local (pastas opcionais: cópia externa dos backups e espelho do repositório); copiar para dw.local.ps1, que não é versionado
 └── scripts/
     ├── dw.ps1                           comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status, sync-drive
     ├── registrar_tarefa_atualizacao.ps1 registra a atualização periódica no Agendador de Tarefas do Windows (domingos alternados, 00:10)
@@ -33,11 +33,16 @@ Os pipelines rodam no contêiner `etl` (`docker-compose.etl.yml`), de preferênc
 [`pipelines/LEIAME_pipelines.md`](../pipelines/LEIAME_pipelines.md). Painel do GeoServer (usuário e senha do `.env`):
 `http://localhost:8080/geoserver` (as portas ficam presas em `127.0.0.1` por padrão).
 
-## Configuração local (Drive)
+## Configuração local (opcional)
 
-`dw.ps1 sync-drive` (espelho do repositório) e `db/manutencao/backup_banco.ps1 -CopiarDrive` (cópia externa dos backups) precisam saber onde fica o Drive neste computador. Nada disso
-vai para o git: copie `dw.local.ps1.exemplo` para `dw.local.ps1` e ajuste as duas pastas (`$DW_DriveEspelho`, `$DW_DriveBackup`), ou defina as variáveis de ambiente `DW_DRIVE_ESPELHO` e
-`DW_DRIVE_BACKUP`. Sem isso, os dois comandos param com uma mensagem dizendo o que falta.
+Duas coisas dependem de pastas que só quem cuida do banco conhece, e nenhuma é obrigatória:
+
+- **Cópia externa dos backups** (`db/manutencao/backup_banco.ps1 -CopiarExterno`): uma segunda cópia de cada backup num lugar fora do disco principal, para o caso de ele estragar. O lugar é
+  **escolha de quem cuida do banco**: outro disco, pendrive, pasta de rede ou pasta de um serviço de nuvem. Sem destino configurado, nenhuma cópia externa é feita e o banco funciona igual.
+- **Espelho do repositório** (`dw.ps1 sync-drive`): copia só código e documentação para uma pasta de nuvem, se você quiser.
+
+Nada disso vai para o git: copie `dw.local.ps1.exemplo` para `dw.local.ps1` e ajuste `$DW_BackupExterno` e/ou `$DW_DriveEspelho`, ou defina as variáveis de ambiente `DW_BACKUP_EXTERNO` e
+`DW_DRIVE_ESPELHO`. Os nomes antigos (`-CopiarDrive`, `$DW_DriveBackup`, `DW_DRIVE_BACKUP`) continuam valendo. Se você pedir a cópia externa sem destino, o comando para com uma mensagem dizendo o que falta.
 
 ## Decisões
 

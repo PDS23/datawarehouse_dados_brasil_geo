@@ -18,6 +18,6 @@
 <div class="cartao">
   <h2 class="topo0">Onde ficam os backups</h2>
   <p>Pasta: <code>{{ pasta }}</code> (como o executor a enxerga){% if disco %} · espaço livre: {{ disco.livre | tamanho }} de {{ disco.total | tamanho }}{% endif %}.</p>
-  <p class="suave">Para trocar a pasta, defina <code>$DW_BackupLocal</code> em <code>infra/dw.local.ps1</code> (ou a variável <code>DW_BACKUP_DIR</code>) e rode <code>.\infra\scripts\painel.ps1 restart</code>: o contêiner só enxerga a pasta que o compose monta. A cópia para o Drive continua com o <code>backup_banco.ps1</code> do computador.</p>
+  <p class="suave">Para trocar a pasta, defina <code>$DW_BackupLocal</code> em <code>infra/dw.local.ps1</code> (ou a variável <code>DW_BACKUP_DIR</code>) e rode <code>.\infra\scripts\painel.ps1 restart</code>: o contêiner só enxerga a pasta que o compose monta. A cópia externa (outro disco, rede ou nuvem, se você usa) continua com o <code>backup_banco.ps1</code> do computador.</p>
 </div>
 {% endblock %}
