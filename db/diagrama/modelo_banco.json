@@ -1,11 +1,134 @@
 {
  "tabelas": [
   {
+   "id": "catalogo.agenda",
+   "sch": "catalogo",
+   "nome": "agenda",
+   "view": false,
+   "linhas": 4,
+   "bytes": 32768,
+   "coment": "Rotinas que o executor do painel pede sozinho (comparar com a origem, atualizar as fontes agendadas, retenção, backup), com o horário de cada uma. Fixas; tudo nasce desligado.",
+   "cols": [
+    {
+     "n": "id",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Nome curto da rotina (comparar_fontes, atualizar_fontes, retencao, backup)."
+    },
+    {
+     "n": "nome",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Nome da rotina como aparece no painel."
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "O que a rotina faz, em uma ou duas frases."
+    },
+    {
+     "n": "tipo",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Tipo de tarefa que a rotina pede: atualizar_agendadas, verificar_fontes, backup ou retencao."
+    },
+    {
+     "n": "simular",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = a tarefa pedida é só simulação (não grava nada)."
+    },
+    {
+     "n": "ativo",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": "true = o executor pede a rotina nos horários; false = desligada."
+    },
+    {
+     "n": "dias_semana",
+     "t": "smallint[]",
+     "nn": true,
+     "pk": false,
+     "c": "Dias da semana em que roda: 1 = segunda ... 7 = domingo."
+    },
+    {
+     "n": "hora",
+     "t": "time(0) without time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Hora do dia (no fuso de catalogo.configuracao, chave fuso)."
+    },
+    {
+     "n": "a_cada_semanas",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Roda só de N em N semanas, contadas a partir da semana de `ancora` (1 = toda semana)."
+    },
+    {
+     "n": "ancora",
+     "t": "date",
+     "nn": true,
+     "pk": false,
+     "c": "Data que marca a semana de referência do 'a cada N semanas'."
+    },
+    {
+     "n": "recuperar_horas",
+     "t": "smallint",
+     "nn": true,
+     "pk": false,
+     "c": "Se o executor ou o computador estava parado no horário, ainda faz o pedido até tantas horas depois; passado isso, a execução é dada como perdida."
+    },
+    {
+     "n": "ultima_disparada",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": "Horário (previsto) da última execução tratada: pedida, pulada ou perdida."
+    },
+    {
+     "n": "ultima_tarefa",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": "Tarefa que a última execução pediu (catalogo.tarefas.id); vazio se foi pulada ou perdida."
+    },
+    {
+     "n": "ultima_nota",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Como terminou a última execução da agenda: pedida no horário, recuperada, pulada ou perdida."
+    },
+    {
+     "n": "alterada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando um administrador alterou a rotina pela última vez."
+    },
+    {
+     "n": "alterada_por",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Login do administrador que alterou."
+    }
+   ]
+  },
+  {
    "id": "catalogo.cargas",
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 248,
+   "linhas": 249,
    "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -100,7 +223,7 @@
    "sch": "catalogo",
    "nome": "coletas",
    "view": false,
-   "linhas": 275,
+   "linhas": 276,
    "bytes": 204800,
    "coment": "Cada coleta de dados de uma fonte (dataset x recorte): origem, metodo, quando e quanto. A ultima de cada recorte esta em catalogo.v_ultima_coleta.",
    "cols": [
@@ -370,6 +493,52 @@
    ]
   },
   {
+   "id": "catalogo.configuracao",
+   "sch": "catalogo",
+   "nome": "configuracao",
+   "view": false,
+   "linhas": 3,
+   "bytes": 32768,
+   "coment": "Ajustes do painel de administração que o executor lê (fuso da agenda, quantos backups guardar, quando pular um backup agendado).",
+   "cols": [
+    {
+     "n": "chave",
+     "t": "text",
+     "nn": true,
+     "pk": true,
+     "c": "Nome do ajuste: fuso, backups_manter ou backup_pular_se_recente_horas."
+    },
+    {
+     "n": "valor",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "Valor do ajuste (texto; o banco confere o formato de cada chave ao salvar)."
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": "O que o ajuste faz."
+    },
+    {
+     "n": "alterada_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": "Quando foi alterado pela última vez."
+    },
+    {
+     "n": "alterada_por",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Login do administrador que alterou (vazio = valor de fábrica)."
+    }
+   ]
+  },
+  {
    "id": "catalogo.datasets",
    "sch": "catalogo",
    "nome": "datasets",
@@ -463,7 +632,7 @@
    "nome": "executor_estado",
    "view": false,
    "linhas": 1,
-   "bytes": 24576,
+   "bytes": 57344,
    "coment": "Uma linha só: o último sinal de vida do executor das tarefas. O painel avisa quando ele está parado.",
    "cols": [
     {
@@ -896,7 +1065,7 @@
    "sch": "catalogo",
    "nome": "tarefas",
    "view": false,
-   "linhas": 3,
+   "linhas": 6,
    "bytes": 49152,
    "coment": "Fila de tarefas pedidas pelo painel de administração (atualizar fontes, fazer backup): quem pediu, quando, como terminou. O painel só pede; o executor roda.",
    "cols": [
@@ -912,7 +1081,7 @@
      "t": "text",
      "nn": true,
      "pk": false,
-     "c": "O que fazer: atualizar_fonte, atualizar_agendadas ou backup. Nunca texto livre."
+     "c": "O que fazer: atualizar_fonte, atualizar_agendadas, backup, verificar_fonte, verificar_fontes ou retencao. Nunca texto livre."
     },
     {
      "n": "fonte",
@@ -940,7 +1109,7 @@
      "t": "text",
      "nn": true,
      "pk": false,
-     "c": "Login de administrador do banco que pediu."
+     "c": "Login de administrador do banco que pediu, ou 'agenda (<rotina>)' quando foi a agenda."
     },
     {
      "n": "solicitada_em",
@@ -991,8 +1160,8 @@
    "sch": "catalogo",
    "nome": "tarefas_log",
    "view": false,
-   "linhas": 725,
-   "bytes": 155648,
+   "linhas": 805,
+   "bytes": 163840,
    "coment": "Log de cada tarefa, linha por linha (o que o pipeline ou o backup escreveu). Apagado junto com a tarefa.",
    "cols": [
     {
@@ -1030,7 +1199,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 246,
+   "linhas": 247,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -1096,6 +1265,143 @@
      "nn": false,
      "pk": false,
      "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.v_agenda",
+   "sch": "catalogo",
+   "nome": "v_agenda",
+   "view": true,
+   "linhas": 0,
+   "bytes": null,
+   "coment": null,
+   "cols": [
+    {
+     "n": "id",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Identificador interno da linha (gerado pelo banco)."
+    },
+    {
+     "n": "nome",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": "Nome como a fonte escreve."
+    },
+    {
+     "n": "descricao",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tipo",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "simular",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ativo",
+     "t": "boolean",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "dias_semana",
+     "t": "smallint[]",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "hora",
+     "t": "time(0) without time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "a_cada_semanas",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ancora",
+     "t": "date",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "recuperar_horas",
+     "t": "smallint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ultima_disparada",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ultima_tarefa",
+     "t": "bigint",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ultima_nota",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "alterada_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "alterada_por",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "proxima",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ultima_tarefa_status",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
     }
    ]
   },
@@ -1473,7 +1779,7 @@
    "sch": "catalogo",
    "nome": "versoes_banco",
    "view": false,
-   "linhas": 4,
+   "linhas": 5,
    "bytes": 32768,
    "coment": "Versao do banco: conjunto das versoes das fontes num momento. Nasce em catalogo.fechar_versao_banco() so quando alguma fonte mudou.",
    "cols": [
@@ -1519,7 +1825,7 @@
    "sch": "catalogo",
    "nome": "versoes_fonte",
    "view": false,
-   "linhas": 166,
+   "linhas": 167,
    "bytes": 188416,
    "coment": "Versao de cada fonte: uma linha por carga que MUDOU a fonte (carga sem mudanca nao cria versao). Criada por gatilho em catalogo.cargas.",
    "cols": [
@@ -10596,8 +10902,8 @@
    "sch": "vetorial",
    "nome": "mapbiomas_alerta",
    "view": false,
-   "linhas": 559629,
-   "bytes": 990789632,
+   "linhas": 563568,
+   "bytes": 1005469696,
    "coment": "MapBiomas Alerta: poligonos de alertas de desmatamento (camada dashboard-alert-shapefile do servidor de mapas do MapBiomas Alerta), espelho versionado: vigente = vigente_ate IS NULL. Inclui alertas cancelados (status_name). Ver fontes/mapbiomas/alerta/LEIAME_mapbiomas_alerta.md.",
    "cols": [
     {
@@ -18401,6 +18707,12 @@
    "col": "id_fonte",
    "para": "dim.fontes",
    "colpara": "id_fonte"
+  },
+  {
+   "de": "catalogo.agenda",
+   "col": "ultima_tarefa",
+   "para": "catalogo.tarefas",
+   "colpara": "id"
   }
  ],
  "rasters": 7
