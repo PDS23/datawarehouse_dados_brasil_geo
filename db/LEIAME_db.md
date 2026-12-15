@@ -57,6 +57,23 @@ arquivo; o script avisa se um arquivo já aplicado foi editado). A pasta começa
 Os dados das fontes não são tocados. Esses scripts rodam no computador, com o papel administrador do banco; o painel (tela **Sistema**) só mostra a versão do código, a do banco e as migrações
 pendentes, porque dar ao painel o poder de alterar a estrutura do banco aumentaria muito o estrago de um login de administrador invadido.
 
+## Voltar a um backup (restaurar)
+
+Voltar a um backup **nunca é feito por cima do banco em uso**: o banco novo nasce ao lado, você confere, e só então troca. O banco antigo é guardado, não apagado.
+
+1. **Prove que o backup serve** (sem criar nada no servidor em uso): `.\db\manutencao\testar_restauracao.ps1` restaura num servidor descartável e registra o resultado (tela Backups do painel).
+2. **Restaure para um banco novo**: `.\db\manutencao\restaurar_backup.ps1` (`-Simular` mostra o plano; `-Backup <nome>` escolhe o backup; `-NomeBanco` o nome do banco novo, padrão
+   `data_warehouse_restaurado_AAAAMMDD_HHMMSS`). Cria o banco novo no mesmo servidor, roda o `pg_restore`, o `ANALYZE` e confere (erros, tabelas do índice do dump, linhas das tabelas grandes).
+   Não mexe no banco em uso, mas gasta espaço do disco do Docker do tamanho do banco e leva de 15 a 40 minutos.
+3. **Olhe o banco novo** e confira que é o que você quer (data do backup, tabelas, contagens).
+4. **Troque**: `.\db\manutencao\trocar_banco.ps1 -Restaurado <nome do banco novo>` (`-Simular` mostra o plano). Pede que você digite `TROCAR`, para os serviços que usam o banco (painel,
+   executor, servidor de consulta por IA, GeoServer), renomeia o banco em uso para `<banco>_anterior_AAAAMMDD_HHMMSS` e o restaurado para o nome do banco em uso (numa transação só: se falhar, nada muda
+   de nome), e sobe os serviços de novo. Se o backup foi feito com uma tarefa do painel rodando (o próprio backup, por exemplo), essa tarefa volta como "rodando" no banco restaurado; o executor a marca como falha ao subir. Para desfazer, rode o mesmo script apontando para o banco anterior.
+5. **Só depois de dias de uso sem problema**, se quiser o espaço de volta, apague o banco anterior a mão (`DROP DATABASE`); nenhum script apaga banco.
+
+Servidor novo (o computador estragou): suba a stack (`infra/LEIAME_infra.md`) e restaure com `-SemDonos` (os dados voltam, sem donos e permissões) ou, se o backup tem `globals.sql` (os do
+`backup_banco.ps1`; os do painel não têm, por não guardarem hashes de senha), com `-AplicarGlobals`. Com `-SemDonos` as permissões precisam ser refeitas (os `GRANT` estão nos arquivos SQL de `db/esquema/` e de cada fonte) e as senhas dos papéis definidas de novo (veja "Depois da estrutura", abaixo).
+
 Depois da estrutura, o que é de operação:
 
 1. senhas dos papéis (`infra/scripts/criar_papel_etl.ps1` e `senha_papel_servico.ps1`; `leitura`, `geoserver` e `consulta_ia` nascem sem senha);
