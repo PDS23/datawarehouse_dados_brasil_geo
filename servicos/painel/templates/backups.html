@@ -15,7 +15,7 @@
 {% endif %}
 {% if lista %}
 <table>
-  <thead><tr><th>Data</th><th>Tipo</th><th>Situação</th><th class="num">Tamanho</th><th class="num">Duração</th></tr></thead>
+  <thead><tr><th>Data</th><th>Tipo</th><th>Situação</th><th class="num">Tamanho</th><th class="num">Duração</th><th>Teste de restauração</th></tr></thead>
   <tbody>
   {% for b in lista %}
   <tr>
@@ -24,11 +24,14 @@
     <td>{% if b.completo %}<span class="selo ok">Completo</span>{% elif b.parcial %}<span class="selo atencao">Parcial</span>{% else %}<span class="selo erro">Sem manifesto</span>{% endif %}</td>
     <td class="num">{% if b.tamanho_gb %}{{ b.tamanho_gb }} GB{% else %}—{% endif %}</td>
     <td class="num">{% if b.duracao_min %}{{ b.duracao_min }} min{% else %}—{% endif %}</td>
+    <td>{% set t = testes.get(b.nome) %}{% if t %}{% if t.ok %}<span class="selo ok">Restaurou</span>{% else %}<span class="selo erro">Falhou</span>{% endif %}
+      <div class="suave">{{ t.concluido_em.strftime('%d/%m/%Y %H:%M') }}{% if not t.ok and t.detalhe %} · {{ t.detalhe[:140] }}{% endif %}</div>
+      {% elif b.completo %}<span class="suave">não testado</span>{% else %}—{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>
 </table>
 {% else %}<p>Nenhum backup na pasta.</p>{% endif %}
 {% endif %}
-<p class="suave">Um backup só vale depois de um teste de restauração. Fazer backup e restaurar chegam nas próximas fases do painel.</p>
+<p class="suave">Um backup só vale depois de um teste de restauração. O teste roda no computador, num servidor descartável que não toca no banco em uso: <code>.\db\manutencao\testar_restauracao.ps1</code> (testa o backup completo mais recente; <code>-Backup &lt;nome&gt;</code> escolhe outro). O resultado aparece aqui.</p>
 {% endblock %}

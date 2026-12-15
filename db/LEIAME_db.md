@@ -98,6 +98,11 @@ log em `catalogo.tarefas_log`. O papel `backup` (só leitura de todos os dados, 
 `catalogo.configuracao` (`db/esquema/agenda.sql`): tudo nasce desligado, só `administradores` editam (pelas funções `alterar_agenda` e `alterar_configuracao`) e só o papel `etl`
 dispara (`disparar_agenda`). Detalhes em [`servicos/painel/LEIAME_painel.md`](../servicos/painel/LEIAME_painel.md).
 
+**Teste de restauração** (`db/manutencao/testar_restauracao.ps1`, registro em `catalogo.testes_restauracao`, `db/esquema/restauracao.sql`): um backup só vale depois de restaurado. O script restaura o
+backup completo mais recente (ou o que você indicar) num servidor PostgreSQL descartável, dentro de um contêiner que nasce e morre só para o teste, e **não toca no banco em uso**. Confere que o
+`pg_restore` não deu erro, que todas as tabelas do índice do dump existem e que as tabelas grandes não vieram vazias, e grava o resultado, que o painel mostra na tela Backups. Precisa de
+espaço no disco do Docker do tamanho do banco enquanto roda e leva de 15 a 40 minutos; não roda junto com uma atualização das fontes.
+
 ## Equipe, espaços de trabalho e resultados registrados
 
 Colegas com login próprio são membros do grupo `equipe`. Cada um tem o seu schema `espaco_<login>`: só a pessoa cria, altera e apaga ali, e os outros membros da equipe leem. As fontes

@@ -128,7 +128,7 @@
    "sch": "catalogo",
    "nome": "cargas",
    "view": false,
-   "linhas": 249,
+   "linhas": 250,
    "bytes": 155648,
    "coment": "Uma linha por execução de pipeline: quem rodou, quando, com que parâmetros e quantas linhas.",
    "cols": [
@@ -910,7 +910,7 @@
    "sch": "catalogo",
    "nome": "resultados_registrados",
    "view": false,
-   "linhas": 1,
+   "linhas": 2,
    "bytes": 49152,
    "coment": "Resultados gravados nos espaços da equipe (espaco_<login>), com a versão do banco e de cada fonte no momento do registro.",
    "cols": [
@@ -1199,7 +1199,7 @@
    "sch": "catalogo",
    "nome": "tentativas_fonte",
    "view": false,
-   "linhas": 247,
+   "linhas": 248,
    "bytes": 131072,
    "coment": "Toda tentativa de atualizar uma fonte (ok, sem_mudanca, falhou) com o motivo da falha. Inclui as que falham antes de abrir a carga.",
    "cols": [
@@ -1265,6 +1265,108 @@
      "nn": false,
      "pk": false,
      "c": "Execução do pipeline que gravou a linha: aponta para catalogo.cargas."
+    }
+   ]
+  },
+  {
+   "id": "catalogo.testes_restauracao",
+   "sch": "catalogo",
+   "nome": "testes_restauracao",
+   "view": false,
+   "linhas": 0,
+   "bytes": 49152,
+   "coment": "Testes de restauração de backup: cada linha é uma tentativa de restaurar um backup num servidor descartável e conferir o resultado (fase 5 do painel).",
+   "cols": [
+    {
+     "n": "id",
+     "t": "bigint",
+     "nn": true,
+     "pk": true,
+     "c": null
+    },
+    {
+     "n": "backup",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "iniciado_em",
+     "t": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "concluido_em",
+     "t": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "ok",
+     "t": "boolean",
+     "nn": true,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "duracao_min",
+     "t": "numeric(8,1)",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tamanho_gb",
+     "t": "numeric(8,2)",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tabelas_no_dump",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "tabelas_ausentes",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "erros_restauracao",
+     "t": "integer",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "linhas_tabelas_grandes",
+     "t": "jsonb",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "detalhe",
+     "t": "text",
+     "nn": false,
+     "pk": false,
+     "c": null
+    },
+    {
+     "n": "executado_por",
+     "t": "text",
+     "nn": true,
+     "pk": false,
+     "c": null
     }
    ]
   },

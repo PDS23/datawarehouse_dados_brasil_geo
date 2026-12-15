@@ -111,6 +111,18 @@ def backups(pasta):
     return saida
 
 
+def testes_restauracao(conn):
+    """O teste de restauração mais recente de cada backup (catalogo.testes_restauracao), por nome do backup. Vazio se a tabela ainda não existe."""
+    try:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute("""SELECT DISTINCT ON (backup) backup, ok, concluido_em, duracao_min, detalhe
+                            FROM catalogo.testes_restauracao ORDER BY backup, iniciado_em DESC""")
+            return {r["backup"]: r for r in cur.fetchall()}
+    except psycopg.errors.UndefinedTable:
+        conn.rollback()
+        return {}
+
+
 def disco(pasta):
     try:
         u = shutil.disk_usage(pasta)

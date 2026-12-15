@@ -196,7 +196,9 @@ def fonte(request: Request, id_: str, s: dict = Depends(exigir)):
 @app.get("/backups", response_class=HTMLResponse)
 def backups(request: Request, s: dict = Depends(exigir)):
     pasta = CFG["pasta_backups"]
-    return _pagina(request, s, "backups.html", lista=dados.backups(pasta), disco=dados.disco(pasta), pasta=pasta)
+    with _conectar(s) as conn:
+        testes = dados.testes_restauracao(conn)
+    return _pagina(request, s, "backups.html", lista=dados.backups(pasta), disco=dados.disco(pasta), pasta=pasta, testes=testes)
 
 
 @app.get("/espaco", response_class=HTMLResponse)

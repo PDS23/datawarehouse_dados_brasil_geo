@@ -121,4 +121,5 @@ leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualizaç
 | `docker/` | imagens: `Dockerfile` (painel) e `Dockerfile.executor` (Python dos pipelines + cliente PostgreSQL 18) |
 | `../../db/esquema/tarefas.sql` | fila, log, funções de pedido e o papel `backup` |
 | `../../db/esquema/agenda.sql` | agenda, configuração e as funções que as alteram e disparam |
+| `../../db/esquema/restauracao.sql`, `../../db/manutencao/testar_restauracao.ps1` | registro e script do teste de restauração (a tela Backups mostra o último teste de cada backup) |
 | `../../infra/docker-compose.painel.yml`, `../../infra/scripts/painel.ps1` | serviço e atalho para subir |
