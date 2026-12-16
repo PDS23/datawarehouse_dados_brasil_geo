@@ -38,6 +38,24 @@ def salvar_jsonl_gz(pasta, nome, registros, fonte, filtro=None, extra=None):
     return destino, n
 
 
+def tentar_salvar(carga, salvar, *args, **kwargs):
+    """Guarda o bruto DEPOIS de o banco já ter sido gravado e confirmado, sem deixar o bruto invalidar a carga.
+
+    O arquivo bruto é uma cópia auxiliar (auditoria e reprocessamento). Se a gravação falhar (permissão, disco cheio), o dado já
+    está no banco: a carga continua 'ok' e o problema vira aviso em catalogo.cargas.mensagem e no log. Devolve o resultado de
+    `salvar` (ex.: (destino, n)) ou None se falhou.
+
+        res = bruto.tentar_salvar(carga, bruto.salvar_jsonl_gz, pasta, nome, registros, fonte=...)
+    """
+    try:
+        return salvar(*args, **kwargs)
+    except Exception as e:
+        texto = f"bruto NAO gravado (o banco ja foi gravado): {type(e).__name__}: {e}"
+        carga.avisos.append(texto[:500])
+        print(f"AVISO: {texto}", flush=True)
+        return None
+
+
 def salvar_bytes_gz(pasta, nome, dados, fonte, filtro=None, extra=None, extensao="gml"):
     """Como salvar_jsonl_gz, mas para a resposta inteira da fonte (bytes, ex.: um GML): <nome>.<extensao>.gz."""
     pasta = Path(pasta)

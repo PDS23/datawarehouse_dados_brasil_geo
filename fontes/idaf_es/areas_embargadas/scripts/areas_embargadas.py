@@ -215,10 +215,11 @@ def main():
         carga.inseridas += stats["inseridos"]
         carga.atualizadas += stats["ausentes"]
         if not args.sem_bruto:
-            destino, n = bruto.salvar_jsonl_gz(RAIZ / "bruto" / "wfs", "areas_embargadas_idaf", feats,
-                                               fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json&CQL_FILTER={CFG['filtro']}",
-                                               filtro="recorte de embargo, uma feicao GeoJSON por linha", extra={"anunciado": anunciado})
-            log(f"  bruto {destino.name}: {n} feicoes")
+            salvo = bruto.tentar_salvar(carga, bruto.salvar_jsonl_gz, RAIZ / "bruto" / "wfs", "areas_embargadas_idaf", feats,
+                                        fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json&CQL_FILTER={CFG['filtro']}",
+                                        filtro="recorte de embargo, uma feicao GeoJSON por linha", extra={"anunciado": anunciado})
+            if salvo:
+                log(f"  bruto {salvo[0].name}: {salvo[1]} feicoes")
         log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']:,} versoes inseridas, {stats['reabertos']:,} reabertas, "
             f"{stats['ausentes']:,} fechadas por ausencia)".replace(",", "."))
         return 0
