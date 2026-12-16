@@ -33,7 +33,7 @@ AGENDADOR = RAIZ / "pipelines" / "atualizar_fontes.ps1"
 TIPOS = {"vetorial", "tabular", "raster"}
 MODOS = {"completa", "parametrizada", "bloqueada"}
 OBRIGATORIOS = ["id", "nome", "orgao", "grupo", "tipo_dado", "descricao", "tabelas", "comando", "modo_de_carga", "agendada"]
-PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar", "derivados"}
+PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar", "derivados", "fases"}
 
 
 def ler_manifestos():
@@ -95,6 +95,12 @@ def ler_manifestos():
                 erros.append(f"{rel}: o script '{m['comando'][0]}' deveria estar dentro da pasta da fonte")
         elif not m["comando"]:
             erros.append(f"{rel}: comando vazio")
+        # fases: o script aceita --fase coletar|carregar (bruto no meio); hoje só o Airflow as usa como tarefas separadas
+        if m.get("fases") is not None:
+            if sorted(m["fases"] or []) != ["carregar", "coletar"]:
+                erros.append(f"{rel}: fases deve ser exatamente [coletar, carregar]")
+            elif isinstance(m["comando"], list) and m["comando"] and (RAIZ / m["comando"][0]).is_file() and '"--fase"' not in (RAIZ / m["comando"][0]).read_text(encoding="utf-8-sig"):
+                erros.append(f"{rel}: declara fases, mas o script '{m['comando'][0]}' nao tem a opcao --fase")
         # derivados: resultados que acompanham a fonte (rodam depois dela; hoje só o Airflow os lê), lista de {nome, script} em analises/
         for d in m.get("derivados") or []:
             if not isinstance(d, dict) or not d.get("nome") or not d.get("script"):

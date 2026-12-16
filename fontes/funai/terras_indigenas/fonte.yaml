@@ -10,3 +10,4 @@ tabelas: [vetorial.funai_terras_indigenas]
 comando: ["fontes/funai/terras_indigenas/scripts/terras_indigenas.py"]
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
+fases: [coletar, carregar]   # o script aceita --fase coletar (baixa e guarda o bruto, sem tocar no banco) e --fase carregar (le o bruto e grava); o Airflow usa as duas como tarefas separadas

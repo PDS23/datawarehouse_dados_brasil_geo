@@ -8,6 +8,8 @@ Quais fontes viram DAG: variável DW_AIRFLOW_FONTES (ids separados por vírgula;
 Cada DAG, sem agenda (disparo manual) e com o parâmetro `simular` marcado por padrão:
 
     pegar_trava -> decidir -> atualizar -> [derivados...] -> fechar_versao -> soltar_trava
+
+Fontes com `fases: [coletar, carregar]` no manifesto trocam `atualizar` por `coletar -> carregar` (o bruto fica entre as duas).
 """
 import os
 from datetime import datetime, timedelta
@@ -64,8 +66,16 @@ def criar_dag(m):
     def _dag():
         trava = pegar_trava()
         passo = decidir(fonte_id)
-        atualizar = BashOperator(task_id="atualizar", bash_command=comando_shell(m["comando"]), pool="fontes_pesadas" if pesada else "default_pool")
-        trava >> passo >> atualizar
+        pool = "fontes_pesadas" if pesada else "default_pool"
+        if m.get("fases"):
+            # coletar (baixa e guarda o bruto, sem tocar no banco) -> carregar (le o bruto e grava): se o bruto falhar nada foi gravado;
+            # se o banco falhar o bruto ja existe e so a carga se repete
+            coletar = BashOperator(task_id="coletar", bash_command=comando_shell(m["comando"] + ["--fase", "coletar"]), pool=pool)
+            atualizar = BashOperator(task_id="carregar", bash_command=comando_shell(m["comando"] + ["--fase", "carregar"]), pool=pool)
+            trava >> passo >> coletar >> atualizar
+        else:
+            atualizar = BashOperator(task_id="atualizar", bash_command=comando_shell(m["comando"]), pool=pool)
+            trava >> passo >> atualizar
         ultimo = atualizar
         for i, d in enumerate(m.get("derivados") or [], start=1):
             derivado = BashOperator(task_id=f"derivado_{i}", bash_command=comando_shell([d["script"]]), doc_md=d.get("nome", ""))

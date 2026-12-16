@@ -86,7 +86,7 @@ Depois da estrutura, o que é de operação:
 
 ## Fontes: registro, configuração e estado
 
-Cada fonte tem um manifesto, `fontes/<órgão>/<fonte>/fonte.yaml`: nome, órgão, grupo, tabelas que alimenta, comando de carga e modo de carga (`completa`, `parametrizada` ou `bloqueada`). Campos opcionais: `verificar: true` (o pipeline tem `--verificar`), `aviso`, `parametros` e `derivados` (lista de `{nome, script}` com resultados de `analises/` que rodam depois da fonte; hoje só o Airflow os lê, e a validação é de `gerar_registro_fontes.py`). O banco guarda isso em três tabelas do schema `catalogo` e uma view (`db/esquema/fontes.sql`):
+Cada fonte tem um manifesto, `fontes/<órgão>/<fonte>/fonte.yaml`: nome, órgão, grupo, tabelas que alimenta, comando de carga e modo de carga (`completa`, `parametrizada` ou `bloqueada`). Campos opcionais: `verificar: true` (o pipeline tem `--verificar`), `aviso`, `parametros` e `fases: [coletar, carregar]` (o script aceita `--fase`; o Airflow usa as duas como tarefas separadas, com o bruto no meio) e `derivados` (lista de `{nome, script}` com resultados de `analises/` que rodam depois da fonte; hoje só o Airflow os lê, e a validação é de `gerar_registro_fontes.py`). O banco guarda isso em três tabelas do schema `catalogo` e uma view (`db/esquema/fontes.sql`):
 
 | Objeto | O que é |
 |---|---|

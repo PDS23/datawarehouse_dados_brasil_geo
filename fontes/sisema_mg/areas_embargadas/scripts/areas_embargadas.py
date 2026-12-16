@@ -9,7 +9,7 @@ DADO PESSOAL: o Sisema ja publica o CPF mascarado (XXX.999.999-XX) e o nome de p
 Uso (a partir da raiz do repositorio):
   .\\infra\\scripts\\dw.ps1 etl fontes/sisema_mg/areas_embargadas/scripts/areas_embargadas.py [opcoes]
 
-  OPCOES: --verificar (so mostra o total da camada x o do banco) | --simular | --sem-bruto | --aceitar-queda | --forcar | --destino SCHEMA.TABELA
+  OPCOES: --verificar (so mostra o total da camada x o do banco) | --simular | --sem-bruto | --aceitar-queda | --fase coletar|carregar (coletar: baixa e guarda o bruto, sem tocar no banco; carregar: le o bruto e grava, so se ele for mais novo que a ultima carga ok; sem --fase faz as duas) | --forcar | --destino SCHEMA.TABELA
 
 ANTES de baixar, le o estado da fonte (impressao: numero de poligonos + md5 dos atributos, sem geometria) e o do banco; se forem iguais, NAO baixa nada (dwlib/impressao.py).
 """
@@ -135,12 +135,19 @@ def montar(feats):
     return registros, cont, repetidas
 
 
+def _guardar(feats, anunciado, imp):
+    return bruto.salvar_jsonl_gz(RAIZ / "bruto" / "wfs", "areas_embargadas_sisema", feats,
+                                 fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json",
+                                 filtro="camada inteira, uma feicao GeoJSON por linha", extra={"anunciado": anunciado, "imp": imp})
+
+
 def main():
     tratar_sigterm()
     ap = argparse.ArgumentParser(description="Areas embargadas pelo Sisema (MG, WFS aberto) -> espelho versionado de vetorial.sisema_mg_areas_embargadas")
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--sem-bruto", action="store_true")
+    ap.add_argument("--fase", choices=["coletar", "carregar"], help="coletar: baixa e guarda o bruto, sem tocar no banco | carregar: le o bruto e grava no banco (sem baixar); sem --fase faz as duas")
     ap.add_argument("--aceitar-queda", action="store_true")
     ap.add_argument("--forcar", action="store_true", help="baixa e reconcilia mesmo que a fonte seja igual ao banco")
     ap.add_argument("--destino", default=CFG["destino_padrao"], help="schema.tabela (precisa existir)")
@@ -148,31 +155,47 @@ def main():
     if not re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*", args.destino):
         raise SystemExit("--destino deve ser schema.tabela em minusculas")
     T, t0 = args.destino, time.time()
-    sessao = http.sessao()
-    conn = db.conectar()
+    if args.fase == "coletar" and args.sem_bruto:
+        raise SystemExit("--fase coletar existe para guardar o bruto: nao combina com --sem-bruto")
+    if args.fase == "carregar":
+        conn = db.conectar()
+        feats, man = bruto.ler_jsonl_gz(RAIZ / "bruto" / "wfs", "areas_embargadas_sisema")
+        ja, motivo = bruto.ja_carregado(conn, "sisema_mg_areas_embargadas", man)
+        log(f"== Sisema-MG: bruto de {man['coletado_em']} ({len(feats)} poligonos): {motivo}")
+        if ja and not args.forcar:
+            return 0
+        anunciado, imp = bruto.campos(man, "anunciado", "imp")
+    else:
+        sessao = http.sessao()
+        conn = db.conectar()
 
-    if args.verificar:
-        h = sessao.get(CFG["url_wfs"], params={"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": CFG["camada"], "resultType": "hits"}, timeout=300)
-        h.raise_for_status()
-        cur = conn.cursor()
-        cur.execute(f"SELECT count(*) FROM {T} WHERE vigente_ate IS NULL")
-        achado = re.search(r'numberMatched="(\d+)"', h.text)
-        log(f"camada do Sisema: {achado.group(1) if achado else 'resposta sem numberMatched'} poligonos | banco (vigentes): {cur.fetchone()[0]}")
-        return 0
+        if args.verificar:
+            h = sessao.get(CFG["url_wfs"], params={"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": CFG["camada"], "resultType": "hits"}, timeout=300)
+            h.raise_for_status()
+            cur = conn.cursor()
+            cur.execute(f"SELECT count(*) FROM {T} WHERE vigente_ate IS NULL")
+            achado = re.search(r'numberMatched="(\d+)"', h.text)
+            log(f"camada do Sisema: {achado.group(1) if achado else 'resposta sem numberMatched'} poligonos | banco (vigentes): {cur.fetchone()[0]}")
+            return 0
 
-    imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], CFG["camada"], CAMPOS_IMPRESSAO, "id", pagina=CFG["pagina"])
-    imp = impressao.texto(imp_n, imp_md5)
-    pular, motivo = impressao.decidir(conn, T, "todos", imp, CFG["reverificar_dias"], args.forcar)
-    log(f"== Sisema-MG: leitura do estado da fonte ({imp_n:,} poligonos, impressao {imp_md5[:10]}): {motivo}".replace(",", "."))
-    if pular:
-        log("nada a fazer: a fonte esta igual ao banco; nada foi baixado.")
-        return 0
-    feats, anunciado = baixar(sessao)
-    log(f"== Sisema-MG: {len(feats):,} poligonos baixados ({anunciado:,} anunciados) em {time.time() - t0:.0f} s".replace(",", "."))
-    if len(feats) != anunciado:
-        raise RuntimeError(f"coleta incompleta: {len(feats)} baixados de {anunciado} anunciados: NADA gravado")
-    if len(feats) < CFG["linhas_minimas"]:
-        raise RuntimeError(f"so {len(feats)} poligonos (esperado mais de {CFG['linhas_minimas']}): NADA gravado")
+        imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], CFG["camada"], CAMPOS_IMPRESSAO, "id", pagina=CFG["pagina"])
+        imp = impressao.texto(imp_n, imp_md5)
+        pular, motivo = impressao.decidir(conn, T, "todos", imp, CFG["reverificar_dias"], args.forcar)
+        log(f"== Sisema-MG: leitura do estado da fonte ({imp_n:,} poligonos, impressao {imp_md5[:10]}): {motivo}".replace(",", "."))
+        if pular:
+            log("nada a fazer: a fonte esta igual ao banco; nada foi baixado.")
+            return 0
+        feats, anunciado = baixar(sessao)
+        log(f"== Sisema-MG: {len(feats):,} poligonos baixados ({anunciado:,} anunciados) em {time.time() - t0:.0f} s".replace(",", "."))
+        if len(feats) != anunciado:
+            raise RuntimeError(f"coleta incompleta: {len(feats)} baixados de {anunciado} anunciados: NADA gravado")
+        if len(feats) < CFG["linhas_minimas"]:
+            raise RuntimeError(f"so {len(feats)} poligonos (esperado mais de {CFG['linhas_minimas']}): NADA gravado")
+        if args.fase == "coletar":
+            destino, n = _guardar(feats, anunciado, imp)
+            log(f"  bruto {destino.name}: {n} feicoes. Coleta guardada; o banco NAO foi tocado (falta a fase carregar).")
+            return 0
+
     registros, cont, repetidas = montar(feats)
     log(f"  documento: CNPJ {cont['CNPJ']:,} | CPF mascarado {cont['CPF_MASCARADO']:,} | outro/vazio {cont['OUTRO']} | chaves repetidas (ordinal): {repetidas}".replace(",", "."))
 
@@ -219,10 +242,8 @@ def main():
         conn.commit()
         carga.inseridas += stats["inseridos"]
         carga.atualizadas += stats["ausentes"]
-        if not args.sem_bruto:
-            salvo = bruto.tentar_salvar(carga, bruto.salvar_jsonl_gz, RAIZ / "bruto" / "wfs", "areas_embargadas_sisema", feats,
-                                        fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json",
-                                        filtro="camada inteira, uma feicao GeoJSON por linha", extra={"anunciado": anunciado})
+        if args.fase is None and not args.sem_bruto:
+            salvo = bruto.tentar_salvar(carga, _guardar, feats, anunciado, imp)
             if salvo:
                 log(f"  bruto {salvo[0].name}: {salvo[1]} feicoes")
         log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']:,} versoes inseridas, {stats['reabertos']:,} reabertas, "

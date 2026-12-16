@@ -7,7 +7,7 @@ publicar tem a versão fechada (nada é apagado na coleta); terra que sumiu e vo
 Uso (a partir da raiz do repositório):
   .\\infra\\scripts\\dw.ps1 etl fontes/funai/terras_indigenas/scripts/terras_indigenas.py [opções]
 
-  OPÇÕES: --simular (reconcilia e relata, nada é gravado) | --sem-bruto (não guarda o GeoJSON em bruto/) | --aceitar-queda
+  OPÇÕES: --simular (reconcilia e relata, nada é gravado) | --sem-bruto (não guarda o GeoJSON em bruto/) | --aceitar-queda | --fase coletar|carregar (coletar: baixa e guarda o bruto, sem tocar no banco; carregar: le o bruto e grava, so se ele for mais novo que a ultima carga ok; sem --fase faz as duas)
           --destino SCHEMA.TABELA (padrão: o do config.yaml; a tabela precisa existir: sql/01_tabela.sql)
 
 Particularidades do servidor da FUNAI (ver LEIAME_terras_indigenas.md):
@@ -68,26 +68,47 @@ def valor(campo, v):
     return v
 
 
+def _guardar(features, anunciado):
+    return bruto.salvar_jsonl_gz(RAIZ / "bruto" / "wfs", "tis_poligonais", features,
+                                 fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json&count={CFG['count']}",
+                                 filtro="camada inteira, uma feicao GeoJSON por linha", extra={"anunciado": anunciado})
+
+
 def main():
     tratar_sigterm()
     ap = argparse.ArgumentParser(description="Terras indígenas da FUNAI (WFS aberto) -> espelho versionado de vetorial.funai_terras_indigenas")
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--sem-bruto", action="store_true")
+    ap.add_argument("--fase", choices=["coletar", "carregar"], help="coletar: baixa e guarda o bruto, sem tocar no banco | carregar: le o bruto e grava no banco (sem baixar); sem --fase faz as duas")
     ap.add_argument("--aceitar-queda", action="store_true")
     ap.add_argument("--destino", default=CFG["destino_padrao"], help="schema.tabela (precisa existir)")
     args = ap.parse_args()
     if not re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*", args.destino):
         raise SystemExit("--destino deve ser schema.tabela em minusculas")
     T = args.destino
+    if args.fase == "coletar" and args.sem_bruto:
+        raise SystemExit("--fase coletar existe para guardar o bruto: nao combina com --sem-bruto")
     t0 = time.time()
 
-    sessao = http.sessao(ca_extra=CFG["ca_extra"])
-    features, anunciado = baixar(sessao)
-    log(f"== FUNAI: {len(features)} terras indigenas baixadas ({anunciado} anunciadas) em {time.time() - t0:.0f} s")
-    if len(features) != anunciado:
-        raise RuntimeError(f"coleta incompleta: {len(features)} baixadas de {anunciado} anunciadas: NADA gravado")
-
-    conn = db.conectar()
+    if args.fase == "carregar":
+        conn = db.conectar()
+        features, man = bruto.ler_jsonl_gz(RAIZ / "bruto" / "wfs", "tis_poligonais")
+        (anunciado,) = bruto.campos(man, "anunciado")
+        ja, motivo = bruto.ja_carregado(conn, "funai_terras_indigenas", man)
+        log(f"== FUNAI: bruto de {man['coletado_em']} ({len(features)} terras): {motivo}")
+        if ja:
+            return 0
+    else:
+        sessao = http.sessao(ca_extra=CFG["ca_extra"])
+        features, anunciado = baixar(sessao)
+        log(f"== FUNAI: {len(features)} terras indigenas baixadas ({anunciado} anunciadas) em {time.time() - t0:.0f} s")
+        if len(features) != anunciado:
+            raise RuntimeError(f"coleta incompleta: {len(features)} baixadas de {anunciado} anunciadas: NADA gravado")
+        if args.fase == "coletar":
+            destino, n = _guardar(features, anunciado)
+            log(f"  bruto {destino.name}: {n} feicoes. Coleta guardada; o banco NAO foi tocado (falta a fase carregar).")
+            return 0
+        conn = db.conectar()
     fonte = db.id_fonte(conn, CFG["fonte"])
     with Carga(conn, "funai_terras_indigenas", dataset=T, parametros=vars(args), simular=args.simular) as carga:
         cur = conn.cursor()
@@ -139,10 +160,8 @@ def main():
         conn.commit()
         carga.inseridas += stats["inseridos"]
         carga.atualizadas += stats["ausentes"]
-        if not args.sem_bruto:
-            salvo = bruto.tentar_salvar(carga, bruto.salvar_jsonl_gz, RAIZ / "bruto" / "wfs", "tis_poligonais", features,
-                                        fonte=f"{CFG['url_wfs']}?typeNames={CFG['camada']}&outputFormat=application/json&count={CFG['count']}",
-                                        filtro="camada inteira, uma feicao GeoJSON por linha", extra={"anunciado": anunciado})
+        if args.fase is None and not args.sem_bruto:
+            salvo = bruto.tentar_salvar(carga, _guardar, features, anunciado)
             if salvo:
                 log(f"  bruto {salvo[0].name}: {salvo[1]} feicoes")
         log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']} versoes inseridas, {stats['reabertos']} reabertas, "

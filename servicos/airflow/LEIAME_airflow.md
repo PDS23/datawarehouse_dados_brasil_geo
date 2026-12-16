@@ -61,6 +61,15 @@ pegar_trava -> decidir -> atualizar -> derivado_1... -> fechar_versao -> soltar_
 | `derivado_N` | resultados de `analises/` declarados em `derivados` (ex.: a ponte PRODES x município depois do PRODES), com o mesmo `simular` |
 | `fechar_versao` | fecha uma versão do banco (`catalogo.fechar_versao_banco`) depois de uma atualização de verdade; em simulação não faz nada |
 
+**Fontes com duas fases.** Quando o manifesto declara `fases: [coletar, carregar]` (hoje FUNAI, quilombolas do IBGE, IDAF-ES e Sisema-MG), o DAG troca `atualizar` por duas tarefas com o arquivo bruto no meio:
+
+| Tarefa | O que faz |
+|---|---|
+| `coletar` | baixa a fonte (com a leitura prévia, quando a fonte tem) e guarda o bruto em `bruto/`. **Não toca no banco**: se falhar, nada foi gravado |
+| `carregar` | lê o bruto e grava no banco. Só carrega se o bruto for **mais novo que a última carga `ok`** do pipeline; senão responde "nada a carregar" (por exemplo, quando a fonte não mudou e o `coletar` não baixou nada). Se falhar, o bruto já existe e basta refazer esta tarefa |
+
+O mesmo vale na linha de comando: `--fase coletar` e `--fase carregar` no script da fonte (sem `--fase`, faz as duas, como o Windows e o executor do painel continuam chamando). Com `simular`, o `coletar` ainda guarda o bruto (é só um arquivo) e o `carregar` reconcilia e desfaz: nada vai para o banco.
+
 Todo DAG nasce **pausado e sem agenda** (disparo manual) e tem o parâmetro `simular`, **marcado por padrão**: só desmarque para carregar de verdade. SICAR e DETER usam o pool `fontes_pesadas` (tamanho 1,
 criado pelo `airflow-init`): uma fonte pesada por vez.
 

@@ -9,7 +9,7 @@ Uso (a partir da raiz do repositorio):
   .\\infra\\scripts\\dw.ps1 etl fontes/ibge/territorios_quilombolas/scripts/territorios_quilombolas.py [opcoes]
 
   OPCOES: --verificar (so diz qual camada o IBGE publica hoje x a que o banco tem) | --simular (reconcilia e relata, nada e gravado) |
-          --sem-bruto (nao guarda o GeoJSON em bruto/) | --aceitar-queda | --forcar | --destino SCHEMA.TABELA (padrao: o do config.yaml)
+          --sem-bruto (nao guarda o GeoJSON em bruto/) | --aceitar-queda | --fase coletar|carregar (coletar: baixa e guarda o bruto, sem tocar no banco; carregar: le o bruto e grava, so se ele for mais novo que a ultima carga ok; sem --fase faz as duas) | --forcar | --destino SCHEMA.TABELA (padrao: o do config.yaml)
 
 ANTES de baixar, le o estado da fonte (camada mais recente + impressao dos atributos, sem geometria) e o do banco; se forem iguais, NAO baixa nada (dwlib/impressao.py).
 """
@@ -67,12 +67,20 @@ def baixar(sessao, camada):
     return j["features"], int(anunciado)
 
 
+def _guardar(features, anunciado, camada, ano, imp):
+    return bruto.salvar_jsonl_gz(RAIZ / "bruto" / "wfs", "territorios_quilombolas", features,
+                                 fonte=f"{CFG['url_wfs']}?typeNames={camada}&outputFormat=application/json&count={CFG['count']}",
+                                 filtro="camada inteira, uma feicao GeoJSON por linha",
+                                 extra={"anunciado": anunciado, "camada": camada, "ano": ano, "imp": imp})
+
+
 def main():
     tratar_sigterm()
     ap = argparse.ArgumentParser(description="Territorios quilombolas do IBGE (WFS aberto) -> espelho versionado de vetorial.ibge_territorios_quilombolas")
     ap.add_argument("--verificar", action="store_true")
     ap.add_argument("--simular", action="store_true")
     ap.add_argument("--sem-bruto", action="store_true")
+    ap.add_argument("--fase", choices=["coletar", "carregar"], help="coletar: baixa e guarda o bruto, sem tocar no banco | carregar: le o bruto e grava no banco (sem baixar); sem --fase faz as duas")
     ap.add_argument("--aceitar-queda", action="store_true")
     ap.add_argument("--forcar", action="store_true", help="baixa e reconcilia mesmo que a fonte seja igual ao banco")
     ap.add_argument("--destino", default=CFG["destino_padrao"], help="schema.tabela (precisa existir)")
@@ -80,31 +88,46 @@ def main():
     if not re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*", args.destino):
         raise SystemExit("--destino deve ser schema.tabela em minusculas")
     T = args.destino
+    if args.fase == "coletar" and args.sem_bruto:
+        raise SystemExit("--fase coletar existe para guardar o bruto: nao combina com --sem-bruto")
     t0 = time.time()
 
-    sessao = http.sessao()
-    camada, ano, versao = camada_mais_recente(sessao)
-    log(f"== IBGE: camada mais recente publicada: {camada} (ano {ano}, versao {versao})")
-    conn = db.conectar()
-    if args.verificar:
-        with conn.cursor() as cur:
-            cur.execute(f"SELECT camada_origem, count(*) FROM {T} WHERE vigente_ate IS NULL GROUP BY 1")
-            log(f"   no banco (vigentes): {cur.fetchall() or 'nada'}")
-        return 0
+    if args.fase == "carregar":
+        conn = db.conectar()
+        features, man = bruto.ler_jsonl_gz(RAIZ / "bruto" / "wfs", "territorios_quilombolas")
+        ja, motivo = bruto.ja_carregado(conn, "ibge_territorios_quilombolas", man)
+        log(f"== IBGE: bruto de {man['coletado_em']} ({len(features)} territorios): {motivo}")
+        if ja and not args.forcar:
+            return 0
+        anunciado, camada, ano, imp = bruto.campos(man, "anunciado", "camada", "ano", "imp")
+    else:
+        sessao = http.sessao()
+        camada, ano, versao = camada_mais_recente(sessao)
+        log(f"== IBGE: camada mais recente publicada: {camada} (ano {ano}, versao {versao})")
+        conn = db.conectar()
+        if args.verificar:
+            with conn.cursor() as cur:
+                cur.execute(f"SELECT camada_origem, count(*) FROM {T} WHERE vigente_ate IS NULL GROUP BY 1")
+                log(f"   no banco (vigentes): {cur.fetchall() or 'nada'}")
+            return 0
 
-    imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], camada, DA_FONTE, "cd_recorte", pagina=CFG["count"], extra={"srsName": f"EPSG:{SRID}"})
-    imp = impressao.texto(imp_n, imp_md5, camada)
-    pular, motivo = impressao.decidir(conn, T, "todos", imp, CFG["reverificar_dias"], args.forcar)
-    log(f"== IBGE: leitura do estado da fonte ({imp_n} territorios, impressao {imp_md5[:10]}): {motivo}")
-    if pular:
-        log("nada a fazer: a fonte esta igual ao banco; nada foi baixado.")
-        return 0
-    features, anunciado = baixar(sessao, camada)
-    log(f"== IBGE: {len(features)} territorios baixados ({anunciado} anunciados) em {time.time() - t0:.0f} s")
-    if len(features) != anunciado:
-        raise RuntimeError(f"coleta incompleta: {len(features)} baixados de {anunciado} anunciados: NADA gravado")
-    if len(features) < CFG["territorios_minimos"]:
-        raise RuntimeError(f"so {len(features)} territorios (minimo {CFG['territorios_minimos']}): camada errada ou truncada, NADA gravado")
+        imp_n, imp_md5 = impressao.impressao(sessao, CFG["url_wfs"], camada, DA_FONTE, "cd_recorte", pagina=CFG["count"], extra={"srsName": f"EPSG:{SRID}"})
+        imp = impressao.texto(imp_n, imp_md5, camada)
+        pular, motivo = impressao.decidir(conn, T, "todos", imp, CFG["reverificar_dias"], args.forcar)
+        log(f"== IBGE: leitura do estado da fonte ({imp_n} territorios, impressao {imp_md5[:10]}): {motivo}")
+        if pular:
+            log("nada a fazer: a fonte esta igual ao banco; nada foi baixado.")
+            return 0
+        features, anunciado = baixar(sessao, camada)
+        log(f"== IBGE: {len(features)} territorios baixados ({anunciado} anunciados) em {time.time() - t0:.0f} s")
+        if len(features) != anunciado:
+            raise RuntimeError(f"coleta incompleta: {len(features)} baixados de {anunciado} anunciados: NADA gravado")
+        if len(features) < CFG["territorios_minimos"]:
+            raise RuntimeError(f"so {len(features)} territorios (minimo {CFG['territorios_minimos']}): camada errada ou truncada, NADA gravado")
+        if args.fase == "coletar":
+            destino, n = _guardar(features, anunciado, camada, ano, imp)
+            log(f"  bruto {destino.name}: {n} feicoes. Coleta guardada; o banco NAO foi tocado (falta a fase carregar).")
+            return 0
 
     fonte = db.id_fonte(conn, CFG["fonte"])
     with Carga(conn, "ibge_territorios_quilombolas", dataset=T, parametros=vars(args), simular=args.simular) as carga:
@@ -158,10 +181,8 @@ def main():
         conn.commit()
         carga.inseridas += stats["inseridos"]
         carga.atualizadas += stats["ausentes"]
-        if not args.sem_bruto:
-            salvo = bruto.tentar_salvar(carga, bruto.salvar_jsonl_gz, RAIZ / "bruto" / "wfs", "territorios_quilombolas", features,
-                                        fonte=f"{CFG['url_wfs']}?typeNames={camada}&outputFormat=application/json&count={CFG['count']}",
-                                        filtro="camada inteira, uma feicao GeoJSON por linha", extra={"anunciado": anunciado, "camada": camada})
+        if args.fase is None and not args.sem_bruto:
+            salvo = bruto.tentar_salvar(carga, _guardar, features, anunciado, camada, ano, imp)
             if salvo:
                 log(f"  bruto {salvo[0].name}: {salvo[1]} feicoes")
         log(f"== fim em {time.time() - t0:.0f} s: GRAVADO ({stats['inseridos']} versoes inseridas, {stats['reabertos']} reabertas, "
