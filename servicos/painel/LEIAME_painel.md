@@ -32,6 +32,7 @@ nesse caso use HTTPS, porque o login trafega pelo formulário. A pasta de backup
 
 | Tela | O que mostra |
 |---|---|
+| Instalar | a primeira tela depois de uma instalação nova: as fontes que dá para carregar, por tema, cada uma com o tempo e o espaço estimados; você marca (ou escolhe um tema inteiro), confere o plano e o total e o executor carrega uma por vez, mostrando o andamento. Quem já está instalada aparece marcada. Volta a servir sempre que quiser acrescentar uma fonte |
 | Fontes | uma linha por fonte, agrupadas por tema: situação (em dia, atrasada, falhou, sem agenda, desativada, não instalada, bloqueada), agenda, linhas vigentes, última carga e última tentativa; filtro por situação |
 | Detalhe da fonte | o que é, de onde vem, tabelas, comando, modo de carga, configuração desta instalação, últimas tentativas e últimas versões; se a última tentativa falhou, o erro aparece no topo |
 | Backups | os backups da pasta (data, tipo, completo ou parcial, tamanho, duração, resultado do último teste de restauração) e o espaço livre do disco. Lê só o `MANIFESTO.txt`; nunca o `globals.sql` |
@@ -116,6 +117,7 @@ leitura) e backup (que pula se o do Windows acabou de rodar). Deixe a atualizaç
 |---|---|
 | `scripts/servidor.py` | rotas, sessões e login |
 | `scripts/dados.py` | leituras do banco e do disco; pedido e cancelamento de tarefas |
+| `scripts/instalacao.py` | tela Instalar: lê os `fonte.yaml` (estimativa, núcleo, dependências) e monta o plano na ordem de pedir |
 | `scripts/executor.py`, `scripts/backup.py` | o executor (fila de tarefas) e o backup |
 | `templates/`, `static/` | páginas e estilo |
 | `config.yaml` | porta, tempo de sessão, limite de tentativas, pasta de backups |

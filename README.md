@@ -91,18 +91,46 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 
 ## Instalação
 
-**Requisitos:** Docker com Compose v2 e PowerShell (os scripts de orquestração são `.ps1`; os pipelines são Python e rodam num contêiner).
+**Requisitos:** Windows 10 ou 11 (os scripts de operação são PowerShell 5.1, que já vem no Windows) e internet. O Docker Desktop o instalador confere e, se faltar, oferece instalar.
+Espaço em disco: poucos GB para começar; cada fonte grande (PRODES, SICAR) usa cerca de 9 GB depois de carregada, e a tela de instalação mostra o espaço e o tempo de cada fonte antes de você escolher.
 
-1. **Configurar as senhas.** Copie o modelo e preencha (o `.env` nunca vai para o repositório):
+### Instalação guiada (recomendada)
+
+Clone o repositório (prefira clonar a baixar o ZIP) e dê **dois cliques em `Instalar.cmd`**, na raiz. Uma janela mostra o andamento, passo a passo:
+
+| Passo | O que faz |
+|---|---|
+| 1 e 2 | confere o computador e o **Docker** (se faltar, pergunta antes de instalar; se estiver parado, abre; se precisar reiniciar o Windows, avisa e você roda de novo) |
+| 3 | cria o `infra/.env` com senhas aleatórias e portas livres (e ajusta a memória do PostgreSQL ao Docker da máquina), as regras de entrada do banco e a pasta dos backups |
+| 4 e 5 | sobe o banco (PostgreSQL 18 + PostGIS) e cria a estrutura de todas as fontes, vazia |
+| 6 | cria as contas de serviço (coleta e backup) com senhas geradas, que ninguém precisa ver |
+| 7 | cria **o administrador do painel**: você escolhe o nome e digita a senha |
+| 8 | carrega os dados básicos de que as demais fontes dependem (municípios com a malha, estados, biomas) e cria a chave do hash de CPF |
+| 9 e 10 | sobe o painel de administração e o abre no navegador |
+
+Na primeira tela do painel (**Instalar**) você escolhe quais fontes carregar, por tema ou uma a uma, vê o tempo e o espaço de cada uma e o total, confirma, e acompanha o andamento. **Nada é carregado sem você pedir.**
+Fontes que precisam de uma escolha sua (recorte, ano) ou que a origem bloqueou aparecem na tela com o motivo.
+
+O instalador confere o que já está feito em cada passo, então **pode ser rodado de novo** (por exemplo depois de reiniciar o Windows ou se a internet cair) e continua de onde parou.
+Opções, no terminal: `.\Instalar.cmd -Simular` (só mostra os passos), `-SemNavegador`, `-PularDadosBasicos` e `-RecomecarBanco` (a estrutura parou no meio: apaga o banco **vazio** e refaz; recusa se já houver carga).
+
+**Guarde uma cópia** (não vão para o GitHub e não têm como ser recuperados): `infra/.env` (senhas) e `fontes/ibama/embargos/segredo/chave_hash_cpf.key` (chave do hash de CPF: sem ela, o mesmo CPF passa a gerar outro hash). Os backups do banco não incluem esses arquivos.
+
+### Instalação manual
+
+É o que o instalador faz, passo a passo (útil para entender, ou para um servidor sem o Docker Desktop):
+
+1. **Configurar as senhas e as regras de entrada.** Copie os modelos e preencha (o `.env` nunca vai para o repositório):
 
    ```powershell
    Copy-Item infra\.env.example infra\.env
+   Copy-Item infra\postgres\pg_hba.padrao.conf infra\postgres\pg_hba.conf
    ```
 
-2. **Subir o banco e o GeoServer** (a partir de `infra/`):
+2. **Subir o banco** (a partir de `infra/`; o GeoServer, se quiser publicar mapas, é `docker compose -f docker-compose.stack.yml up -d` sem o nome do serviço):
 
    ```powershell
-   docker compose -f docker-compose.stack.yml up -d
+   docker compose -f docker-compose.stack.yml up -d postgis
    ```
 
 3. **Criar a estrutura do banco** (num banco vazio): extensões, schemas, papéis de leitura, dimensões, catálogo e as tabelas de todas as fontes. Não carrega dado de fonte.
@@ -113,16 +141,18 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
    .\infra\scripts\criar_papel_etl.ps1
    ```
 
-4. **Carregar os dados.** Comece pelos municípios e estados (geometria da malha do IBGE) e depois escolha as fontes. Cada pipeline carrega só o que você pedir; rode sempre
-   `--simular` antes (faz tudo numa transação que é desfeita, sem gravar nada):
+4. **Carregar os dados básicos e escolher as fontes.** O primeiro comando carrega municípios, biomas e a chave do hash de CPF; depois cada pipeline carrega só o que você pedir (rode sempre
+   `--simular` antes: faz tudo numa transação que é desfeita, sem gravar nada):
 
    ```powershell
-   .\infra\scripts\dw.ps1 etl fontes/ibge/municipios/scripts/localidades.py --geometria
+   .\infra\scripts\dw.ps1 etl db/manutencao/instalar_nucleo.py
    .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py --simular
    .\infra\scripts\dw.ps1 etl fontes/mapbiomas/alerta/scripts/mapbiomas_alerta.py
    ```
 
-5. **(Opcional) Habilitar o servidor MCP:** crie o papel `consulta_ia` e as permissões por coluna, seguindo
+5. **(Opcional) Painel de administração:** crie o administrador e suba o painel, como em [`db/LEIAME_db.md`](db/LEIAME_db.md#administradores-do-banco-e-o-painel).
+
+6. **(Opcional) Habilitar o servidor MCP:** crie o papel `consulta_ia` e as permissões por coluna, seguindo
    "Instalação" no [LEIAME do servidor](servicos/consulta_ia/LEIAME_consulta_ia.md#instalação-uma-vez-como-administrador-do-banco).
 
 ## Configuração

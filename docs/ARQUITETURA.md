@@ -470,3 +470,23 @@ flowchart LR
 - **Três jeitos de agendar a atualização** convivem no repositório: a tarefa do sistema que chama `atualizar_fontes.ps1`, a agenda do painel e o DAG `atualizacao_agendada`. Use **um**; a trava evita a concorrência, não a duplicidade.
 - **Backup e retenção não estão no Airflow**: ele só tem o papel `etl` e não recebe a credencial de backup (fica com o painel e com o `backup_banco.ps1`).
 
+### Instalação guiada: `Instalar.cmd`
+
+Uma instalação nova vai do repositório clonado ao painel aberto no navegador em dois tempos: o **instalador** (PowerShell, `infra/scripts/instalar_dw.ps1`, chamado por `Instalar.cmd`) monta o ambiente e carrega só o mínimo; depois, no **painel**, a pessoa escolhe quais fontes carregar.
+
+```mermaid
+flowchart LR
+    subgraph I["Instalar.cmd (infra/scripts/instalar_dw.ps1)"]
+        direction LR
+        A[Docker] --> B[".env, pg_hba,<br/>pastas"] --> C[banco no ar] --> D["estrutura<br/>(db/instalar.ps1)"] --> E["contas de serviço<br/>etl e backup"] --> F[administrador] --> G["dados básicos<br/>(instalar_nucleo.py)"] --> H[painel]
+    end
+    H --> P["tela Instalar<br/>escolhe fontes, vê tempo e espaço"]
+    P --> Q["fila catalogo.tarefas<br/>uma tarefa por fonte"] --> R[executor] --> B2[("data_warehouse")]
+    M["fonte.yaml<br/>estimativa · nucleo · depende_de"] -.-> P
+    M -.-> G
+```
+
+- **Cada passo confere se já está feito**, então o instalador pode ser rodado de novo e continua de onde parou. O que ele gera de sensível (senhas das contas de serviço, chave do hash de CPF) nunca é exibido; a senha do administrador é a que a pessoa digita.
+- **Núcleo e escolha.** Municípios (com a malha), estados e biomas são `nucleo: true` no manifesto: o instalador sempre os carrega, porque as demais fontes se apoiam neles. As outras fontes de carga completa só entram se a pessoa as pedir na tela **Instalar**, que usa o mesmo caminho das demais ações do painel (`catalogo.solicitar_tarefa` com ativação e o executor).
+- **Os manifestos mandam.** `estimativa` (minutos e espaço, medidos numa carga real), `nucleo`, `comando_instalacao` e `depende_de` ficam no `fonte.yaml` e são validados por `db/manutencao/gerar_registro_fontes.py`; o painel os lê direto do repositório, sem tabela nova no banco. `depende_de` fecha as dependências na hora de montar o plano (hoje nenhuma fonte opcional depende de outra).
+- **Fora da tela:** fontes parametrizadas (precisam de recorte, ano ou região) e bloqueadas na origem aparecem com o motivo; a estrutura das tabelas delas já existe, vazia.

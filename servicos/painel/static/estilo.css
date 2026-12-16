@@ -54,3 +54,10 @@ input.curto { width:90px; padding:7px 9px; border:1px solid var(--linha); border
 input.curto-texto { width:260px; padding:7px 9px; border:1px solid var(--linha); border-radius:6px; background:var(--fundo); color:var(--texto); font:inherit; }
 .linha-campos { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:flex-end; }
 .linha-campos label { margin-top:8px; }
+/* instalação de fontes */
+td.marcar, th.marcar { width:96px; }
+td.marcar input[type=checkbox] { width:18px; height:18px; }
+.cartao.destaque { border-left:4px solid var(--acento); }
+tfoot td { border-top:2px solid var(--linha); background:var(--neutro-f); }
+button.secundario { background:var(--neutro-f); color:var(--texto, inherit); border:1px solid var(--linha); font-weight:400; padding:6px 12px; }
+

@@ -49,3 +49,7 @@ infra/tailscale/
 
 # configuracao local de cada computador (caminhos do Drive); o modelo e infra/dw.local.ps1.exemplo
 *.local.ps1
+
+# Configuracao local de cada instalacao: regras de entrada do banco (copia de infra/postgres/pg_hba.padrao.conf) e pasta dos backups
+infra/postgres/pg_hba.conf
+_backups/

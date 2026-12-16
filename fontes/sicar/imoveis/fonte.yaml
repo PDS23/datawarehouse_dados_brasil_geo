@@ -11,3 +11,6 @@ comando: ["fontes/sicar/imoveis/scripts/atualizar_imoveis_sicar.py", "--ufs", "A
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
 aviso: "Cerca de 25 minutos para as 27 UFs, com o computador ligado. É a fonte mais pesada."
+estimativa:   # carga inicial, medida numa instalação real (indicativa: depende do disco e da internet); o painel mostra na tela de instalação
+  minutos: [25, 60]
+  tamanho_mb: 9600

@@ -11,3 +11,6 @@ comando: ["fontes/ibge/geomorfologia/scripts/geomorfologia.py"]
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: false   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
 verificar: true   # o pipeline tem --verificar: compara a fonte com o banco sem baixar nada nem gravar (o painel usa em \"Comparar com a origem\")
+estimativa:   # carga inicial, medida numa instalação real (indicativa: depende do disco e da internet); o painel mostra na tela de instalação
+  minutos: [2, 5]
+  tamanho_mb: 760

@@ -23,6 +23,7 @@ db/
 ├── retencao.yaml                  prazo da retenção das versões fechadas dos espelhos (hoje 30 dias)
 └── manutencao/
     ├── backup_banco.ps1             pg_dump em formato de diretório, conferido, com retenção e cópia externa opcional
+    ├── instalar_nucleo.py           dados básicos de uma instalação nova (municípios com a malha, biomas, chave do hash de CPF); chamado por Instalar.cmd
     ├── limpar_versoes_fechadas.py   retenção: apaga, depois do prazo, o que a fonte retirou e não voltou; sem --apagar só relata
     ├── gerar_diagrama_banco.py      lê o catálogo do PostgreSQL e gera o diagrama
     └── aplicar_descricoes_colunas.py  grava as descrições de `descricoes_colunas.yaml` como comentários no banco
@@ -86,7 +87,7 @@ Depois da estrutura, o que é de operação:
 
 ## Fontes: registro, configuração e estado
 
-Cada fonte tem um manifesto, `fontes/<órgão>/<fonte>/fonte.yaml`: nome, órgão, grupo, tabelas que alimenta, comando de carga e modo de carga (`completa`, `parametrizada` ou `bloqueada`). Campos opcionais: `verificar: true` (o pipeline tem `--verificar`), `aviso`, `parametros` e `fases: [coletar, carregar]` (o script aceita `--fase`; o Airflow usa as duas como tarefas separadas, com o bruto no meio) e `derivados` (lista de `{nome, script}` com resultados de `analises/` que rodam depois da fonte; hoje só o Airflow os lê, e a validação é de `gerar_registro_fontes.py`). O banco guarda isso em três tabelas do schema `catalogo` e uma view (`db/esquema/fontes.sql`):
+Cada fonte tem um manifesto, `fontes/<órgão>/<fonte>/fonte.yaml`: nome, órgão, grupo, tabelas que alimenta, comando de carga e modo de carga (`completa`, `parametrizada` ou `bloqueada`). Campos opcionais: `verificar: true` (o pipeline tem `--verificar`), `aviso`, `parametros` e `fases: [coletar, carregar]` (o script aceita `--fase`; o Airflow usa as duas como tarefas separadas, com o bruto no meio) e `derivados` (lista de `{nome, script}` com resultados de `analises/` que rodam depois da fonte; hoje só o Airflow os lê, e a validação é de `gerar_registro_fontes.py`). Para a instalação guiada (`Instalar.cmd` e a tela **Instalar** do painel): `estimativa: {minutos: [mín, máx], tamanho_mb: N}` (obrigatória em fonte de carga completa; medida numa carga real, só como ordem de grandeza), `nucleo: true` (o instalador sempre a carrega: hoje municípios e biomas), `depende_de: [ids]` (outras fontes que precisam estar carregadas antes; hoje nenhuma fonte opcional depende de outra, todas se apoiam só no núcleo) e `comando_instalacao` (comando só da instalação, ex.: municípios com a malha). Esses campos ficam só no manifesto: o banco não os guarda, o painel os lê do repositório. O banco guarda o restante em três tabelas do schema `catalogo` e uma view (`db/esquema/fontes.sql`):
 
 | Objeto | O que é |
 |---|---|

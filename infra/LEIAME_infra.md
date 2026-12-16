@@ -12,18 +12,22 @@ infra/
 ├── docker-compose.consulta_ia.yml   servidor MCP de consulta por IA (Dockerfile em servicos/consulta_ia/docker/)
 ├── docker-compose.airflow.yml       módulo opcional Apache Airflow (servicos/airflow), em 127.0.0.1:8089, com banco de metadados próprio; sobe com scripts/airflow.ps1
 ├── docker-compose.painel.yml        painel de administração do banco, só em 127.0.0.1, e o executor das tarefas pedidas nele (Dockerfiles em servicos/painel/docker/; sobe com scripts/painel.ps1)
-├── .env.example                     modelo (copiar para .env; o .env nunca é versionado)
+├── .env.example                     modelo (copiar para .env; o .env nunca é versionado; o instalador guiado o gera sozinho)
+├── postgres/pg_hba.padrao.conf      regras de entrada do banco (modelo; o instalador o copia para postgres/pg_hba.conf, que é local e não é versionado)
 ├── dw.local.ps1.exemplo             modelo da configuração local (pastas opcionais: cópia externa dos backups e espelho do repositório); copiar para dw.local.ps1, que não é versionado
 └── scripts/
     ├── dw.ps1                           comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status, sync-drive
     ├── airflow.ps1                      sobe, para e acompanha o módulo opcional Airflow (veja servicos/airflow/LEIAME_airflow.md)
     ├── atualizar_sistema.ps1            atualiza esta instalação: código novo (git), backup, migrações do esquema e reinício dos serviços (veja db/LEIAME_db.md)
     ├── registrar_tarefa_atualizacao.ps1 registra a atualização periódica no Agendador de Tarefas do Windows (domingos alternados, 00:10)
+    ├── instalar_dw.ps1                  o instalador guiado (chamado por Instalar.cmd, na raiz): Docker, configuração, banco, estrutura, administrador, dados básicos e painel
     ├── criar_papel_etl.ps1              cria o papel de serviço `etl` com senha aleatória, sem exibi-la
     └── senha_papel_servico.ps1          troca a senha de um papel de serviço sem exibi-la
 ```
 
 ## Subir a stack
+
+O caminho recomendado é o **instalador guiado**: dois cliques em `Instalar.cmd` (raiz do repositório), que faz tudo abaixo e mais (veja o README, seção Instalação). Os comandos a seguir são o jeito manual.
 
 ```powershell
 cd infra

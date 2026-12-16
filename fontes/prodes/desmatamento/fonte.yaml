@@ -15,3 +15,6 @@ derivados:   # resultados que rodam depois da fonte, com o mesmo --simular (hoje
   - nome: "Ponte PRODES x município"
     script: analises/ponte_prodes_municipio/scripts/atualizar_ponte_municipio.py
 aviso: "Os polígonos vigentes novos ganham pares com os municípios na ponte PRODES × município (analises/ponte_prodes_municipio)."
+estimativa:   # carga inicial, medida numa instalação real (indicativa: depende do disco e da internet); o painel mostra na tela de instalação
+  minutos: [30, 90]
+  tamanho_mb: 8700

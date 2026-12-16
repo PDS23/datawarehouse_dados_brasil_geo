@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}Instalar fontes · Painel do banco{% endblock %}
+{% block conteudo %}
+<h1>Instalar fontes</h1>
+{% if primeira %}
+<div class="cartao destaque">
+  <h2 class="topo0">Bem-vindo: falta escolher o que carregar</h2>
+  <p class="base0">O banco já está pronto e vazio, só com os municípios, os estados e os biomas. Marque abaixo as fontes de dados que quer ter; cada uma mostra o tempo e o espaço que usa
+  (medidos numa instalação real, só como ordem de grandeza). Nada é carregado antes de você confirmar, e você pode voltar a esta tela quando quiser para acrescentar mais fontes.</p>
+</div>
+{% else %}
+<p class="sub">Carrega fontes que ainda não estão no banco. Quem já está instalada aparece marcada e é atualizada em <a href="/acoes">Ações</a> ou na página dela.</p>
+{% endif %}
+
+{% if not vivo %}
+<div class="aviso"><b>O executor não está respondendo.</b> Os pedidos entrariam na fila e esperariam. Suba-o com <code>.\infra\scripts\painel.ps1 up</code>{% if visto %} (visto pela última vez em {{ visto | data }}){% endif %}.</div>
+{% endif %}
+
+<form method="get" action="/instalar/confirmar">
+{% for grupo, itens in grupos.items() %}
+<h2>{{ grupo }}</h2>
+<table>
+  <thead><tr><th class="marcar"></th><th>Fonte</th><th>Tempo estimado</th><th class="num">Espaço no banco</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for f in itens %}
+  <tr>
+    <td class="marcar">{% if f.instalada %}<span class="selo ok">instalada</span>{% else %}<input type="checkbox" name="fontes" value="{{ f.id }}" id="f_{{ f.id }}">{% endif %}</td>
+    <td><label class="inline" for="f_{{ f.id }}"><b>{{ f.m.nome }}</b></label>{% if f.instalada %} <a href="/fontes/{{ f.id }}">ver</a>{% endif %}
+        <div class="suave">{{ f.m.descricao }}</div>{% if f.m.aviso %}<div class="suave">{{ f.m.aviso }}</div>{% endif %}</td>
+    <td>{% if f.min is not none %}{{ f.min | tempo }} a {{ f.max | tempo }}{% else %}—{% endif %}</td>
+    <td class="num">{{ f.mb | espaco }}</td>
+    <td>{% if f.estado %}{% set sit = SITUACOES[f.estado.situacao] %}<span class="selo {{ sit[1] }}">{{ sit[0] }}</span>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave"><button type="submit" class="secundario" name="pacote" value="{{ grupo }}">Escolher todas de “{{ grupo }}” que faltam</button></p>
+{% endfor %}
+
+<div class="cartao">
+  <label class="inline"><input type="checkbox" name="simular" value="1"> Só simular (lê as fontes e mostra o que seria gravado, sem gravar nada)</label>
+  <p><button type="submit">Continuar…</button> <span class="suave">Você ainda confere o plano e o total antes de pedir.</span></p>
+</div>
+</form>
+
+<h2>Já instaladas pelo instalador (núcleo)</h2>
+<table>
+  <thead><tr><th>Fonte</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for n in nucleo %}
+  <tr><td><a href="/fontes/{{ n.m.id }}">{{ n.m.nome }}</a><div class="suave">{{ n.m.descricao }}</div></td>
+      <td>{% if n.estado and n.estado.tem_dado %}<span class="selo ok">carregada</span>{% elif n.estado %}{% set sit = SITUACOES[n.estado.situacao] %}<span class="selo {{ sit[1] }}">{{ sit[0] }}</span>{% else %}—{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="suave">As demais fontes se apoiam nelas: o instalador sempre as carrega.</p>
+
+<h2>Fontes que não se instalam por aqui</h2>
+<p class="suave">Precisam de uma escolha sua (recorte, ano, região) ou estão bloqueadas na origem. As tabelas já existem vazias; a carga é pela linha de comando, como descreve o LEIAME de cada fonte.</p>
+<table>
+  <thead><tr><th>Fonte</th><th>Por quê</th></tr></thead>
+  <tbody>
+  {% for m in fora %}
+  <tr><td><b>{{ m.nome }}</b><div class="suave">{{ m.orgao }}</div></td>
+      <td>{% if m.modo_de_carga == 'bloqueada' %}<span class="selo erro">bloqueada na fonte</span>{% else %}<span class="selo neutro">precisa de parâmetros</span>{% endif %}
+          {% if m.parametros %}<div class="suave">{{ m.parametros | join('; ') }}</div>{% endif %}{% if m.aviso %}<div class="suave">{{ m.aviso }}</div>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

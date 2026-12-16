@@ -296,6 +296,23 @@ def duracao_media_min(conn, tabelas):
     return None if v is None else float(v)
 
 
+def tarefas_por_ids(conn, ids):
+    """As tarefas pedidas (na ordem em que foram pedidas), para a tela de andamento da instalação."""
+    if not ids:
+        return []
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute("""SELECT t.*, r.nome AS fonte_nome FROM catalogo.tarefas t LEFT JOIN catalogo.fontes_registro r ON r.id = t.fonte
+                        WHERE t.id = ANY (%s) ORDER BY t.id""", (list(ids),))
+        return cur.fetchall()
+
+
+def pedidos_de_carga(conn):
+    """Quantas vezes alguém pediu para carregar ou atualizar uma fonte pelo painel (zero = instalação recém-feita)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM catalogo.tarefas WHERE tipo = 'atualizar_fonte'")
+        return cur.fetchone()[0]
+
+
 def solicitar(conn, tipo, fonte=None, simular=False, etiqueta=None, ativar=False):
     """Pede a tarefa pela função do banco (que valida e registra quem pediu). Devolve (id, erro)."""
     try:

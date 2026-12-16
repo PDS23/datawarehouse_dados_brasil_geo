@@ -71,6 +71,10 @@ $envFile = Join-Path $raizRepo 'infra\.env'
 # (os nomes antigos DW_DRIVE_BACKUP e $DW_DriveBackup tambem valem).
 $localCfg = Join-Path $raizRepo 'infra\dw.local.ps1'
 if (Test-Path $localCfg) { . $localCfg }
+# Pasta dos backups locais quando -Destino nao foi dado: DW_BACKUP_DIR, ou $DW_BackupLocal de infra\dw.local.ps1 (a mesma que o painel lista); sem nenhuma, o padrao do parametro.
+if (-not $PSBoundParameters.ContainsKey('Destino')) {
+    if ($env:DW_BACKUP_DIR) { $Destino = $env:DW_BACKUP_DIR } elseif ($DW_BackupLocal) { $Destino = $DW_BackupLocal }
+}
 if (-not $DestinoExterno) {
     $DestinoExterno = if ($env:DW_BACKUP_EXTERNO) { $env:DW_BACKUP_EXTERNO } elseif ($env:DW_DRIVE_BACKUP) { $env:DW_DRIVE_BACKUP } elseif ($DW_BackupExterno) { $DW_BackupExterno } else { $DW_DriveBackup }
 }

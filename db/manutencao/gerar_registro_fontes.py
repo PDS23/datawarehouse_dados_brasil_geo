@@ -9,7 +9,9 @@ Validações (todas devem passar):
   - o script do comando existe e fica na pasta do manifesto;
   - toda pasta de fonte com scripts/*.py tem manifesto;
   - as fontes marcadas `agendada: true` são exatamente as que pipelines/atualizar_fontes.ps1 executa (compara pelo caminho do script);
-  - cada tabela declarada aparece em algum arquivo .sql do repositório (a tabela é criada em algum lugar).
+  - cada tabela declarada aparece em algum arquivo .sql do repositório (a tabela é criada em algum lugar);
+  - instalação: fonte de carga completa tem `estimativa` (minutos: [min, max] e tamanho_mb); `nucleo: true` (carregada sempre pelo instalador),
+    `depende_de` (ids de outras fontes, sem ciclo) e `comando_instalacao` (comando só da instalação, ex.: a malha dos municípios) são opcionais.
 
 O SQL carrega o registro (substitui o que há) e cria a configuração só das fontes que ainda não têm: uma fonte com dado no banco nasce ativa (e na agenda,
 se o manifesto diz que o repositório já a agenda); numa instalação nova tudo nasce desligado, porque nada é carregado sem pedido. A configuração existente nunca é alterada.
@@ -33,7 +35,7 @@ AGENDADOR = RAIZ / "pipelines" / "atualizar_fontes.ps1"
 TIPOS = {"vetorial", "tabular", "raster"}
 MODOS = {"completa", "parametrizada", "bloqueada"}
 OBRIGATORIOS = ["id", "nome", "orgao", "grupo", "tipo_dado", "descricao", "tabelas", "comando", "modo_de_carga", "agendada"]
-PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar", "derivados", "fases"}
+PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar", "derivados", "fases", "nucleo", "depende_de", "estimativa", "comando_instalacao"}
 
 
 def ler_manifestos():
@@ -107,12 +109,66 @@ def ler_manifestos():
                 erros.append(f"{rel}: cada item de derivados precisa de nome e script")
             elif not (str(d["script"]).startswith("analises/") and str(d["script"]).endswith(".py") and ".." not in str(d["script"]) and (RAIZ / d["script"]).is_file()):
                 erros.append(f"{rel}: derivado '{d['script']}' deve ser um .py existente em analises/")
+        # instalação (tela de primeira configuração do painel e Instalar.cmd): estimativa de tempo e espaço, núcleo e dependências entre fontes
+        est = m.get("estimativa")
+        if m["modo_de_carga"] == "completa" and est is None:
+            erros.append(f"{rel}: fonte de carga completa precisa de 'estimativa' (minutos: [min, max] e tamanho_mb), que o painel mostra ao escolher o que instalar")
+        if est is not None:
+            ok_min = isinstance(est, dict) and isinstance(est.get("minutos"), list) and len(est["minutos"]) == 2 \
+                and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in est["minutos"]) and est["minutos"][0] <= est["minutos"][1]
+            if not ok_min or not isinstance(est.get("tamanho_mb"), (int, float)) or isinstance(est.get("tamanho_mb"), bool) or est["tamanho_mb"] < 0 or set(est) - {"minutos", "tamanho_mb"}:
+                erros.append(f"{rel}: estimativa deve ser {{minutos: [min, max], tamanho_mb: N}} com números não negativos e min <= max")
+        if "nucleo" in m:
+            if not isinstance(m["nucleo"], bool):
+                erros.append(f"{rel}: nucleo deve ser true ou false")
+            elif m["nucleo"] and m["modo_de_carga"] != "completa":
+                erros.append(f"{rel}: fonte do núcleo precisa ter modo_de_carga 'completa' (o instalador a carrega sem perguntar)")
+        if "depende_de" in m and (not isinstance(m["depende_de"], list) or not all(isinstance(x, str) for x in m["depende_de"])):
+            erros.append(f"{rel}: depende_de deve ser uma lista de ids de fontes")
+        if m.get("comando_instalacao") is not None:
+            ci = m["comando_instalacao"]
+            if not isinstance(ci, list) or not ci or not all(isinstance(x, str) for x in ci) or not isinstance(m["comando"], list) or not m["comando"] or ci[0] != m["comando"][0]:
+                erros.append(f"{rel}: comando_instalacao deve ser uma lista de textos que começa pelo mesmo script do comando")
         m["_pasta"] = rel
         manifestos.append(m)
     ids = [m["id"] for m in manifestos]
     for i in sorted({i for i in ids if ids.count(i) > 1}):
         erros.append(f"id '{i}' repetido em mais de um manifesto")
+    erros += conferir_dependencias(manifestos)
     return manifestos, erros
+
+
+def conferir_dependencias(manifestos):
+    """depende_de: ids que existem, de carga completa, e sem ciclo. (Hoje todas as fontes só se apoiam no núcleo, que o instalador sempre carrega.)"""
+    erros = []
+    por_id = {m["id"]: m for m in manifestos}
+    for m in manifestos:
+        for d in m.get("depende_de") or []:
+            if d == m["id"]:
+                erros.append(f"{m['_pasta']}: a fonte não pode depender de si mesma")
+            elif d not in por_id:
+                erros.append(f"{m['_pasta']}: depende_de cita '{d}', que não é uma fonte")
+            elif por_id[d]["modo_de_carga"] != "completa":
+                erros.append(f"{m['_pasta']}: depende_de cita '{d}', que não tem carga completa (o instalador não a carregaria)")
+    if erros:
+        return erros
+    visitando, pronto = set(), set()
+
+    def visitar(i, caminho):
+        if i in pronto:
+            return
+        if i in visitando:
+            erros.append("dependências em ciclo: " + " -> ".join(caminho + [i]))
+            return
+        visitando.add(i)
+        for d in por_id[i].get("depende_de") or []:
+            visitar(d, caminho + [i])
+        visitando.discard(i)
+        pronto.add(i)
+
+    for i in por_id:
+        visitar(i, [])
+    return erros
 
 
 def conferir_cobertura(manifestos):

@@ -2,6 +2,8 @@
 {% block titulo %}Fontes · Painel do banco{% endblock %}
 {% block conteudo %}
 <h1>Fontes de dados</h1>
+{% if primeira %}<div class="aviso"><b>Primeira configuração:</b> o banco está pronto, mas nenhuma fonte de dados foi carregada ainda. <a href="/instalar">Escolher as fontes a instalar</a>.</div>
+{% endif %}
 <p class="sub">Estado de cada fonte, calculado do que o banco já registrou (cargas e tentativas). Não consulta as fontes na origem.</p>
 
 <div class="resumo">

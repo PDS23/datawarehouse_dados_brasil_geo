@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar instalação · Painel do banco{% endblock %}
+{% block conteudo %}
+<p class="suave"><a href="/instalar">← Escolher de novo</a></p>
+<h1>Confirmar a instalação{% if simular %} <span class="selo neutro">simulação</span>{% endif %}</h1>
+<p class="sub">{{ itens | length }} fonte{{ 's' if itens | length != 1 }}, pedidas nesta ordem. O executor roda uma por vez; uma que falha não derruba as outras.</p>
+
+<table>
+  <thead><tr><th class="num">Ordem</th><th>Fonte</th><th>Tempo estimado</th><th class="num">Espaço</th></tr></thead>
+  <tbody>
+  {% for x in itens %}
+  <tr>
+    <td class="num">{{ loop.index }}</td>
+    <td><b>{{ x.m.nome }}</b> <span class="suave">({{ x.m.orgao }})</span>{% if x.motivo %}<div class="suave">acrescentada porque “{{ x.motivo }}” precisa dela</div>{% endif %}</td>
+    <td>{% if x.est[0] is not none %}{{ x.est[0] | tempo }} a {{ x.est[1] | tempo }}{% else %}—{% endif %}</td>
+    <td class="num">{{ x.est[2] | espaco }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td></td><td><b>Total</b></td><td><b>{{ total_min | tempo }} a {{ total_max | tempo }}</b></td><td class="num"><b>{{ total_mb | espaco }}</b></td></tr></tfoot>
+</table>
+
+{% if pesadas %}
+<div class="aviso"><b>Cargas demoradas:</b> {% for x in pesadas %}{{ x.m.nome }}{{ ', ' if not loop.last }}{% endfor %}. O computador precisa ficar ligado e com internet até terminar; dá para fechar esta página e voltar depois.</div>
+{% endif %}
+<div class="cartao">
+  <p class="base0">{% if simular %}Nada será gravado: cada pipeline lê a fonte e mostra o que mudaria.{% else %}Cada fonte é baixada direto da origem e gravada no banco; o que o órgão retirar depois fica guardado como versão antiga, nada é apagado. O tempo e o espaço são medidos numa instalação real e variam com o disco e a internet.{% endif %}
+  Depois você pode colocar as fontes na atualização automática em <a href="/agenda">Agenda</a> e na página de cada fonte em <a href="/">Fontes</a>.</p>
+</div>
+
+<form method="post" action="/instalar/executar">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="simular" value="{{ '1' if simular else '' }}">
+  {% for x in itens %}<input type="hidden" name="fontes" value="{{ x.id }}">{% endfor %}
+  <p><button type="submit">Confirmar e pedir</button> <a href="/instalar">Cancelar</a></p>
+</form>
+{% endblock %}

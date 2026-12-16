@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Andamento da instalação · Painel do banco{% endblock %}
+{% block cabeca %}{% if atualizar %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block conteudo %}
+<h1>Andamento da instalação</h1>
+<p class="sub">{{ feitas }} de {{ lista | length }} concluída{{ 's' if feitas != 1 }}{% if falhas %} · <b>{{ falhas }} com falha</b>{% endif %}{% if abertas %} · {{ abertas }} na fila ou rodando. Esta página se atualiza sozinha.{% else %} · terminou.{% endif %}</p>
+{% if recusados %}<div class="aviso">{{ recusados }} pedido(s) foram recusados pelo banco (provavelmente já estavam na fila). Os demais estão abaixo.</div>{% endif %}
+{% if not vivo and abertas %}<div class="aviso"><b>O executor não está respondendo.</b> Os pedidos esperam por ele. Suba-o com <code>.\infra\scripts\painel.ps1 up</code>.</div>{% endif %}
+{% if lista %}
+<progress max="{{ lista | length }}" value="{{ feitas + falhas }}"></progress>
+<table>
+  <thead><tr><th>#</th><th>Fonte</th><th>Situação</th><th>Resultado</th></tr></thead>
+  <tbody>
+  {% for t in lista %}
+  {% set st = {'pendente': ('Na fila', 'neutro'), 'rodando': ('Rodando', 'atencao'), 'ok': ('Concluída', 'ok'), 'falhou': ('Falhou', 'erro'), 'cancelada': ('Cancelada', 'neutro')}[t.status] %}
+  <tr>
+    <td><a href="/tarefas/{{ t.id }}">{{ t.id }}</a></td>
+    <td>{{ t.fonte_nome or t.fonte }}{% if t.simular %} <span class="selo neutro">simulação</span>{% endif %}</td>
+    <td><span class="selo {{ st[1] }}">{{ st[0] }}</span></td>
+    <td class="suave">{{ (t.resumo or '')[:160] }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<p class="suave">Cada linha leva ao log da fonte. Uma carga que falhou (a origem fora do ar, por exemplo) pode ser pedida de novo em <a href="/instalar">Instalar fontes</a>; o que já foi carregado fica. O estado de cada fonte está em <a href="/">Fontes</a>.</p>
+{% endblock %}

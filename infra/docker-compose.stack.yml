@@ -13,7 +13,7 @@ services:
     image: postgis/postgis:18-3.6        # PostgreSQL 18.6 + PostGIS 3.6.x
     container_name: dw-postgis
     restart: unless-stopped
-    shm_size: 2gb                        # /dev/shm: consultas paralelas usam; o padrao (64 MB) e pouco
+    shm_size: ${PG_SHM_SIZE:-2gb}        # /dev/shm: consultas paralelas usam; o padrao (64 MB) e pouco
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
       # POSTGRES_DB fica de proposito sem valor: a imagem instala
@@ -39,11 +39,11 @@ services:
       - -c
       - hba_file=/etc/postgresql/pg_hba.conf
       - -c
-      - shared_buffers=4GB
+      - shared_buffers=${PG_SHARED_BUFFERS:-4GB}      # os quatro valores de memoria vem do .env (o instalador ajusta ao Docker da maquina)
       - -c
-      - effective_cache_size=10GB
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-10GB}
       - -c
-      - maintenance_work_mem=2GB          # acelera CREATE INDEX (GIST) no restore
+      - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-2GB}          # acelera CREATE INDEX (GIST) no restore
       - -c
       - work_mem=32MB
       - -c

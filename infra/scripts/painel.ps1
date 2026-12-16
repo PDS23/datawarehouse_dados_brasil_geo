@@ -20,7 +20,15 @@ Push-Location $infra
 try {
     $base = @("compose", "-f", "docker-compose.stack.yml", "-f", "docker-compose.painel.yml", "--profile", "painel")
     switch ($Comando) {
-        "up"      { & docker @base up -d --build painel executor; if ($LASTEXITCODE -eq 0) { Write-Host "Painel em http://127.0.0.1:8088 (entre com o login de administrador do banco)." -ForegroundColor Green } }
+        "up"      {
+        & docker @base up -d --build painel executor
+        if ($LASTEXITCODE -eq 0) {
+            $porta = if ($env:PAINEL_PORT) { $env:PAINEL_PORT } else { "8088" }
+            $linha = Select-String -Path (Join-Path $infra ".env") -Pattern "^\s*PAINEL_PORT\s*=" -ErrorAction SilentlyContinue | Select-Object -First 1     # so esta variavel (nunca as senhas)
+            if ($linha) { $porta = ($linha.Line -split "=", 2)[1].Trim() }
+            Write-Host "Painel em http://127.0.0.1:$porta (entre com o login de administrador do banco)." -ForegroundColor Green
+        }
+    }
         "down"    { & docker @base stop painel executor; & docker @base rm -f painel executor }
         "restart" { & docker restart dw-painel dw-executor }
         "logs"    { & docker logs --tail 60 dw-painel; & docker logs --tail 60 dw-executor }

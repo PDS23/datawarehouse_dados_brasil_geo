@@ -116,7 +116,7 @@ TOL_GRANDE = 1e-3       # fracao da area (0,1%): acima disso a mudanca e relevan
 def atualizar_malha(conn, tipo, malha, ano, fonte, simular, carga):
     """Compara a malha do IBGE com a geometria da dimensao e, se nao for --simular, SUBSTITUI as que mudaram.
 
-    A geometria antiga NAO e arquivada: a tabela dim.malha_anterior foi retirada em 2026-10-30 (decisao do usuario; copia em D:\backups\data_warehouse\malha_anterior_2026-10-30.dump).
+    A geometria antiga NAO e arquivada (a tabela dim.malha_anterior foi retirada em 2026-10-30): o backup do banco e o caminho de volta.
     Faca um backup do banco antes de aplicar. Geometria nova invalida nao entra.
     Retorna um resumo (dict) para o relatorio."""
     tabela, col_id = ("municipios", "id_municipio") if tipo == "municipio" else ("estados", "id_estado")

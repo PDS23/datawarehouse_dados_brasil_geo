@@ -17,16 +17,18 @@ from pathlib import Path
 import psycopg
 import uvicorn
 import yaml
-from fastapi import Depends, FastAPI, Form, Request
+from fastapi import Depends, FastAPI, Form, Query, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dados  # noqa: E402
+import instalacao  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 CFG = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
+REPO = RAIZ.parents[1]          # raiz do repositório (montada em /app): de lá vêm os manifestos das fontes
 PG = {"host": os.environ.get("PGHOST", "postgis"), "port": int(os.environ.get("PGPORT", "5432")), "dbname": os.environ.get("PGDATABASE", "data_warehouse")}
 COOKIE = "dw_painel"
 SESSOES = {}          # token -> {"usuario", "senha", "csrf", "expira"}: só na memória do processo (reiniciar o painel encerra as sessões)
@@ -64,6 +66,7 @@ def _dias(v):
 modelos.env.filters.update(numero=_numero, tamanho=_tamanho, data=_data, dias=_dias)
 modelos.env.globals["SITUACOES"] = dados.SITUACOES
 modelos.env.globals["tipos"] = dados.TIPOS_TAREFA
+modelos.env.filters.update(tempo=instalacao.tempo, espaco=instalacao.espaco)
 
 
 @app.middleware("http")
@@ -153,7 +156,12 @@ def entrar(request: Request, usuario: str = Form(...), senha: str = Form(...)):
         SESSOES.pop(t, None)
     token = secrets.token_urlsafe(32)
     SESSOES[token] = {"usuario": usuario.strip(), "senha": senha, "csrf": secrets.token_urlsafe(16), "expira": agora + CFG["sessao_minutos"] * 60}
-    resposta = RedirectResponse("/", status_code=303)
+    try:
+        with _conectar(SESSOES[token]) as conn:
+            primeira = _primeira_configuracao(conn, dados.estado_fontes(conn))
+    except psycopg.Error:
+        primeira = False
+    resposta = RedirectResponse("/instalar" if primeira else "/", status_code=303)
     resposta.set_cookie(COOKIE, token, httponly=True, samesite="strict", max_age=CFG["sessao_minutos"] * 60, path="/")
     return resposta
 
@@ -169,10 +177,19 @@ def sair(request: Request, csrf: str = Form("")):
     return resposta
 
 
+def _primeira_configuracao(conn, fontes):
+    """Instalação recém-feita: nenhuma fonte fora do núcleo está ativa e ninguém pediu carga pelo painel."""
+    nucleo = {i for i, m in instalacao.manifestos(REPO).items() if m.get("nucleo")}
+    if any(f["ativa"] for f in fontes if f["fonte"] not in nucleo):
+        return False
+    return dados.pedidos_de_carga(conn) == 0
+
+
 @app.get("/", response_class=HTMLResponse)
 def estado(request: Request, situacao: str = "", s: dict = Depends(exigir)):
     with _conectar(s) as conn:
         fontes = dados.estado_fontes(conn)
+        primeira = _primeira_configuracao(conn, fontes)
     todas = len(fontes)
     resumo = dados.resumo(fontes)
     if situacao in dados.SITUACOES:
@@ -180,7 +197,7 @@ def estado(request: Request, situacao: str = "", s: dict = Depends(exigir)):
     grupos = {}
     for f in fontes:
         grupos.setdefault(f["grupo"], []).append(f)
-    return _pagina(request, s, "estado.html", grupos=grupos, resumo=resumo, filtro=situacao, total=todas, mostradas=len(fontes))
+    return _pagina(request, s, "estado.html", grupos=grupos, resumo=resumo, filtro=situacao, total=todas, mostradas=len(fontes), primeira=primeira)
 
 
 @app.get("/fontes/{id_}", response_class=HTMLResponse)
@@ -285,6 +302,99 @@ def executar(request: Request, tipo: str = Form(...), fonte: str = Form(""), sim
     if erro:
         return _erro(request, s, "O banco recusou o pedido: " + erro)
     return RedirectResponse(f"/tarefas/{novo}", status_code=303)
+
+
+def _situacao_instalacao(conn):
+    """id -> linha de catalogo.v_estado_fontes (o que já está instalado)."""
+    return {f["fonte"]: f for f in dados.estado_fontes(conn)}
+
+
+def _instaladas(estado):
+    """Fontes que já têm dado: não se pedem de novo por esta tela (para atualizar, use Ações ou a página da fonte). Ativada sem dado (a 1ª carga falhou) pode ser pedida de novo."""
+    return {i for i, f in estado.items() if f["tem_dado"]}
+
+
+@app.get("/instalar", response_class=HTMLResponse)
+def instalar(request: Request, s: dict = Depends(exigir)):
+    por_id = instalacao.manifestos(REPO)
+    with _conectar(s) as conn:
+        estado = _situacao_instalacao(conn)
+        vivo, visto = dados.executor(conn)
+        primeira = _primeira_configuracao(conn, list(estado.values()))
+    opcoes = instalacao.instalaveis(por_id)
+    grupos = {}
+    for i, m in sorted(opcoes.items(), key=lambda kv: (kv[1]["grupo"], kv[1]["nome"])):
+        mn, mx, mb = instalacao.estimativa(m)
+        grupos.setdefault(m["grupo"], []).append({"id": i, "m": m, "min": mn, "max": mx, "mb": mb, "estado": estado.get(i), "instalada": i in _instaladas(estado)})
+    nucleo = [{"m": m, "estado": estado.get(i)} for i, m in por_id.items() if m.get("nucleo")]
+    fora = [m for m in por_id.values() if m.get("modo_de_carga") != "completa"]
+    fora.sort(key=lambda m: (m["modo_de_carga"], m["nome"]))
+    return _pagina(request, s, "instalar.html", grupos=grupos, nucleo=nucleo, fora=fora, vivo=vivo, visto=visto, primeira=primeira)
+
+
+def _plano(fontes, pacote, estado, por_id):
+    """Fontes marcadas (mais as do pacote pedido), com dependências, na ordem de pedir. Devolve (lista de (id, motivo), erro)."""
+    opcoes = instalacao.instalaveis(por_id)
+    escolhidas = [i for i in fontes if i in opcoes]
+    if pacote:
+        escolhidas += [i for i, m in opcoes.items() if m["grupo"] == pacote]
+    if not escolhidas:
+        return [], "Marque ao menos uma fonte que ainda não esteja instalada."
+    plano = instalacao.ordenar(escolhidas, por_id, _instaladas(estado))
+    if not plano:
+        return [], "As fontes marcadas já estão instaladas. Para atualizá-las, use a página da fonte ou Ações."
+    return plano, None
+
+
+@app.get("/instalar/confirmar", response_class=HTMLResponse)
+def instalar_confirmar(request: Request, fontes: list[str] = Query(default=[]), pacote: str = "", simular: str = "", s: dict = Depends(exigir)):
+    por_id = instalacao.manifestos(REPO)
+    with _conectar(s) as conn:
+        estado = _situacao_instalacao(conn)
+    plano, erro = _plano(fontes, pacote, estado, por_id)
+    if erro:
+        return _erro(request, s, erro)
+    ids = [i for i, _ in plano]
+    mn, mx, mb = instalacao.total(ids, por_id)
+    itens = [{"id": i, "m": por_id[i], "motivo": motivo, "est": instalacao.estimativa(por_id[i])} for i, motivo in plano]
+    return _pagina(request, s, "instalar_confirmar.html", itens=itens, total_min=mn, total_max=mx, total_mb=mb, simular=simular == "1",
+                   pesadas=[x for x in itens if (x["est"][1] or 0) >= 30])
+
+
+@app.post("/instalar/executar")
+def instalar_executar(request: Request, fontes: list[str] = Form(default=[]), simular: str = Form(""), csrf: str = Form(""), s: dict = Depends(exigir)):
+    if not _csrf_ok(s, csrf):
+        return _erro(request, s, "Pedido recusado (sessão inválida). Volte e tente de novo.", 403)
+    por_id = instalacao.manifestos(REPO)
+    with _conectar(s) as conn:
+        estado = _situacao_instalacao(conn)
+        plano, erro = _plano(fontes, "", estado, por_id)
+        if erro:
+            return _erro(request, s, erro)
+        pedidos, recusados = [], []
+        for i, _ in plano:
+            novo, erro = dados.solicitar(conn, "atualizar_fonte", i, simular == "1", None, True)
+            if erro:
+                recusados.append(f"{por_id[i]['nome']}: {erro}")
+            else:
+                pedidos.append(novo)
+    if not pedidos:
+        return _erro(request, s, "O banco recusou os pedidos: " + "; ".join(recusados))
+    destino = "/instalar/andamento?" + "&".join(f"t={n}" for n in pedidos)
+    return RedirectResponse(destino + ("&recusados=" + str(len(recusados)) if recusados else ""), status_code=303)
+
+
+@app.get("/instalar/andamento", response_class=HTMLResponse)
+def instalar_andamento(request: Request, t: list[int] = Query(default=[]), recusados: int = 0, s: dict = Depends(exigir)):
+    t = t[:80]
+    with _conectar(s) as conn:
+        lista = dados.tarefas_por_ids(conn, t)
+        vivo, visto = dados.executor(conn)
+    abertas = [x for x in lista if x["status"] in ("pendente", "rodando")]
+    feitas = [x for x in lista if x["status"] == "ok"]
+    falhas = [x for x in lista if x["status"] == "falhou"]
+    return _pagina(request, s, "instalar_andamento.html", lista=lista, vivo=vivo, atualizar=bool(abertas), abertas=len(abertas), feitas=len(feitas), falhas=len(falhas),
+                   recusados=recusados, consulta="&".join(f"t={n}" for n in t))
 
 
 @app.get("/agenda", response_class=HTMLResponse)

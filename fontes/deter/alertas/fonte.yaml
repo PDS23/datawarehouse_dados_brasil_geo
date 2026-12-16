@@ -11,3 +11,6 @@ comando: ["fontes/deter/alertas/scripts/deter_alertas.py", "--paralelo", "2"]
 modo_de_carga: completa   # completa = roda sem escolhas | parametrizada = precisa de parâmetros | bloqueada = a fonte não permite hoje
 agendada: true   # entra hoje na atualização agendada (pipelines/atualizar_fontes.ps1)
 aviso: "Primeira carga: cerca de 8 minutos; depois só as mudanças. O INPE recusa mais de 2 pedidos ao mesmo tempo, por isso o paralelismo fica em 2."
+estimativa:   # carga inicial, medida numa instalação real (indicativa: depende do disco e da internet); o painel mostra na tela de instalação
+  minutos: [6, 12]
+  tamanho_mb: 900
