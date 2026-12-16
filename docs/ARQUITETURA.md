@@ -426,6 +426,8 @@ novo.
 O que **usa** o banco, em vez de alimentá-lo, fica em `servicos/<serviço>/`, com a mesma estrutura das fontes (LEIAME, `config.yaml`,
 `sql/`, `scripts/`). Serviços: `servicos/consulta_ia/` (servidor MCP de consulta por IA) e `servicos/painel/` (painel web de administração do banco, para quem não programa: mostra o estado das fontes, atualiza fontes e faz backup por uma fila de tarefas que um contêiner executor roda, e agenda essas rotinas numa tabela do banco que o próprio executor lê; entra com o login do banco, grupo `administradores`).
 
+Módulo opcional de orquestração: `servicos/airflow/` (Apache Airflow roda os pipelines como DAGs, com tentativas, dependências e histórico; banco de metadados próprio, convive com o painel e com o Windows).
+
 Regras que valem para qualquer serviço:
 - **Papel próprio no banco, com o mínimo necessário.** O `consulta_ia` só faz `SELECT`, coluna a coluna, sem as colunas de `colunas_pessoais`.
   Os papéis existentes (`leitura`, `etl`) não são reaproveitados para outra função.

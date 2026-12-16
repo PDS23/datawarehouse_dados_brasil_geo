@@ -10,11 +10,13 @@ infra/
 ├── docker-compose.stack.yml         PostGIS (dw-postgis) e GeoServer 2.28.2 (dw-geoserver), versões fixas
 ├── docker-compose.etl.yml           contêiner `etl` (Python 3.13) que roda os pipelines de coleta (Dockerfile em pipelines/docker/)
 ├── docker-compose.consulta_ia.yml   servidor MCP de consulta por IA (Dockerfile em servicos/consulta_ia/docker/)
+├── docker-compose.airflow.yml       módulo opcional Apache Airflow (servicos/airflow), em 127.0.0.1:8089, com banco de metadados próprio; sobe com scripts/airflow.ps1
 ├── docker-compose.painel.yml        painel de administração do banco, só em 127.0.0.1, e o executor das tarefas pedidas nele (Dockerfiles em servicos/painel/docker/; sobe com scripts/painel.ps1)
 ├── .env.example                     modelo (copiar para .env; o .env nunca é versionado)
 ├── dw.local.ps1.exemplo             modelo da configuração local (pastas opcionais: cópia externa dos backups e espelho do repositório); copiar para dw.local.ps1, que não é versionado
 └── scripts/
     ├── dw.ps1                           comandos do dia a dia: consulta (somente leitura), psql, etl, backup, status, sync-drive
+    ├── airflow.ps1                      sobe, para e acompanha o módulo opcional Airflow (veja servicos/airflow/LEIAME_airflow.md)
     ├── atualizar_sistema.ps1            atualiza esta instalação: código novo (git), backup, migrações do esquema e reinício dos serviços (veja db/LEIAME_db.md)
     ├── registrar_tarefa_atualizacao.ps1 registra a atualização periódica no Agendador de Tarefas do Windows (domingos alternados, 00:10)
     ├── criar_papel_etl.ps1              cria o papel de serviço `etl` com senha aleatória, sem exibi-la

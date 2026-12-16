@@ -1,0 +1,139 @@
+# Módulo OPCIONAL de orquestração: Apache Airflow (servicos/airflow). Roda os pipelines do repositório como DAGs, com tentativas, dependências, histórico e uma interface.
+# Não substitui o painel, o executor, a agenda interna nem as tarefas do Windows: convive com eles (DAGs agendados nascem pausados).
+#
+# - Banco de metadados PRÓPRIO (airflow-db): o data_warehouse não guarda nada do Airflow. O Airflow só entra no data_warehouse com o papel `etl`, como o contêiner etl.
+# - Executor local (LocalExecutor): as tarefas rodam dentro do agendador, sem Redis nem workers separados.
+# - A interface escuta SÓ em 127.0.0.1 (porta AIRFLOW_PORT, padrão 8089). Abrir para outras máquinas é decisão de quem instala.
+# - Segredos (senha do banco do Airflow, chave de criptografia, chave JWT, senha do administrador) ficam em servicos/airflow/.env, criado por scripts/airflow.ps1 e fora do git.
+#
+#   .\infra\scripts\airflow.ps1 up        # na primeira vez cria o .env com segredos aleatórios e constrói a imagem
+#   .\infra\scripts\airflow.ps1 logs
+#   .\infra\scripts\airflow.ps1 down
+# Depois: http://127.0.0.1:8089 (usuário e senha em servicos/airflow/.env)
+x-airflow-comum: &airflow-comum
+  image: dw-airflow:local
+  env_file:
+    - ../servicos/airflow/.env
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"      # todo DAG novo nasce pausado: nada agenda sozinho sem você despausar
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    # Como o contêiner etl: os pipelines entram no data_warehouse com o papel etl.
+    PGHOST: postgis
+    PGPORT: "5432"
+    PGDATABASE: data_warehouse
+    PGUSER: etl
+    PGPASSWORD: ${ETL_PASSWORD:?defina ETL_PASSWORD no .env (rode infra/scripts/criar_papel_etl.ps1)}
+    TZ: America/Sao_Paulo
+  volumes:
+    - ../servicos/airflow/dags:/opt/airflow/dags
+    - airflow-logs:/opt/airflow/logs
+    - ..:/app                                    # os pipelines gravam em bruto/ e processado/, como no contêiner etl
+  security_opt:
+    - no-new-privileges:true
+  depends_on: &airflow-depende
+    airflow-db:
+      condition: service_healthy
+    postgis:
+      condition: service_healthy
+
+services:
+  airflow-db:
+    image: postgres:16
+    container_name: dw-airflow-db
+    profiles: ["airflow"]
+    restart: unless-stopped
+    env_file:
+      - ../servicos/airflow/.env                 # POSTGRES_PASSWORD
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+
+  airflow-init:
+    <<: *airflow-comum
+    build:
+      context: ../servicos/airflow/docker
+      additional_contexts:
+        pipelines: ../pipelines/docker
+    container_name: dw-airflow-init
+    profiles: ["airflow"]
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        mkdir -p /opt/airflow/logs
+        chown -R 50000:0 /opt/airflow/logs
+        /entrypoint airflow version
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+    user: "0:0"
+
+  airflow-apiserver:
+    <<: *airflow-comum
+    container_name: dw-airflow-apiserver
+    profiles: ["airflow"]
+    command: api-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8089}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-comum
+    container_name: dw-airflow-scheduler
+    profiles: ["airflow"]
+    command: scheduler
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-comum
+    container_name: dw-airflow-dag-processor
+    profiles: ["airflow"]
+    command: dag-processor
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  airflow-db-dados:
+  airflow-logs:
