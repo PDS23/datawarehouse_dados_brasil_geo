@@ -75,6 +75,7 @@ services:
         mkdir -p /opt/airflow/logs
         chown -R 50000:0 /opt/airflow/logs
         /entrypoint airflow version
+        /entrypoint airflow pools set fontes_pesadas 1 "SICAR e DETER: uma fonte pesada por vez"
     environment:
       <<: *airflow-env
       _AIRFLOW_DB_MIGRATE: "true"

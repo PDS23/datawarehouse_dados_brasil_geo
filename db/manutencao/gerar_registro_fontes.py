@@ -33,7 +33,7 @@ AGENDADOR = RAIZ / "pipelines" / "atualizar_fontes.ps1"
 TIPOS = {"vetorial", "tabular", "raster"}
 MODOS = {"completa", "parametrizada", "bloqueada"}
 OBRIGATORIOS = ["id", "nome", "orgao", "grupo", "tipo_dado", "descricao", "tabelas", "comando", "modo_de_carga", "agendada"]
-PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar"}
+PERMITIDOS = set(OBRIGATORIOS) | {"url", "parametros", "pipelines", "aviso", "verificar", "derivados"}
 
 
 def ler_manifestos():
@@ -95,6 +95,12 @@ def ler_manifestos():
                 erros.append(f"{rel}: o script '{m['comando'][0]}' deveria estar dentro da pasta da fonte")
         elif not m["comando"]:
             erros.append(f"{rel}: comando vazio")
+        # derivados: resultados que acompanham a fonte (rodam depois dela; hoje só o Airflow os lê), lista de {nome, script} em analises/
+        for d in m.get("derivados") or []:
+            if not isinstance(d, dict) or not d.get("nome") or not d.get("script"):
+                erros.append(f"{rel}: cada item de derivados precisa de nome e script")
+            elif not (str(d["script"]).startswith("analises/") and str(d["script"]).endswith(".py") and ".." not in str(d["script"]) and (RAIZ / d["script"]).is_file()):
+                erros.append(f"{rel}: derivado '{d['script']}' deve ser um .py existente em analises/")
         m["_pasta"] = rel
         manifestos.append(m)
     ids = [m["id"] for m in manifestos]

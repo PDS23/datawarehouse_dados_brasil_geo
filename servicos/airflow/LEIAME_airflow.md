@@ -44,12 +44,37 @@ O agendador roda como `root` (só ele; a interface e o processador de DAGs rodam
 Os pipelines entram no `data_warehouse` com o papel `etl` (senha vinda de `infra/.env`, como no contêiner `etl`). Código de pipeline novo vale na hora (o repositório é montado); só uma mudança em
 `requirements.txt` ou na versão do Airflow pede `up` de novo para reconstruir a imagem.
 
+## Os DAGs das fontes (gerados)
+
+`dags/fabrica_fontes.py` lê o manifesto de cada fonte (`fontes/<órgão>/<fonte>/fonte.yaml`) e gera um DAG `fonte_<id>` para cada uma de carga `completa` (as `parametrizada` e `bloqueada` ficam de fora).
+O manifesto é a única fonte da verdade: nome, comando e `derivados` vêm dele, então fonte nova ou comando alterado aparece sozinho (o Airflow relê a pasta a cada poucos minutos).
+
+```
+pegar_trava -> decidir -> atualizar -> derivado_1... -> fechar_versao -> soltar_trava
+```
+
+| Tarefa | O que faz |
+|---|---|
+| `pegar_trava` / `soltar_trava` | a mesma trava (`infra/logs/atualizar_fontes.lock`, expira em 12 h) que a atualização agendada do Windows e o executor do painel usam: duas atualizações nunca rodam juntas. Quem não consegue a trava tenta de novo a cada 10 min por ~2 h. A trava só é solta por quem a pegou, e sempre ao fim (mesmo com falha) |
+| `decidir` | consulta `catalogo.fontes_config`. Só a execução **agendada** exige fonte ativa e na agenda; o disparo manual roda sempre, como o botão do painel |
+| `atualizar` | roda o pipeline pelo lançador comum (`dwlib.rodar`) com o comando do manifesto. 2 tentativas com 2 min de espera (SICAR, nenhuma); limite de 6 h |
+| `derivado_N` | resultados de `analises/` declarados em `derivados` (ex.: a ponte PRODES x município depois do PRODES), com o mesmo `simular` |
+| `fechar_versao` | fecha uma versão do banco (`catalogo.fechar_versao_banco`) depois de uma atualização de verdade; em simulação não faz nada |
+
+Todo DAG nasce **pausado e sem agenda** (disparo manual) e tem o parâmetro `simular`, **marcado por padrão**: só desmarque para carregar de verdade. SICAR e DETER usam o pool `fontes_pesadas` (tamanho 1,
+criado pelo `airflow-init`): uma fonte pesada por vez.
+
+**Quais fontes viram DAG:** a variável `DW_AIRFLOW_FONTES` (ids separados por vírgula; `*` = todas, o padrão) em `servicos/airflow/.env`. Para limitar este computador a uma fonte:
+`DW_AIRFLOW_FONTES=funai_terras_indigenas` e `.\infra\scripts\airflow.ps1 up` (as demais nem são geradas, e a interface fica limpa).
+
+`exemplos/fonte_funai_manual.py` é o mesmo DAG da FUNAI escrito à mão, para aprender o formato (fica fora de `dags/`, então não é carregado).
+
 ## Escrever um DAG
 
 Um arquivo `.py` em `servicos/airflow/dags/` é um DAG; o Airflow o encontra sozinho em poucos segundos. `dags/exemplo_minimo.py` mostra o formato e confere a instalação de ponta a ponta
 (função Python, comando no ambiente dos pipelines e conexão com o banco). Convenções:
 
-- um DAG por fonte, `fonte_<id da fonte>.py`, com o `dag_id` igual ao nome do arquivo;
+- DAG de fonte não se escreve: vem do manifesto (acima). Um DAG avulso vai em `dags/` com o `dag_id` igual ao nome do arquivo;
 - **sem agenda** (`schedule=None`) enquanto o agendamento for do Windows ou da agenda interna do painel: disparo manual na interface;
 - todo DAG novo **nasce pausado** (`AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION`); um DAG pausado aceita o disparo mas deixa a execução "na fila" até ser despausado;
 - coleta só do que se pediu: rode primeiro em `--simular`.
@@ -73,7 +98,8 @@ Remove-Item servicos\airflow\.env     # na próxima subida os segredos são gera
 | Arquivo | O que é |
 |---|---|
 | `docker/Dockerfile` | imagem oficial do Airflow + o ambiente Python dos pipelines |
-| `dags/` | os DAGs |
+| `dags/` | `fabrica_fontes.py` (gera um DAG por fonte), `comum.py` (trava, decidir, versão) e DAGs avulsos |
+| `exemplos/` | DAG da FUNAI escrito à mão, para estudo (não é carregado) |
 | `.env.example` | modelo dos segredos (o `.env` real é criado por `airflow.ps1` e não vai para o git) |
 | `../../infra/docker-compose.airflow.yml` | a stack (perfil `airflow`) |
 | `../../infra/scripts/airflow.ps1` | atalho: `up`, `down`, `restart`, `logs`, `status` |

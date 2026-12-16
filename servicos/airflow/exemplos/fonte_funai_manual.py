@@ -1,4 +1,5 @@
-"""DAG da fonte FUNAI (terras indígenas): atualiza vetorial.funai_terras_indigenas e confere o que foi registrado.
+"""EXEMPLO DIDÁTICO (fora da pasta dags/, não é carregado): o mesmo DAG que a fábrica (dags/fabrica_fontes.py) gera hoje para a FUNAI, escrito à mão
+para aprender o formato. DAG da fonte FUNAI (terras indígenas): atualiza vetorial.funai_terras_indigenas e confere o que foi registrado.
 
 Sem agenda (disparo manual na interface). Duas tarefas em sequência:
   1. `atualizar`  roda o pipeline da fonte pelo lançador comum (dwlib.rodar), no ambiente Python dos pipelines.
