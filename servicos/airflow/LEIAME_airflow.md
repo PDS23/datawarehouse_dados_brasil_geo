@@ -73,6 +73,22 @@ O mesmo vale na linha de comando: `--fase coletar` e `--fase carregar` no script
 Todo DAG nasce **pausado e sem agenda** (disparo manual) e tem o parâmetro `simular`, **marcado por padrão**: só desmarque para carregar de verdade. SICAR e DETER usam o pool `fontes_pesadas` (tamanho 1,
 criado pelo `airflow-init`): uma fonte pesada por vez.
 
+## A atualização agendada (`atualizacao_agendada`)
+
+Um DAG à parte faz no Airflow o que `pipelines/atualizar_fontes.ps1` faz no Windows: atualiza, uma depois da outra, as fontes marcadas `agendada: true` no manifesto.
+
+```
+pegar_trava -> [grupo da fonte 1] -> [grupo da fonte 2] -> ... -> fechar_versao -> soltar_trava
+```
+
+- **Cada grupo** é o miolo do DAG da fonte (`decidir`, `atualizar` ou `coletar` e `carregar`, e os derivados), na ordem do script do Windows; as fontes agendadas fora dessa ordem vão no fim.
+- **Uma fonte que falha não derruba as seguintes**: cada `decidir` roda mesmo se o grupo anterior falhou, mas só com a trava desta execução. A trava é pega uma vez no início e solta no fim, e a versão do banco fecha uma vez no fim.
+- **Quando roda:** todo domingo às 00:10 (fuso de São Paulo), e só "liga" nas semanas do ciclo: a cada 14 dias, contando da âncora `DW_AIRFLOW_ANCORA` (padrão `2026-10-25`; intervalo em `DW_AIRFLOW_INTERVALO_DIAS`). Nas outras semanas todos os grupos são pulados. Uma execução disparada à mão ignora o ciclo e a agenda do painel.
+- **Nasce pausado.** Backup e retenção não fazem parte dele: continuam com a agenda do painel e com o agendador do sistema, porque o Airflow só tem o papel `etl` e não deve receber a credencial de backup.
+- **Só as fontes escolhidas em `DW_AIRFLOW_FONTES` entram**, como nos outros DAGs.
+
+**Não despause enquanto outra coisa também atualizar as mesmas fontes** (tarefa do Windows ou agenda do painel): a trava impede que rodem ao mesmo tempo, mas cada uma faria sua própria atualização. Para o Airflow assumir o agendamento, desligue antes a outra.
+
 **Quais fontes viram DAG:** a variável `DW_AIRFLOW_FONTES` (ids separados por vírgula; `*` = todas, o padrão) em `servicos/airflow/.env`. Para limitar este computador a uma fonte:
 `DW_AIRFLOW_FONTES=funai_terras_indigenas` e `.\infra\scripts\airflow.ps1 up` (as demais nem são geradas, e a interface fica limpa).
 

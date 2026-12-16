@@ -9,8 +9,9 @@ Os pipelines entram no data_warehouse com o papel etl (variáveis PG* do contêi
 import os
 import shlex
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import psycopg
 from airflow.sdk import get_current_context, task
@@ -21,7 +22,16 @@ TRAVA = RAIZ / "infra" / "logs" / "atualizar_fontes.lock"
 TRAVA_VALIDADE_S = 12 * 3600
 PIPELINES = "cd /app && PYTHONPATH=/app/pipelines /opt/airflow/dw-venv/bin/python -m dwlib.rodar"
 # Marcador do dono da trava: "airflow, DAG x, execução y". Só soltamos a trava que é nossa.
+# Ciclo da atualização agendada: o DAG roda todo domingo e só "liga" nas semanas alinhadas à âncora (como as do Windows: domingos alternados).
+ANCORA = date.fromisoformat(os.environ.get("DW_AIRFLOW_ANCORA", "2026-10-25"))
+INTERVALO_DIAS = int(os.environ.get("DW_AIRFLOW_INTERVALO_DIAS", "14"))
+FUSO = ZoneInfo("America/Sao_Paulo")
 SIMULAR_JINJA = "{% if params.simular %} --simular{% endif %}"
+
+
+def semana_ligada(dia):
+    """True se `dia` cai num ciclo de atualização (a cada INTERVALO_DIAS dias, contando da âncora)."""
+    return (dia - ANCORA).days % INTERVALO_DIAS == 0
 
 
 def comando_shell(argumentos):
@@ -65,26 +75,39 @@ def soltar_trava():
         print(f"a trava é de outro ({dono}); não mexi")
 
 
+def _trava_e_nossa():
+    return TRAVA.exists() and TRAVA.read_text(encoding="utf-8", errors="replace").strip() == _dono()
+
+
 @task
-def decidir(fonte_id):
+def decidir(fonte_id, exigir_trava=False):
     ctx = get_current_context()
+    if exigir_trava and not _trava_e_nossa():
+        # os grupos do DAG agendado rodam mesmo se o anterior falhou (all_done), mas NUNCA sem a trava desta execução
+        raise RuntimeError("esta execução não tem a trava (outra atualização em andamento ou pegar_trava falhou): a fonte não roda")
     tipo = getattr(ctx["dag_run"].run_type, "value", ctx["dag_run"].run_type)
     with _conectar() as conn:
         linha = conn.execute("SELECT ativa, na_agenda FROM catalogo.fontes_config WHERE fonte = %s", (fonte_id,)).fetchone()
     ativa, na_agenda = linha if linha else (False, False)
     print(f"fonte {fonte_id}: ativa={ativa}, na_agenda={na_agenda}; execução {tipo}; simular={ctx['params'].get('simular')}")
-    if tipo == "scheduled" and not (ativa and na_agenda):
-        raise AirflowSkipException("execução agendada de uma fonte que não está ativa e na agenda (painel, tela Agenda): pulada")
+    if tipo == "scheduled":
+        dia = ctx["dag_run"].run_after.astimezone(FUSO).date()
+        if not semana_ligada(dia):
+            raise AirflowSkipException(f"{dia}: semana fora do ciclo de {INTERVALO_DIAS} dias (âncora {ANCORA}): nada a fazer")
+        if not (ativa and na_agenda):
+            raise AirflowSkipException("execução agendada de uma fonte que não está ativa e na agenda (painel, tela Agenda): pulada")
     if tipo != "scheduled":
         print("disparo manual: roda mesmo que a fonte esteja fora da agenda (como o botão do painel)")
 
 
 @task
-def fechar_versao(fonte_id):
+def fechar_versao(fonte_id, exigir_trava=False):
     ctx = get_current_context()
     if ctx["params"].get("simular"):
         print("simulação: não fecha versão do banco")
         return
+    if exigir_trava and not _trava_e_nossa():
+        raise AirflowSkipException("sem a trava desta execução: não fecha versão")
     motivo = f"atualização pelo Airflow ({fonte_id}) em {datetime.now().strftime('%Y-%m-%d %H:%M')}"
     with _conectar() as conn:
         versao = conn.execute("SELECT catalogo.fechar_versao_banco(%s)", (motivo,)).fetchone()[0]
