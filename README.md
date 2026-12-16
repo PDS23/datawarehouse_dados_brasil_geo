@@ -150,6 +150,23 @@ A lista completa de tabelas, com órgão, URL, licença e data da última coleta
 Para consultar o banco (versão vigente, `ST_MakeValid`, áreas em hectares, armadilhas por fonte), veja o [guia de uso](docs/GUIA_DE_USO.md).
 O guia de como escrever um pipeline novo está em [`pipelines/LEIAME_pipelines.md`](pipelines/LEIAME_pipelines.md).
 
+## Administração e orquestração (opcionais)
+
+Dois módulos opcionais ficam em `servicos/` e usam o mesmo repositório e o mesmo banco. Quem não quer nenhum deles continua usando só o `dw.ps1` e o `atualizar_fontes.ps1`.
+
+- **Painel de administração** (`servicos/painel/`, em `http://127.0.0.1:8088`): para quem cuida do banco sem programar. Mostra o estado de cada fonte, compara a fonte com o banco, atualiza fontes, faz e testa backups e acompanha as versões do sistema. Quem entra é quem tem login no banco no grupo `administradores`; o painel não tem senha própria.
+  Veja [`servicos/painel/LEIAME_painel.md`](servicos/painel/LEIAME_painel.md).
+- **Orquestração com Apache Airflow** (`servicos/airflow/`, em `http://127.0.0.1:8089`): roda os pipelines como DAGs, com tentativas, dependências, histórico de execuções e uma interface para acompanhar e refazer o que falhou. Cada fonte vira um DAG gerado a partir do `fonte.yaml` dela, e há um DAG da atualização agendada que nasce pausado.
+  O Airflow só orquestra: o que foi carregado continua registrado em `catalogo.cargas` pelos próprios pipelines, e o banco de metadados do Airflow é separado do `data_warehouse`.
+  Veja [`servicos/airflow/LEIAME_airflow.md`](servicos/airflow/LEIAME_airflow.md).
+
+```powershell
+.\infra\scripts\painel.ps1 up       # painel de administração
+.\infra\scripts\airflow.ps1 up      # Airflow (na primeira vez gera os segredos em servicos\airflow\.env)
+```
+
+As duas interfaces escutam só em `127.0.0.1`; abri-las para outras máquinas é decisão de quem instala. A atualização agendada pode ser feita por **um** destes caminhos (a trava `infra/logs/atualizar_fontes.lock` impede que rodem ao mesmo tempo, mas não que cada um faça a sua atualização): a tarefa do sistema que chama `atualizar_fontes.ps1`, a agenda do painel ou o DAG `atualizacao_agendada` do Airflow. Escolha um e deixe os outros desligados.
+
 ## Estrutura do repositório
 
 ```
@@ -166,6 +183,8 @@ O guia de como escrever um pipeline novo está em [`pipelines/LEIAME_pipelines.m
 ├── pipelines/                  coleta: biblioteca `dwlib`, atualização periódica das fontes, Dockerfile do contêiner de ETL
 ├── servicos/
 │   ├── consulta_ia/            servidor MCP de consulta por IA (e Dockerfile)
+│   ├── painel/                 painel web de administração do banco (opcional)
+│   ├── airflow/                orquestração com Apache Airflow: DAGs das fontes e da atualização agendada (opcional)
 │   └── geoserver/              estilos e script de publicação do catálogo WMS/WFS/WCS
 ├── analises/                   resultados derivados, calculados sob demanda (ex.: desmatamento por imóvel)
 ├── infra/                      implantação: Docker Compose, `.env`, atalhos de operação (`dw.ps1`)
@@ -182,4 +201,4 @@ O código é distribuído sob a licença [MIT](LICENSE).
 
 ## Tecnologias
 
-PostgreSQL 18 · PostGIS 3.6 · GeoServer · Docker · Python 3.13 (psycopg, requests) · MCP (SDK oficial) · GDAL · PowerShell · QGIS (estilos).
+PostgreSQL 18 · PostGIS 3.6 · GeoServer · Docker · Python 3.13 (psycopg, requests) · MCP (SDK oficial) · FastAPI (painel) · Apache Airflow 3 (opcional) · GDAL · PowerShell · QGIS (estilos).

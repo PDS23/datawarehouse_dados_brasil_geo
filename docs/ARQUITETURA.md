@@ -426,7 +426,6 @@ novo.
 O que **usa** o banco, em vez de alimentá-lo, fica em `servicos/<serviço>/`, com a mesma estrutura das fontes (LEIAME, `config.yaml`,
 `sql/`, `scripts/`). Serviços: `servicos/consulta_ia/` (servidor MCP de consulta por IA) e `servicos/painel/` (painel web de administração do banco, para quem não programa: mostra o estado das fontes, atualiza fontes e faz backup por uma fila de tarefas que um contêiner executor roda, e agenda essas rotinas numa tabela do banco que o próprio executor lê; entra com o login do banco, grupo `administradores`).
 
-Módulo opcional de orquestração: `servicos/airflow/` (Apache Airflow roda os pipelines como DAGs, com tentativas, dependências e histórico; banco de metadados próprio, convive com o painel e com o Windows).
 
 Regras que valem para qualquer serviço:
 - **Papel próprio no banco, com o mínimo necessário.** O `consulta_ia` só faz `SELECT`, coluna a coluna, sem as colunas de `colunas_pessoais`.
@@ -435,3 +434,39 @@ Regras que valem para qualquer serviço:
   "não vê", nunca a "vê dado pessoal".
 - **Lógica testável sem o transporte.** O protocolo (MCP, e depois HTTP) é uma vitrine fina sobre funções Python comuns.
 - **Contêiner próprio**, com o repositório montado somente leitura e processo sem root.
+
+### Orquestração opcional: `servicos/airflow/`
+
+O [Apache Airflow](https://airflow.apache.org/) roda os pipelines como DAGs (fluxos de tarefas em Python), com tentativas, dependências, histórico e uma interface. É **opcional** e **só orquestra**: quem grava no banco e registra a carga
+(`catalogo.cargas`, versões da fonte, leitura prévia) continua sendo o pipeline. O banco de metadados do Airflow é um PostgreSQL à parte (`dw-airflow-db`); o `data_warehouse` não recebe nenhum objeto do Airflow, e as tarefas entram nele com o papel `etl`.
+
+```mermaid
+flowchart LR
+    Y["fontes/*/*/fonte.yaml<br/>comando · fases · derivados"] --> FAB["fabrica_fontes.py"]
+    FAB --> D1["DAGs fonte_ID<br/>(disparo manual, um por fonte)"]
+    FAB --> D2["DAG atualizacao_agendada<br/>(pausado; domingos 00:10, ciclo de 14 dias)"]
+    D1 --> P["pipelines (dwlib.rodar)<br/>no ambiente Python dos pipelines"]
+    D2 --> P
+    P --> B[("data_warehouse<br/>papel etl")]
+    AF[("dw-airflow-db<br/>metadados do Airflow")] -.- D1
+    AF -.- D2
+```
+
+Cada DAG de fonte segue o mesmo desenho (a fonte sem fases tem uma única tarefa `atualizar` no lugar de `coletar` e `carregar`):
+
+```mermaid
+flowchart LR
+    T1[pegar_trava] --> DC[decidir]
+    DC --> C[coletar]
+    C -->|bruto em disco| CA[carregar]
+    CA --> DER["derivados<br/>(se houver)"]
+    DER --> FV[fechar_versao]
+    FV --> T2[soltar_trava]
+```
+
+- **O manifesto manda.** `fabrica_fontes.py` gera os DAGs a partir do `fonte.yaml` (comando, `fases`, `derivados`); fonte nova ou comando alterado aparece sozinho.
+- **Fases `coletar` e `carregar`** (FUNAI, quilombolas do IBGE, IDAF-ES e Sisema-MG): `coletar` baixa e guarda o bruto sem tocar no banco; `carregar` lê o bruto (conferindo o SHA-256) e só carrega se ele for **mais novo que a última carga `ok`**, para nunca reverter o espelho a um estado antigo. Os scripts aceitam `--fase`; sem ela fazem as duas.
+- **Uma trava para todos.** O DAG usa o mesmo arquivo de trava (`infra/logs/atualizar_fontes.lock`, que expira em 12 h) que o `atualizar_fontes.ps1` e o executor do painel: duas atualizações nunca rodam juntas.
+- **Três jeitos de agendar a atualização** convivem no repositório: a tarefa do sistema que chama `atualizar_fontes.ps1`, a agenda do painel e o DAG `atualizacao_agendada`. Use **um**; a trava evita a concorrência, não a duplicidade.
+- **Backup e retenção não estão no Airflow**: ele só tem o papel `etl` e não recebe a credencial de backup (fica com o painel e com o `backup_banco.ps1`).
+

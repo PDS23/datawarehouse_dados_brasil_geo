@@ -92,7 +92,7 @@ pegar_trava -> [grupo da fonte 1] -> [grupo da fonte 2] -> ... -> fechar_versao 
 **Quais fontes viram DAG:** a variável `DW_AIRFLOW_FONTES` (ids separados por vírgula; `*` = todas, o padrão) em `servicos/airflow/.env`. Para limitar este computador a uma fonte:
 `DW_AIRFLOW_FONTES=funai_terras_indigenas` e `.\infra\scripts\airflow.ps1 up` (as demais nem são geradas, e a interface fica limpa).
 
-`exemplos/fonte_funai_manual.py` é o mesmo DAG da FUNAI escrito à mão, para aprender o formato (fica fora de `dags/`, então não é carregado).
+`exemplos/fonte_funai_manual.py` é o mesmo DAG da FUNAI escrito à mão, para estudar o formato (fica fora de `dags/`, então não é carregado).
 
 ## Escrever um DAG
 
