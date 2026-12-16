@@ -39,6 +39,8 @@ comum do projeto, que registra a falha em `catalogo.tentativas_fonte` se o scrip
 BashOperator(task_id="atualizar", bash_command="cd /app && PYTHONPATH=/app/pipelines /opt/airflow/dw-venv/bin/python -m dwlib.rodar fontes/<órgão>/<fonte>/scripts/<script>.py --simular")
 ```
 
+O agendador roda como `root` (só ele; a interface e o processador de DAGs rodam sem privilégio), como os contêineres `etl` e `executor`: é ele que executa as tarefas, e os pipelines gravam o arquivo bruto em pastas do repositório que pertencem a `root`. Com o usuário padrão do Airflow a gravação falha com `Permission denied` **depois** de o pipeline já ter gravado no banco (a carga fica `falhou` apesar de os dados estarem lá).
+
 Os pipelines entram no `data_warehouse` com o papel `etl` (senha vinda de `infra/.env`, como no contêiner `etl`). Código de pipeline novo vale na hora (o repositório é montado); só uma mudança em
 `requirements.txt` ou na versão do Airflow pede `up` de novo para reconstruir a imagem.
 

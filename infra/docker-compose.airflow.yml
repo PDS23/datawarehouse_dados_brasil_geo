@@ -106,6 +106,14 @@ services:
     profiles: ["airflow"]
     command: scheduler
     restart: unless-stopped
+    # O agendador é quem EXECUTA as tarefas (executor local) e os pipelines gravam em bruto/ e processado/ do repositório montado, onde as pastas
+    # pertencem a root (como nos contêineres etl e executor, que também rodam como root). Com o usuário padrão do Airflow (50000) a gravação
+    # do arquivo bruto falha com "Permission denied". Só este serviço roda como root; a interface e o processador de DAGs seguem sem privilégio.
+    # HOME fixo: sem ele o root não enxerga as bibliotecas do Airflow instaladas em /home/airflow/.local.
+    user: "0:0"
+    environment:
+      <<: *airflow-env
+      HOME: /home/airflow
     healthcheck:
       test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
       interval: 30s
